@@ -1,0 +1,232 @@
+"""Persistent studio memory, stored as one JSON file.
+
+Chosen over SQLite because you can open it in an editor and understand the
+entire state of the studio at a glance. Writes are atomic (temp file + rename)
+so an interrupted run cannot leave a half-written file behind.
+
+Swap this module for SQLite later if the file gets unwieldy; nothing outside
+this module knows how state is stored.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from studio import config
+
+SCHEMA_VERSION = 1
+
+# Lifecycle a task moves through. The router and pipeline only ever set these.
+TASK_STATUSES = (
+    "backlog",        # created, not yet assigned
+    "assigned",       # given to the Programming Lead
+    "in_progress",    # Programmer is working
+    "in_review",      # Lead is reviewing Programmer output
+    "in_qa",          # QA is verifying acceptance criteria
+    "needs_revision", # sent back down for another pass
+    "blocked",        # needs a human
+    "done",           # all acceptance criteria met
+)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _empty_state() -> dict[str, Any]:
+    return {
+        "version": SCHEMA_VERSION,
+        "project": {"goal": "", "created_at": _now()},
+        "milestones": [],
+        "tasks": [],
+        "decisions": [],
+        "test_results": [],
+        "messages": [],
+        "spend": {"by_day": {}, "by_task": {}, "calls_by_task": {}},
+        "counters": {"task": 0, "milestone": 0},
+    }
+
+
+class Store:
+    """Load-modify-save wrapper around the JSON state file."""
+
+    def __init__(self, path: Path | None = None):
+        self.path = Path(path) if path else config.STATE_FILE
+        self.data: dict[str, Any] = _empty_state()
+        self.load()
+
+    # -- persistence -------------------------------------------------------
+
+    def load(self) -> None:
+        if self.path.exists():
+            with self.path.open("r", encoding="utf-8") as fh:
+                self.data = json.load(fh)
+        else:
+            self.data = _empty_state()
+            self.save()
+
+    def save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=str(self.path.parent), suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(self.data, fh, indent=2, sort_keys=False)
+                fh.write("\n")
+            os.replace(tmp, self.path)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
+
+    # -- project -----------------------------------------------------------
+
+    def set_goal(self, goal: str) -> None:
+        self.data["project"]["goal"] = goal
+        self.save()
+
+    @property
+    def goal(self) -> str:
+        return self.data["project"].get("goal", "")
+
+    # -- ids ---------------------------------------------------------------
+
+    def _next_id(self, kind: str, prefix: str) -> str:
+        self.data["counters"][kind] += 1
+        return f"{prefix}{self.data['counters'][kind]:03d}"
+
+    # -- milestones --------------------------------------------------------
+
+    def add_milestone(self, title: str, acceptance_criteria: list[str]) -> dict:
+        milestone = {
+            "id": self._next_id("milestone", "M"),
+            "title": title,
+            "acceptance_criteria": acceptance_criteria,
+            "status": "open",
+            "created_at": _now(),
+        }
+        self.data["milestones"].append(milestone)
+        self.save()
+        return milestone
+
+    # -- tasks -------------------------------------------------------------
+
+    def add_task(
+        self,
+        title: str,
+        description: str,
+        acceptance_criteria: list[str],
+        milestone_id: str | None = None,
+        priority: int = 3,
+    ) -> dict:
+        """Create a task. Acceptance criteria are required and must be concrete."""
+        if not acceptance_criteria:
+            raise ValueError("A task must have at least one acceptance criterion.")
+        task = {
+            "id": self._next_id("task", "T"),
+            "title": title,
+            "description": description,
+            "acceptance_criteria": acceptance_criteria,
+            "milestone_id": milestone_id,
+            "priority": priority,
+            "status": "backlog",
+            "assignee": None,
+            "revision_count": 0,
+            "history": [],
+            "created_at": _now(),
+            "updated_at": _now(),
+        }
+        self.data["tasks"].append(task)
+        self.save()
+        return task
+
+    def get_task(self, task_id: str) -> dict:
+        for task in self.data["tasks"]:
+            if task["id"] == task_id:
+                return task
+        raise KeyError(f"No such task: {task_id}")
+
+    def update_task(self, task_id: str, **changes: Any) -> dict:
+        task = self.get_task(task_id)
+        if "status" in changes and changes["status"] not in TASK_STATUSES:
+            raise ValueError(f"Invalid status: {changes['status']}")
+        note = changes.pop("note", None)
+        task.update(changes)
+        task["updated_at"] = _now()
+        task["history"].append(
+            {"at": _now(), "changes": {k: v for k, v in changes.items()}, "note": note}
+        )
+        self.save()
+        return task
+
+    def tasks_with_status(self, status: str) -> list[dict]:
+        return [t for t in self.data["tasks"] if t["status"] == status]
+
+    def next_task(self) -> dict | None:
+        """Highest-priority task that is ready to be picked up."""
+        ready = [t for t in self.data["tasks"] if t["status"] in ("backlog", "needs_revision")]
+        if not ready:
+            return None
+        return sorted(ready, key=lambda t: (t["priority"], t["created_at"]))[0]
+
+    # -- record keeping ----------------------------------------------------
+
+    def add_decision(self, by: str, text: str, task_id: str | None = None) -> None:
+        self.data["decisions"].append(
+            {"at": _now(), "by": by, "text": text, "task_id": task_id}
+        )
+        self.save()
+
+    def add_test_result(self, task_id: str | None, passed: bool, summary: str) -> None:
+        self.data["test_results"].append(
+            {"at": _now(), "task_id": task_id, "passed": passed, "summary": summary}
+        )
+        self.save()
+
+    def log_message(self, sender: str, recipient: str, kind: str, body: str,
+                    task_id: str | None = None) -> None:
+        self.data["messages"].append(
+            {
+                "at": _now(),
+                "from": sender,
+                "to": recipient,
+                "kind": kind,
+                "task_id": task_id,
+                "body": body[:4000],
+            }
+        )
+        self.save()
+
+    # -- spend -------------------------------------------------------------
+
+    def record_spend(self, task_id: str | None, usd: float) -> None:
+        today = date.today().isoformat()
+        spend = self.data["spend"]
+        spend["by_day"][today] = round(spend["by_day"].get(today, 0.0) + usd, 6)
+        key = task_id or "_unassigned"
+        spend["by_task"][key] = round(spend["by_task"].get(key, 0.0) + usd, 6)
+        spend["calls_by_task"][key] = spend["calls_by_task"].get(key, 0) + 1
+        self.save()
+
+    def spend_today(self) -> float:
+        return self.data["spend"]["by_day"].get(date.today().isoformat(), 0.0)
+
+    def spend_for_task(self, task_id: str | None) -> float:
+        return self.data["spend"]["by_task"].get(task_id or "_unassigned", 0.0)
+
+    def calls_for_task(self, task_id: str | None) -> int:
+        return self.data["spend"]["calls_by_task"].get(task_id or "_unassigned", 0)
+
+    # -- summary -----------------------------------------------------------
+
+    def summary(self) -> str:
+        lines = [f"Goal: {self.goal or '(not set)'}"]
+        counts: dict[str, int] = {}
+        for task in self.data["tasks"]:
+            counts[task["status"]] = counts.get(task["status"], 0) + 1
+        lines.append("Tasks: " + (", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "none"))
+        lines.append(f"Spend today: ${self.spend_today():.4f} of ${config.BUDGET.max_usd_per_day:.2f}")
+        return "\n".join(lines)

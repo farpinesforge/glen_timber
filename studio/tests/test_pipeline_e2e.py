@@ -1,0 +1,163 @@
+"""End-to-end proof that the studio actually works.
+
+This is the test the whole foundation exists to pass. It runs one task through
+every agent and asserts that:
+
+  1. the Studio Manager creates and assigns a task with acceptance criteria
+  2. the Programming Lead receives it and briefs the Programmer
+  3. the Programmer modifies a real file on disk
+  4. QA inspects the result and verifies it against the criteria
+  5. the result flows back up through the Lead to the Manager
+  6. the routing rules were respected at every hop
+
+The models are faked (see studio/demo.py), so this costs nothing and needs no
+API key. The tools are real: the file edit below genuinely happens on disk.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from studio import config, llm
+from studio.demo import PROBE_BEFORE, ScriptedStudio
+from studio.llm import LLMResponse, ToolCall
+from studio.workflows import Studio
+
+PROBE_PATH = "game/scripts/_e2e_probe.gd"
+PROBE_FILE = config.REPO_ROOT / PROBE_PATH
+
+
+@pytest.fixture
+def probe_file():
+    """A real file under game/ for the Programmer to edit, cleaned up after."""
+    PROBE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PROBE_FILE.write_text(PROBE_BEFORE, encoding="utf-8")
+    yield PROBE_FILE
+    PROBE_FILE.unlink(missing_ok=True)
+
+
+def test_a_task_flows_through_the_whole_studio(store, probe_file):
+    scripted = ScriptedStudio(probe_path=PROBE_PATH)
+    llm.set_fake_handler(scripted)
+
+    studio = Studio(store=store, verbose=False)
+
+    # 1. The Manager turns a goal into a tracked task with acceptance criteria.
+    studio.plan("Give the probe script a usable movement speed")
+    assert len(store.data["tasks"]) == 1
+    task = store.data["tasks"][0]
+    assert task["status"] == "backlog"
+    assert task["acceptance_criteria"], "the Manager must define done-ness"
+
+    # 2-5. Down through the Lead to the Programmer and QA, then back up.
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "done", f"task did not complete: {outcome.log}"
+    assert outcome.cycles == 1, "a clean task should not need a revision cycle"
+    assert store.get_task(task["id"])["status"] == "done"
+
+    # 3. The Programmer really changed the file on disk.
+    assert "@export var speed: float = 120.0" in probe_file.read_text(encoding="utf-8")
+
+    # 4. QA actually ran: it read the file, then judged it.
+    assert "qa#1" in scripted.calls and "qa#2" in scripted.calls
+
+    # 6. Every hop was a permitted edge, and the chain of command held.
+    hops = [(m["from"], m["to"]) for m in store.data["messages"]]
+    for required in [
+        ("human", "studio_manager"),
+        ("studio_manager", "programming_lead"),
+        ("programming_lead", "programmer"),
+        ("programmer", "programming_lead"),
+        ("programming_lead", "qa_tester"),
+        ("qa_tester", "programming_lead"),
+        ("programming_lead", "studio_manager"),
+    ]:
+        assert required in hops, f"missing hop {required} in {hops}"
+
+    # The Programmer and QA never spoke to each other directly.
+    assert ("programmer", "qa_tester") not in hops
+    assert ("qa_tester", "programmer") not in hops
+
+    # Spend was tracked against the task.
+    assert store.spend_for_task(task["id"]) > 0
+    assert store.calls_for_task(task["id"]) == len(scripted.calls) - 2  # minus planning
+
+
+def test_qa_rejection_sends_work_back_down(store, probe_file):
+    """When QA fails the work it must loop and then block, never quietly pass."""
+
+    class AlwaysFailQA(ScriptedStudio):
+        def _qa(self, turn, last_user, last_tool):
+            return LLMResponse(
+                text="- speed defaults to 120.0: NOT MET\nVERDICT: REVISE",
+                usd=self.COST_PER_CALL,
+            )
+
+    llm.set_fake_handler(AlwaysFailQA(probe_path=PROBE_PATH))
+
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task("Probe speed", "Set it", ["speed defaults to 120.0"])
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "blocked", "failing work must not be marked done"
+    assert outcome.cycles == config.BUDGET.max_revision_cycles
+    assert store.get_task(task["id"])["status"] == "blocked"
+
+    # Each failed cycle was routed back down through the Lead, not around it.
+    rejections = [m for m in store.data["messages"] if m["kind"] == "reject"]
+    assert len(rejections) == config.BUDGET.max_revision_cycles
+    assert all(m["from"] == "programming_lead" for m in rejections)
+
+
+def test_lead_rejection_never_reaches_qa(store, probe_file):
+    """If the Lead fails a code review, QA should not be invoked at all."""
+
+    class AlwaysFailReview(ScriptedStudio):
+        def _lead(self, turn, last_user, last_tool):
+            if "Review" in last_user:
+                return LLMResponse(
+                    text="speed is still hardcoded.\nVERDICT: REVISE", usd=self.COST_PER_CALL
+                )
+            return super()._lead(turn, last_user, last_tool)
+
+    scripted = AlwaysFailReview(probe_path=PROBE_PATH)
+    llm.set_fake_handler(scripted)
+
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task("Probe speed", "Set it", ["speed defaults to 120.0"])
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "blocked"
+    assert not any(c.startswith("qa") for c in scripted.calls), "QA was called on rejected code"
+
+
+def test_a_runaway_loop_is_stopped_by_the_budget(store, probe_file):
+    """A model that only ever asks for more tool calls must be cut off rather
+    than looping forever. This is the safeguard that protects your bill."""
+
+    def greedy(model, messages, tools):
+        return LLMResponse(
+            tool_calls=[
+                ToolCall(id="c", name="read_file", arguments={"path": "game/project.godot"})
+            ],
+            usd=0.02,
+        )
+
+    llm.set_fake_handler(greedy)
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task("Runaway", "Loop forever", ["never satisfied"])
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "blocked"
+    # The per-task cap stopped it; overshoot is at most one call's cost.
+    assert store.spend_for_task(task["id"]) <= config.BUDGET.max_usd_per_task + 0.02
+
+
+def test_demo_is_runnable_and_self_cleaning():
+    """The demo is the first thing a new user runs, so it gets a test."""
+    from studio.demo import PROBE_FILE as demo_probe
+    from studio.demo import run_demo
+
+    assert run_demo() == 0
+    assert not demo_probe.exists(), "the demo must clean up its scratch file"

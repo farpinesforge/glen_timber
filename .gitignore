@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets
+.env
+.env.local
+
+# Godot
+game/.godot/
+game/android/
+*.translation
+
+# Studio runtime state. The state file is intentionally ignored so agent runs
+# don't create noisy diffs. Remove this line if you want state under version
+# control.
+studio/state/studio_state.json
+studio/state/*.tmp
+
+# macOS
+.DS_Store

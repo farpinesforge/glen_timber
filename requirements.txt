@@ -1,0 +1,9 @@
+# Deliberately short. Everything else is the Python standard library.
+
+# One unified interface to OpenAI, Anthropic, and Gemini, plus per-call cost
+# calculation from real token counts. This is what keeps the studio from being
+# welded to a single provider.
+litellm>=1.55.0
+
+# Test runner for the Python side of the studio.
+pytest>=8.0.0

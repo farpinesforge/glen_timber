@@ -1,0 +1,207 @@
+"""Command-line entry point for the studio.
+
+    python -m studio.cli status
+    python -m studio.cli plan "Build a playable room with a sword swing"
+    python -m studio.cli run --tasks 1
+    python -m studio.cli task T001
+    python -m studio.cli graph
+    python -m studio.cli check
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from studio import config
+from studio.budget import BudgetGuard
+from studio.state import Store
+from studio.tools.godot import godot_available
+from studio.workflows import Router, Studio
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    store = Store()
+    guard = BudgetGuard(store)
+    print(store.summary())
+    print(guard.report())
+    print()
+    if not store.data["tasks"]:
+        print("No tasks yet. Run:  python -m studio.cli plan \"your goal\"")
+        return 0
+    print(f"{'ID':<6} {'STATUS':<15} {'PRI':<4} TITLE")
+    for task in store.data["tasks"]:
+        print(f"{task['id']:<6} {task['status']:<15} {task['priority']:<4} {task['title']}")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    studio = Studio(approve_expensive=args.approve)
+    print(f"Goal: {args.goal}\n")
+    print(studio.plan(args.goal))
+    print()
+    print(studio.guard.report())
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    studio = Studio(approve_expensive=args.approve)
+    outcomes = studio.run_next(limit=args.tasks)
+    print("\n--- summary ---")
+    for outcome in outcomes:
+        print(f"{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
+        for line in outcome.log:
+            print(f"    {line}")
+    print(studio.guard.report())
+    return 0 if all(o.status == "done" for o in outcomes) else 1
+
+
+def cmd_task(args: argparse.Namespace) -> int:
+    studio = Studio(approve_expensive=args.approve)
+    outcome = studio.run_task(args.task_id)
+    print(f"\n{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
+    return 0 if outcome.status == "done" else 1
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    from studio.demo import run_demo
+
+    return run_demo()
+
+
+def cmd_graph(args: argparse.Namespace) -> int:
+    print(Router(Store(), verbose=False).describe())
+    print("\nAgents and their models:")
+    for name, spec in config.AGENTS.items():
+        print(f"  {spec.title:<18} {spec.model:<18} tools: {len(spec.tools)}")
+    return 0
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    store = Store()
+    print(json.dumps(store.get_task(args.task_id), indent=2))
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """Verify the environment before spending any money."""
+    import os
+    import shutil
+
+    ok = True
+    print("Environment check\n")
+
+    print(f"  Godot binary        {config.GODOT_BIN}")
+    if godot_available():
+        print("                      found")
+    else:
+        print("                      NOT FOUND - set GODOT_BIN")
+        ok = False
+
+    print(f"  git                 {'found' if shutil.which('git') else 'NOT FOUND'}")
+    print(f"  offline mode        {'ON (no API calls, no cost)' if config.OFFLINE else 'off'}")
+    print(f"  cheap model         {config.CHEAP_MODEL}")
+    print(f"  strong model        {config.STRONG_MODEL}")
+
+    if not config.OFFLINE:
+        keys = {
+            "OPENAI_API_KEY": "OpenAI",
+            "ANTHROPIC_API_KEY": "Anthropic",
+            "GEMINI_API_KEY": "Google",
+        }
+        present = [label for var, label in keys.items() if os.environ.get(var)]
+        if present:
+            print(f"  API keys            {', '.join(present)}")
+        else:
+            print("  API keys            NONE SET - export OPENAI_API_KEY, or use STUDIO_OFFLINE=1")
+            ok = False
+
+        if os.environ.get("OPENAI_API_KEY"):
+            ok = _verify_openai_models() and ok
+
+    print(f"\n  budget              ${config.BUDGET.max_usd_per_task:.2f}/task, "
+          f"${config.BUDGET.max_usd_per_day:.2f}/day, "
+          f"{config.BUDGET.max_model_calls_per_task} calls/task, "
+          f"{config.BUDGET.max_revision_cycles} revision cycles")
+    print(f"  writable by agents  {', '.join(config.WRITE_ALLOWED_DIRS)}")
+
+    print("\nOK" if ok else "\nProblems found above.")
+    return 0 if ok else 1
+
+
+def _verify_openai_models() -> bool:
+    """Confirm the configured OpenAI models exist on this account.
+
+    Model names change often, and a wrong one fails with a confusing error part
+    way through a run. Listing models is free, so check up front.
+    """
+    wanted = {m for m in (config.CHEAP_MODEL, config.STRONG_MODEL) if "/" not in m}
+    if not wanted:
+        return True
+
+    try:
+        from openai import OpenAI
+
+        available = {m.id for m in OpenAI().models.list()}
+    except Exception as exc:
+        print(f"  model check         skipped ({type(exc).__name__})")
+        return True
+
+    missing = sorted(wanted - available)
+    if not missing:
+        print(f"  model check         {', '.join(sorted(wanted))} available")
+        return True
+
+    print(f"  model check         NOT AVAILABLE: {', '.join(missing)}")
+    suggestions = sorted(
+        m for m in available if m.startswith(("gpt-5", "gpt-4.1", "gpt-4o", "o4"))
+    )
+    if suggestions:
+        print(f"                      try one of: {', '.join(suggestions[:8])}")
+    print("                      set STUDIO_CHEAP_MODEL / STUDIO_STRONG_MODEL")
+    return False
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="studio", description="Run the AI game studio.")
+    parser.add_argument(
+        "--approve",
+        action="store_true",
+        help="Allow individual model calls above the escalation cost threshold.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("status", help="Show the plan, task statuses, and spend.").set_defaults(func=cmd_status)
+    sub.add_parser("graph", help="Show who may talk to whom.").set_defaults(func=cmd_graph)
+    sub.add_parser("check", help="Verify tooling, keys, and limits.").set_defaults(func=cmd_check)
+    sub.add_parser(
+        "demo", help="Run the whole pipeline with a fake model. Free, no API key needed."
+    ).set_defaults(func=cmd_demo)
+
+    p_plan = sub.add_parser("plan", help="Turn a goal into milestones and tasks.")
+    p_plan.add_argument("goal")
+    p_plan.set_defaults(func=cmd_plan)
+
+    p_run = sub.add_parser("run", help="Work the next ready task(s) through the studio.")
+    p_run.add_argument("--tasks", type=int, default=1, help="How many tasks to attempt.")
+    p_run.set_defaults(func=cmd_run)
+
+    p_task = sub.add_parser("task", help="Run one specific task by id.")
+    p_task.add_argument("task_id")
+    p_task.set_defaults(func=cmd_task)
+
+    p_show = sub.add_parser("show", help="Print one task as JSON, including its history.")
+    p_show.add_argument("task_id")
+    p_show.set_defaults(func=cmd_show)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,208 @@
+"""Central configuration: who the agents are, what they cost, and who may talk to whom.
+
+Everything that defines the shape of the studio lives here so that changing the
+org chart or swapping models is a config edit, not a code change.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+GAME_DIR = REPO_ROOT / "game"
+DOCS_DIR = REPO_ROOT / "docs"
+STATE_DIR = REPO_ROOT / "studio" / "state"
+STATE_FILE = STATE_DIR / "studio_state.json"
+
+# Agents may read anything in the repo, but may only create/modify files inside
+# these subtrees. This is what stops a confused Programmer from rewriting its
+# own orchestration code or your shell profile.
+WRITE_ALLOWED_DIRS = ["game", "docs"]
+
+# Never readable by agents, even though they sit inside the repo.
+READ_DENIED_NAMES = {".env", ".env.local", "secrets.json"}
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+# Model strings are passed straight to LiteLLM, which routes by prefix:
+#   "gpt-5-mini"                -> OpenAI
+#   "anthropic/claude-sonnet-4" -> Anthropic
+#   "gemini/gemini-2.5-flash"   -> Google
+# Run `python -m studio.cli check-models` to verify these exist on your account.
+
+CHEAP_MODEL = os.environ.get("STUDIO_CHEAP_MODEL", "gpt-5-mini")
+STRONG_MODEL = os.environ.get("STUDIO_STRONG_MODEL", "gpt-5")
+
+# Set STUDIO_OFFLINE=1 to run the whole studio against a scripted fake model.
+# Costs nothing, makes no network calls, and is what the test suite uses.
+OFFLINE = os.environ.get("STUDIO_OFFLINE", "") == "1"
+
+
+# ---------------------------------------------------------------------------
+# Agent roles
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AgentSpec:
+    """Static definition of one agent."""
+
+    name: str
+    title: str
+    model: str
+    prompt_file: str
+    tools: list[str] = field(default_factory=list)
+    # Hard ceiling on tool-use turns within a single activation of this agent.
+    max_turns: int = 12
+
+
+AGENTS: dict[str, AgentSpec] = {
+    "studio_manager": AgentSpec(
+        name="studio_manager",
+        title="Studio Manager",
+        # Planning and go/no-go calls benefit most from the stronger model,
+        # but the Manager runs rarely, so this is cheap in aggregate.
+        model=STRONG_MODEL,
+        prompt_file="studio_manager.md",
+        tools=[
+            "read_file",
+            "search_files",
+            "list_files",
+            "state_read",
+            "create_milestone",
+            "create_task",
+            "record_decision",
+        ],
+        max_turns=10,
+    ),
+    "programming_lead": AgentSpec(
+        name="programming_lead",
+        title="Programming Lead",
+        model=STRONG_MODEL,
+        prompt_file="programming_lead.md",
+        tools=[
+            "read_file",
+            "search_files",
+            "list_files",
+            "git_status",
+            "git_diff",
+            "state_read",
+            "record_decision",
+        ],
+        max_turns=12,
+    ),
+    "programmer": AgentSpec(
+        name="programmer",
+        title="Programmer",
+        # The Programmer burns the most tokens, so it gets the cheap model by
+        # default. Escalate deliberately via the Lead, not automatically.
+        model=CHEAP_MODEL,
+        prompt_file="programmer.md",
+        tools=[
+            "read_file",
+            "search_files",
+            "list_files",
+            "write_file",
+            "edit_file",
+            "run_tests",
+            "run_godot_check",
+            "run_command",
+            "git_status",
+            "git_diff",
+            "git_commit",
+        ],
+        max_turns=20,
+    ),
+    "qa_tester": AgentSpec(
+        name="qa_tester",
+        title="QA Tester",
+        model=CHEAP_MODEL,
+        prompt_file="qa_tester.md",
+        tools=[
+            "read_file",
+            "search_files",
+            "list_files",
+            "run_tests",
+            "run_godot_check",
+            "git_diff",
+        ],
+        max_turns=12,
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Communication graph
+# ---------------------------------------------------------------------------
+# A message may only be sent along an edge listed here. Adding a Designer or a
+# second Programmer later means appending rows, not refactoring the router.
+
+ALLOWED_EDGES: list[tuple[str, str]] = [
+    ("human", "studio_manager"),
+    ("studio_manager", "human"),
+    ("studio_manager", "programming_lead"),
+    ("programming_lead", "studio_manager"),
+    ("programming_lead", "programmer"),
+    ("programmer", "programming_lead"),
+    ("programming_lead", "qa_tester"),
+    ("qa_tester", "programming_lead"),
+]
+
+# Deliberately absent: ("programmer", "qa_tester") and ("qa_tester", "programmer").
+# Programmer and QA coordinate through the Lead so that one agent always owns
+# the decision about whether work passes or goes back for revision.
+
+
+# ---------------------------------------------------------------------------
+# Budget
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BudgetLimits:
+    max_usd_per_task: float = 0.50
+    max_usd_per_day: float = 5.00
+    max_model_calls_per_task: int = 40
+    # How many times a task may bounce between Programmer and QA before the
+    # studio stops and asks a human what to do.
+    max_revision_cycles: int = 3
+    # Any single model call projected above this needs explicit human approval.
+    escalation_approval_usd: float = 0.25
+
+
+BUDGET = BudgetLimits(
+    max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 0.50)),
+    max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
+    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 40)),
+    max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 3)),
+    escalation_approval_usd=float(os.environ.get("STUDIO_ESCALATION_USD", 0.25)),
+)
+
+
+# ---------------------------------------------------------------------------
+# Shell safety
+# ---------------------------------------------------------------------------
+
+# Only these executables may be invoked, and only through the shell tool.
+SHELL_ALLOWED_COMMANDS = {
+    "ls", "cat", "head", "tail", "wc", "find", "grep", "rg",
+    "python", "python3", "pytest",
+    "git", "godot",
+}
+
+# Substrings that abort a command outright, even if the executable is allowed.
+SHELL_DENIED_PATTERNS = [
+    "rm -rf", "rm -f", "sudo", "chmod 777", "mkfs", "dd if=", "shutdown",
+    "reboot", ":(){", "curl", "wget", "nc ", "ssh ", "scp ",
+    "git push", "git reset --hard", "git clean", "force",
+    ">/dev/", "> /dev/", "~", "$(", "`",
+]
+
+GODOT_BIN = os.environ.get("GODOT_BIN", "/Applications/Godot.app/Contents/MacOS/Godot")
