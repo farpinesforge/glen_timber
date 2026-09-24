@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Untitled Action Adventure"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
 
@@ -22,7 +22,10 @@ window/size/viewport_width=640
 window/size/viewport_height=360
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=1
+; 4 = SCREEN_SENSOR_LANDSCAPE: landscape, but the player can hold the phone
+; either way up. A top-down game driven by a thumb joystick wants the wide
+; axis, and the viewport above is 16:9, so portrait would letterbox badly.
+window/handheld/orientation=4
 
 [input]
 
@@ -58,6 +61,10 @@ attack={
 
 [rendering]
 
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+; The Mobile renderer (Vulkan via MoltenVK on macOS, Metal on iOS) is Godot's
+; recommended path for iOS targets and is far more reliable in the macOS
+; editor than GL Compatibility, which can hang on launch.
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+; Nearest-neighbour filtering: pixel art must not be smoothed when scaled up.
 textures/canvas_textures/default_texture_filter=0

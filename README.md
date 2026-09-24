@@ -20,8 +20,12 @@ python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
 
 # See it work, for free, with no API key
-STUDIO_OFFLINE=1 ./.venv/bin/python -m studio.cli demo
+STUDIO_OFFLINE=1 ./studio.sh demo
 ```
+
+`./studio.sh` is a launcher that finds the virtualenv and the project for you.
+It works from any directory, so `~/Projects/ai-game-studio/studio.sh test` is
+fine too. Everything below uses it.
 
 That last command runs a complete task through all four agents with a fake
 model. It costs nothing and makes no network calls, but the tools are real —
@@ -31,10 +35,10 @@ To make it real, add an OpenAI key:
 
 ```bash
 export OPENAI_API_KEY=sk-...
-./.venv/bin/python -m studio.cli check      # confirms tooling, keys, limits
-./.venv/bin/python -m studio.cli plan "Build a room with a player who can walk and swing a sword"
-./.venv/bin/python -m studio.cli status     # see the tasks it created
-./.venv/bin/python -m studio.cli run        # work the top-priority task
+./studio.sh check      # confirms tooling, keys, models, limits
+./studio.sh plan "Build a room with a player who can walk and swing a sword"
+./studio.sh status     # see the tasks it created
+./studio.sh run        # work the top-priority task
 ```
 
 Always run `check` before `run`. It tells you what's configured and what it
@@ -54,6 +58,9 @@ will cost you.
 | `task T001` | Runs one specific task. |
 | `show T001` | Full JSON for a task, including its history. |
 | `graph` | Who may talk to whom, and which model each agent uses. |
+| `test` | Runs the GDScript suite headlessly and filters Godot's exit noise. |
+| `play` | Opens the game in a window. |
+| `edit` | Opens the project in the Godot editor. |
 
 Add `--approve` to permit individual model calls above the escalation
 threshold. Without it, an expensive call stops the run instead of spending.
@@ -221,14 +228,22 @@ docs/                   Design notes and architecture decisions
 ## Running things yourself
 
 ```bash
-# Python tests (65 of them; the Godot ones are the slow part)
+./studio.sh test                # GDScript tests
+./studio.sh play                # boot the game in a window
+./studio.sh edit                # open the Godot editor
+
+# Python tests (67 of them; the Godot ones are the slow part)
+cd ~/Projects/ai-game-studio
 STUDIO_OFFLINE=1 ./.venv/bin/python -m pytest studio/tests -q
+```
 
-# Godot tests, directly
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/run_tests.gd
+If you invoke Godot by hand, note that **`--path` is relative to your current
+directory**, so `--path game` only works from the repo root. Use an absolute
+path and it works anywhere:
 
-# Boot the game to look at it
-/Applications/Godot.app/Contents/MacOS/Godot --path game
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless \
+  --path ~/Projects/ai-game-studio/game --script res://tests/run_tests.gd
 ```
 
 Writing a GDScript test: create `game/tests/test_thing.gd`, start it with
@@ -240,6 +255,36 @@ Note that autoloads like `InputSource` are **not** available under
 `load("res://scripts/input_source.gd").new()`.
 
 ---
+
+## Troubleshooting
+
+**`Invalid project path specified: "game", aborting.`**
+Godot's `--path` is relative to your shell's working directory. Either `cd` to
+the repo first, or use `./studio.sh test` / `./studio.sh play`, which pass an
+absolute path.
+
+**The Godot editor hangs on launch and has to be force-quit.**
+Most likely the renderer. This project now uses the **Mobile** renderer
+(Vulkan via MoltenVK on macOS, Metal on iOS); the GL Compatibility renderer it
+originally used is known to hang on launch on some Macs. If it still hangs,
+delete the import cache and let Godot rebuild it:
+
+```bash
+rm -rf ~/Projects/ai-game-studio/game/.godot
+./studio.sh test          # rebuilds the cache headlessly
+```
+
+To narrow down whether it's Godot or this project, open `Godot.app` on its own.
+If the Project Manager never appears, the problem is your Godot install, not
+the project.
+
+**`No module named 'studio'`**
+You ran `python -m studio.cli` from outside the repo. Use `./studio.sh`.
+
+**Godot prints `ERROR:` lines but everything passed.**
+Godot emits errors during normal shutdown ("ObjectDB instances were leaked",
+"resources still in use at exit"). They are harmless. `./studio.sh test`
+filters them out; so does the QA agent.
 
 ## About the game
 
@@ -254,6 +299,11 @@ Two decisions follow from that and are baked into the agents' prompts:
   virtual joystick feeds the same code path a keyboard does.
 - **Placeholder art only.** Agents use `ColorRect` and flat colours. AI is bad
   at coherent sprite art, and a missing texture breaks the headless boot check.
+
+The screen is landscape (`SCREEN_SENSOR_LANDSCAPE`, so the phone can be held
+either way up) at a 640x360 base viewport, scaled with `canvas_items` and an
+`expand` aspect so unusual phone ratios show slightly more of the scene rather
+than letterboxing.
 
 The combat system is deliberately undecided. Build the prototype, play it, then
 choose.

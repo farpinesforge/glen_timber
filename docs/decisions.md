@@ -39,8 +39,19 @@ it later would touch every gameplay script.
 **Mobile-first drives the screen setup.** 640x360 base viewport with
 `canvas_items` stretch and `expand` aspect: pixel art scales cleanly, and
 phones with unusual aspect ratios show slightly more of the scene rather than
-letterboxing. Portrait orientation is set in `project.godot` but is worth
-revisiting — a top-down game with a joystick may want landscape.
+letterboxing.
+
+Orientation is `4` (`SCREEN_SENSOR_LANDSCAPE`) — landscape, with the phone
+holdable either way up. The first version of this file set portrait (`1`)
+against a 16:9 landscape viewport, which would have letterboxed badly on a
+phone. A top-down game driven by a thumb joystick wants the wide axis.
+
+**Renderer is `mobile`, not `gl_compatibility`.** The Mobile renderer uses
+Vulkan through MoltenVK on macOS and Metal on iOS, which is Godot's
+recommended path for iOS targets. It is also markedly more reliable in the
+macOS editor: the original GL Compatibility setting hung the editor on launch
+badly enough to need a force-quit. Compatibility would only be worth
+revisiting for a web export or very old devices.
 
 **Placeholder art is a hard rule, not a preference.** A `.tscn` that references
 a texture file which doesn't exist fails the headless boot check, which blocks

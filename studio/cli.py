@@ -64,6 +64,73 @@ def cmd_task(args: argparse.Namespace) -> int:
     return 0 if outcome.status == "done" else 1
 
 
+def _godot_or_fail() -> str | None:
+    if not godot_available():
+        print(f"Godot not found at {config.GODOT_BIN}. Set GODOT_BIN to its path.")
+        return None
+    return config.GODOT_BIN
+
+
+def _godot_argv(extra: list[str]) -> list[str]:
+    """Godot's --path is relative to the current working directory, which is an
+    easy way to get "Invalid project path specified". Passing the absolute
+    GAME_DIR means these commands work from anywhere."""
+    return [config.GODOT_BIN, "--path", str(config.GAME_DIR), *extra]
+
+
+def _godot_interactive(extra: list[str]) -> int:
+    """Run Godot with its output going straight to the terminal."""
+    import subprocess
+
+    if _godot_or_fail() is None:
+        return 1
+    return subprocess.run(_godot_argv(extra)).returncode
+
+
+def _godot_captured(extra: list[str]) -> tuple[int, str]:
+    import subprocess
+
+    proc = subprocess.run(_godot_argv(extra), capture_output=True, text=True)
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def cmd_test(args: argparse.Namespace) -> int:
+    """Run the GDScript test suite and print only the parts that matter."""
+    from studio.tools.godot import BENIGN_PATTERNS, real_errors
+
+    if _godot_or_fail() is None:
+        return 1
+
+    _godot_captured(["--headless", "--import"])
+    code, output = _godot_captured(["--headless", "--script", "res://tests/run_tests.gd"])
+
+    for line in output.splitlines():
+        if any(benign in line for benign in BENIGN_PATTERNS) or line.strip().startswith("at:"):
+            continue
+        print(line)
+
+    problems = real_errors(output)
+    if problems:
+        print("\nGodot reported errors:")
+        for problem in problems:
+            print(f"  {problem}")
+
+    passed = code == 0 and "TESTS FAILED" not in output and not problems
+    return 0 if passed else 1
+
+
+def cmd_play(args: argparse.Namespace) -> int:
+    """Open the game in a window. Close the window to stop."""
+    print("Launching the game. Close the window to stop.\n")
+    return _godot_interactive([])
+
+
+def cmd_edit(args: argparse.Namespace) -> int:
+    """Open the project in the Godot editor."""
+    print("Opening the Godot editor.\n")
+    return _godot_interactive(["--editor"])
+
+
 def cmd_demo(args: argparse.Namespace) -> int:
     from studio.demo import run_demo
 
@@ -178,6 +245,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser(
         "demo", help="Run the whole pipeline with a fake model. Free, no API key needed."
     ).set_defaults(func=cmd_demo)
+    sub.add_parser("test", help="Run the GDScript test suite headlessly.").set_defaults(func=cmd_test)
+    sub.add_parser("play", help="Open the game in a window.").set_defaults(func=cmd_play)
+    sub.add_parser("edit", help="Open the project in the Godot editor.").set_defaults(func=cmd_edit)
 
     p_plan = sub.add_parser("plan", help="Turn a goal into milestones and tasks.")
     p_plan.add_argument("goal")
