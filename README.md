@@ -292,12 +292,10 @@ filters them out; so does the QA agent.
 
 ## About the game
 
-A cute, cozy 16-bit top-down game: you **restore a half-empty fantasy
-village** in short phone sittings. The **picture** is Earthbound-charming
-and Harvest-Moon-warm (chunky SNES pixels, not Stardew-fine or
-Chrono-Trigger-lush). The **loop** is walk, pick up a little, spend it on
-one pre-made repair, see the town look nicer. Not a Zelda sword game,
-not a farm sim, not a city-builder.
+A cute, cozy 16-bit top-down game: you **live in a quiet village**, walk
+to a short woods, chop wood, and either repair what's there or snap a
+recipe onto a marked plot. Harvest Moon warmth; Tiny Island Survival's
+short gather trips; no fights for now.
 
 **iOS phones are the primary target**, with desktop as a convenience for
 testing.
@@ -316,9 +314,8 @@ either way up) at a 640x360 base viewport, scaled with `canvas_items` and an
 `expand` aspect so unusual phone ratios show slightly more of the scene rather
 than letterboxing.
 
-What you can play today is a leftover **movement test** (walk, walls, a sword,
-a goblin). It is not the product. The next milestone is a village square plus
-one visible restore chore.
+What you can play today is a leftover **movement test**. The next milestone
+is village + tiny woods + axe + one wood spend (repair or snap a fence).
 
 ## How ideas stay grounded
 
