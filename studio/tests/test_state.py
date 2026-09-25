@@ -56,6 +56,25 @@ def test_next_task_ignores_finished_work(store):
     assert store.next_task() is None
 
 
+def test_next_task_waits_for_dependencies(store):
+    first = store.add_task("Interior boots", "d", ["scene exists", "tests pass"], priority=1)
+    second = store.add_task(
+        "Door enters interior",
+        "d",
+        ["door changes scene", "tests pass"],
+        priority=2,
+        depends_on=[first["id"]],
+    )
+    assert store.next_task()["id"] == first["id"]
+    store.update_task(first["id"], status="done")
+    assert store.next_task()["id"] == second["id"]
+
+
+def test_missing_dependency_is_rejected(store):
+    with pytest.raises(KeyError):
+        store.add_task("Door", "d", ["c1", "c2"], depends_on=["T999"])
+
+
 def test_next_task_picks_up_revisions(store):
     task = store.add_task("Only task", "d", ["c"])
     store.update_task(task["id"], status="needs_revision")

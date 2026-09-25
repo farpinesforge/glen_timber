@@ -89,13 +89,14 @@ class Studio:
         extra = ("\n\n" + settled) if settled else ""
         try:
             result = self.agents["studio_manager"].run(
-                "Break this goal into one milestone and the smallest set of tasks that "
-                "delivers it. Each create_task call needs: at least two objective "
-                "acceptance criteria, files_to_touch, and out_of_scope. Cite the game "
-                "bible (a pillar or an inspiration) for why this work exists. If the "
-                "goal asks for something the bible leaves open, call ask_human instead "
-                "of inventing an answer. Use create_milestone and create_task. When you "
-                "are finished, summarise the plan in a few sentences.\n\nGoal: " + goal
+                "Break this goal into one milestone and several tiny tasks a cheap "
+                "model (Luna) can finish in one short pass each. Slice by MUST "
+                "sentences: one outcome, 2–4 criteria, at most 4 files. Order them: "
+                "first task priority 1; each later task priority 2, 3, … and "
+                "depends_on the previous task id. A new scene, a door, and leaving "
+                "again are three tasks, not one. Cite the game bible. If the bible "
+                "leaves the goal open, ask_human. Use create_milestone and "
+                "create_task. When finished, summarise the run order.\n\nGoal: " + goal
                 + extra
             )
         except LLMError as exc:
@@ -182,6 +183,7 @@ class Studio:
                     "Brief the Programmer using exactly this shape:\n"
                     "FILES:\nMUST:\nMUST NOT:\nVERIFY:\nNOTES:\n"
                     "Stay inside the task's files_to_touch and out_of_scope. "
+                    "Do not grow the job. If it is too big for Luna, ask_human to split it. "
                     "If the brief would invent a product decision the bible leaves "
                     "open, ask_human instead."
                     + (f"\n\nThis is a revision. Previous feedback:\n{notes}" if notes else ""),

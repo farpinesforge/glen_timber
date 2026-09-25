@@ -14,7 +14,7 @@ import argparse
 import json
 import sys
 
-from studio import config, guide, owner
+from studio import board, config, guide, owner
 from studio.budget import BudgetGuard
 from studio.state import Store
 from studio.task_quality import task_problems
@@ -75,9 +75,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         print("No tasks yet. Run:  ./studio.sh plan \"your goal\"")
         _print_open_questions(store)
         return 0
-    print(f"{'ID':<6} {'STATUS':<15} {'PRI':<4} TITLE")
-    for task in store.data["tasks"]:
-        print(f"{task['id']:<6} {task['status']:<15} {task['priority']:<4} {task['title']}")
+    print(board.format_board(store))
     _print_open_questions(store)
     return 0
 
@@ -86,15 +84,9 @@ def _print_proposed_tasks(store: Store) -> None:
     proposed = [t for t in store.data["tasks"] if t["status"] == "proposed"]
     if not proposed:
         return
-    print("Proposed tasks (not started):")
-    for task in proposed:
-        print(f"  {task['id']}  {task['title']}")
-        files = task.get("files_to_touch") or ["(no files listed)"]
-        print(f"       files: {', '.join(files)}")
-        if task.get("out_of_scope"):
-            print(f"       not: {task['out_of_scope']}")
-        for criterion in task["acceptance_criteria"]:
-            print(f"       - {criterion}")
+    print("Proposed tasks (not started). Read the order:")
+    for task in sorted(proposed, key=lambda t: (t["priority"], t["id"])):
+        print(board.format_task(store, task))
     print("\nIf this plan is right:  ./studio.sh approve-plan")
     print("If it is wrong: do not approve. Tighten the goal and plan again.")
 
@@ -139,17 +131,25 @@ def cmd_plan(args: argparse.Namespace) -> int:
 def cmd_approve_plan(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve, verbose=False)
     proposed = [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]
+    order_issues = board.plan_order_problems(proposed)
+    if order_issues:
+        print("This plan has no run order. Plan again:")
+        for issue in order_issues:
+            print(f"       - {issue}")
+        return 1
     rejected = []
     for task in proposed:
         issues = task_problems(
             acceptance_criteria=task.get("acceptance_criteria") or [],
             files_to_touch=task.get("files_to_touch"),
             out_of_scope=task.get("out_of_scope"),
+            title=task.get("title", ""),
+            description=task.get("description", ""),
         )
         if issues:
             rejected.append((task, issues))
     if rejected:
-        print("These proposed tasks are too vague to start. Plan again:")
+        print("These proposed tasks are too big or vague to start. Plan again:")
         for task, issues in rejected:
             print(f"  {task['id']}  {task['title']}")
             for issue in issues:
@@ -160,10 +160,8 @@ def cmd_approve_plan(args: argparse.Namespace) -> int:
         print("Nothing waiting for approval.")
         return 0
     print("Approved:")
-    for task_id in approved:
-        task = studio.store.get_task(task_id)
-        print(f"  {task_id}  {task['title']}")
-    print("\nRun the first task:  ./studio.sh run")
+    print(board.format_board(studio.store))
+    print("\nRun the first unblocked task:  ./studio.sh run")
     _your_turn("The plan is approved. Start one task when you are ready.")
     return 0
 
@@ -374,7 +372,16 @@ def cmd_graph(args: argparse.Namespace) -> int:
 
 def cmd_show(args: argparse.Namespace) -> int:
     store = Store()
-    print(json.dumps(store.get_task(args.task_id), indent=2))
+    try:
+        task = store.get_task(args.task_id)
+    except KeyError as exc:
+        print(exc)
+        return 1
+    print(board.format_task(store, task))
+    if task.get("history"):
+        print("\nHistory:")
+        for event in task["history"][-8:]:
+            print(f"  {event.get('at', '')}  {event.get('note') or event.get('changes')}")
     return 0
 
 

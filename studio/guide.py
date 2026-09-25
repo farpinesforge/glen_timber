@@ -43,14 +43,10 @@ def next_step(store: Store) -> NextStep:
     proposed = [t for t in store.data["tasks"] if t["status"] == "proposed"]
     if proposed:
         lines = ["A plan is waiting. Nothing has started. Read every task:"]
-        for task in proposed:
-            files = ", ".join(task.get("files_to_touch") or ["(no files listed)"])
-            lines.append(f"  {task['id']}  {task['title']}")
-            lines.append(f"       files: {files}")
-            if task.get("out_of_scope"):
-                lines.append(f"       not: {task['out_of_scope']}")
-            for criterion in task["acceptance_criteria"]:
-                lines.append(f"       - {criterion}")
+        from studio.board import format_task
+
+        for task in sorted(proposed, key=lambda t: (t["priority"], t["id"])):
+            lines.append(format_task(store, task))
         lines.append("")
         lines.append("If this is right:   ./studio.sh approve-plan")
         lines.append("If this is wrong:   do not approve. Tighten the goal and plan again.")
@@ -93,7 +89,12 @@ def next_step(store: Store) -> NextStep:
             "./studio.sh run",
             "One task at a time. Watch it, then play the game.\n"
             f"  next: {task['id']}  {task['title']}\n"
-            "  ./studio.sh run\n"
+            + (
+                f"       after: {', '.join(task.get('depends_on') or [])}\n"
+                if task.get("depends_on")
+                else ""
+            )
+            + "  ./studio.sh run\n"
             "  ./studio.sh play\n"
             "Do not pass --tasks 5 until this one came back clean.",
         )

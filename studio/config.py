@@ -102,8 +102,9 @@ class AgentSpec:
     model: str
     prompt_file: str
     tools: list[str] = field(default_factory=list)
-    # Hard ceiling on tool-use turns within a single activation of this agent.
-    max_turns: int = 12
+    # Hard ceiling on tool-use turns in one activation. Keep this low: if a
+    # role needs more, the task is too big or the model is stuck.
+    max_turns: int = 8
 
 
 AGENTS: dict[str, AgentSpec] = {
@@ -123,7 +124,7 @@ AGENTS: dict[str, AgentSpec] = {
             "record_decision",
             "ask_human",
         ],
-        max_turns=10,
+        max_turns=8,
     ),
     "programming_lead": AgentSpec(
         name="programming_lead",
@@ -140,12 +141,13 @@ AGENTS: dict[str, AgentSpec] = {
             "record_decision",
             "ask_human",
         ],
-        max_turns=12,
+        max_turns=8,
     ),
     "programmer": AgentSpec(
         name="programmer",
         title="Programmer",
         # High-volume edits. Luna. Do not point this at Sol.
+        # 12 is enough for read / edit / test / one fix. More means split the task.
         model=CHEAP_MODEL,
         prompt_file="programmer.md",
         tools=[
@@ -162,7 +164,7 @@ AGENTS: dict[str, AgentSpec] = {
             "git_commit",
             "ask_human",
         ],
-        max_turns=20,
+        max_turns=12,
     ),
     "qa_tester": AgentSpec(
         name="qa_tester",
@@ -178,7 +180,7 @@ AGENTS: dict[str, AgentSpec] = {
             "git_diff",
             "ask_human",
         ],
-        max_turns=12,
+        max_turns=8,
     ),
 }
 
@@ -214,7 +216,7 @@ ALLOWED_EDGES: list[tuple[str, str]] = [
 class BudgetLimits:
     max_usd_per_task: float = 0.50
     max_usd_per_day: float = 5.00
-    max_model_calls_per_task: int = 40
+    max_model_calls_per_task: int = 24
     # How many times a task may bounce between Programmer and QA before the
     # studio stops and asks a human what to do.
     max_revision_cycles: int = 3
@@ -225,7 +227,7 @@ class BudgetLimits:
 BUDGET = BudgetLimits(
     max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 0.50)),
     max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
-    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 40)),
+    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 24)),
     max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 3)),
     escalation_approval_usd=float(os.environ.get("STUDIO_ESCALATION_USD", 0.25)),
 )

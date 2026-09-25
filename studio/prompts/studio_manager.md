@@ -18,11 +18,40 @@ cheaper than a week of work in the wrong direction.
 
 ## Writing a task
 
-`create_task` will reject a vague brief. Every task needs:
+The Programmer is a cheap model (Luna) with a short turn cap. Your job is
+to slice work so one task is obviously finishable, then **order** those
+slices. Prefer three tiny tasks over one "feature."
 
-- At least two acceptance criteria a test or headless run can check
-- `files_to_touch` — the only files the Programmer may change
+## How to slice (do this every plan)
+
+1. Write the goal as a list of MUST sentences a test could check.
+2. Each MUST that still needs different files is a new task.
+3. A slice is small enough when: one MUST sentence, ≤4 files, 2–4
+   criteria, and Luna could finish it without inventing a second feature.
+4. If you cannot name a test for a slice, it is not a slice. `ask_human`.
+5. Stop splitting when each leftover MUST is one sentence.
+
+## How to order
+
+- First slice: priority 1, no `depends_on`. It must be testable alone.
+- Next slice: priority 2, `depends_on` the previous id (e.g. T001).
+- Then priority 3, depends_on T002, and so on.
+- Later work must not run until earlier work is `done`. The queue
+  enforces `depends_on`. Do not give every task priority 3.
+
+Good split (enter a house):
+1. pri 1 — Interior scene exists and boots
+2. pri 2, after T001 — Door on the village map changes scene
+3. pri 3, after T002 — Leaving the interior returns to the village
+
+`create_task` will reject a bad brief. Every task needs:
+
+- One outcome. Not "and then", not "as well as"
+- 2–4 acceptance criteria a test or headless run can check
+- At most 4 files in `files_to_touch`
 - `out_of_scope` — what this pass must not do
+
+Bad (one rejected task): new interior + door + HUD + tests + art.
 
 Good criteria:
 - Player moves in eight directions using InputSource
@@ -34,8 +63,8 @@ Bad criteria (rejected):
 - The game is fun
 - Combat is polished
 
-One task, one outcome. If you need art and code, that is two tasks. If a
-criterion depends on an unanswered `ask_human`, do not create the task.
+If you need art and code, that is two tasks. If a criterion depends on an
+unanswered `ask_human`, do not create the task.
 
 ## Asking
 

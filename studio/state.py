@@ -75,6 +75,7 @@ class Store:
             for task in self.data.get("tasks", []):
                 task.setdefault("files_to_touch", [])
                 task.setdefault("out_of_scope", "")
+                task.setdefault("depends_on", [])
         else:
             self.data = _empty_state()
             self.save()
@@ -132,10 +133,13 @@ class Store:
         priority: int = 3,
         files_to_touch: list[str] | None = None,
         out_of_scope: str = "",
+        depends_on: list[str] | None = None,
     ) -> dict:
         """Create a task. Acceptance criteria are required and must be concrete."""
         if not acceptance_criteria:
             raise ValueError("A task must have at least one acceptance criterion.")
+        deps = list(depends_on or [])
+        self._check_dependencies(None, deps)
         task = {
             "id": self._next_id("task", "T"),
             "title": title,
@@ -143,6 +147,7 @@ class Store:
             "acceptance_criteria": acceptance_criteria,
             "files_to_touch": list(files_to_touch or []),
             "out_of_scope": out_of_scope,
+            "depends_on": deps,
             "milestone_id": milestone_id,
             "priority": priority,
             "status": "backlog",
@@ -178,9 +183,36 @@ class Store:
     def tasks_with_status(self, status: str) -> list[dict]:
         return [t for t in self.data["tasks"] if t["status"] == status]
 
+    def dependencies_met(self, task: dict) -> bool:
+        for dep_id in task.get("depends_on") or []:
+            try:
+                dep = self.get_task(dep_id)
+            except KeyError:
+                return False
+            if dep["status"] != "done":
+                return False
+        return True
+
+    def _check_dependencies(self, task_id: str | None, depends_on: list[str]) -> None:
+        seen: set[str] = set()
+        stack = list(depends_on)
+        while stack:
+            dep_id = stack.pop()
+            if dep_id == task_id:
+                raise ValueError(f"Dependency cycle involving {task_id}.")
+            if dep_id in seen:
+                continue
+            seen.add(dep_id)
+            dep = self.get_task(dep_id)
+            stack.extend(dep.get("depends_on") or [])
+
     def next_task(self) -> dict | None:
-        """Highest-priority task that is ready to be picked up."""
-        ready = [t for t in self.data["tasks"] if t["status"] in ("backlog", "needs_revision")]
+        """Highest-priority ready task whose dependencies are already done."""
+        ready = [
+            t
+            for t in self.data["tasks"]
+            if t["status"] in ("backlog", "needs_revision") and self.dependencies_met(t)
+        ]
         if not ready:
             return None
         return sorted(ready, key=lambda t: (t["priority"], t["created_at"]))[0]

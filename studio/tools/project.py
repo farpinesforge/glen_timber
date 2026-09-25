@@ -34,6 +34,7 @@ def state_read(ctx: ToolContext) -> str:
                 "acceptance_criteria": t["acceptance_criteria"],
                 "files_to_touch": t.get("files_to_touch", []),
                 "out_of_scope": t.get("out_of_scope", ""),
+                "depends_on": t.get("depends_on", []),
             }
             for t in data["tasks"]
         ],
@@ -69,9 +70,11 @@ def create_milestone(ctx: ToolContext, title: str, acceptance_criteria: list[str
 
 @tool(
     "create_task",
-    "Create a small, checkable task. Required: two or more objective acceptance "
-    "criteria, the files the Programmer may change, and what this pass must not do. "
-    "Feel-words (fun, polish, feels good) are rejected.",
+    "Create one small task a cheap model (Luna) can finish in one short pass. "
+    "Required: 2–4 objective criteria, at most 4 files, and what this pass must not do. "
+    "One outcome only. Split a feature (new scene + door + tests) into separate tasks. "
+    "Number them: priority 1 first, later tasks depends_on the earlier id. "
+    "Feel-words and compound 'and then' briefs are rejected.",
     obj(
         {
             "title": {"type": "string", "description": "Short task name."},
@@ -92,7 +95,12 @@ def create_milestone(ctx: ToolContext, title: str, acceptance_criteria: list[str
             },
             "priority": {
                 "type": "integer",
-                "description": "1 is highest, 5 is lowest. Default 3.",
+                "description": "1 runs first. For a split feature use 1, then 2, then 3.",
+            },
+            "depends_on": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Task ids that must be done first, e.g. [\"T001\"].",
             },
             "milestone_id": {"type": "string", "description": "Optional milestone id, e.g. 'M001'."},
         },
@@ -114,26 +122,34 @@ def create_task(
     out_of_scope: str,
     priority: int = 3,
     milestone_id: str | None = None,
+    depends_on: list[str] | None = None,
 ) -> str:
     problems = task_problems(
         acceptance_criteria=acceptance_criteria,
         files_to_touch=files_to_touch,
         out_of_scope=out_of_scope,
+        title=title,
+        description=description,
     )
     if problems:
         return "ERROR: task was rejected. Fix and call create_task again:\n- " + "\n- ".join(
             problems
         )
-    task = ctx.store.add_task(
-        title,
-        description,
-        acceptance_criteria,
-        milestone_id,
-        priority,
-        files_to_touch=files_to_touch,
-        out_of_scope=out_of_scope,
-    )
-    return f"Created task {task['id']}: {title} (priority {priority})"
+    try:
+        task = ctx.store.add_task(
+            title,
+            description,
+            acceptance_criteria,
+            milestone_id,
+            priority,
+            files_to_touch=files_to_touch,
+            out_of_scope=out_of_scope,
+            depends_on=depends_on,
+        )
+    except (KeyError, ValueError) as exc:
+        return f"ERROR: task was rejected. {exc}"
+    after = f", after {', '.join(task['depends_on'])}" if task["depends_on"] else ""
+    return f"Created task {task['id']}: {title} (priority {priority}{after})"
 
 
 @tool(

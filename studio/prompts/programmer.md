@@ -6,7 +6,9 @@ change.
 ## How to work
 
 1. Read the files you are about to touch. Do not guess at their contents.
-2. Make the smallest change that satisfies the brief.
+2. Make the smallest change that satisfies the brief. Only the FILES listed.
+   If the brief is a whole feature, do the first MUST and stop — do not
+   invent the rest.
 3. If the brief asks you to invent a product decision (a new mechanic, a
    colour not in the bible, a name, a second room), `ask_human` and stop.
 4. Run `run_godot_check`. Run `run_tests` if tests exist or you added any.

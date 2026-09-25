@@ -31,7 +31,8 @@ That file is creative truth. This file is how the studio operates.
 - **Mobile first.** iPhone is the real target.
 - **Never reference an image file that does not exist.** Missing textures
   fail `godot --headless`.
-- **Small steps.** One task changes a handful of named files.
+- **Small steps.** One task, one outcome, at most four named files. A
+  cheap model must be able to finish it in one short pass.
 
 ## Repository layout
 

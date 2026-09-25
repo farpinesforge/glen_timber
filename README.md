@@ -145,7 +145,7 @@ crossed — so hitting a limit costs nothing.
 |---|---|---|
 | Per task | $0.50 | `STUDIO_MAX_USD_PER_TASK` |
 | Per day | $5.00 | `STUDIO_MAX_USD_PER_DAY` |
-| Model calls per task | 40 | `STUDIO_MAX_CALLS_PER_TASK` |
+| Model calls per task | 24 | `STUDIO_MAX_CALLS_PER_TASK` |
 | Revision cycles per task | 3 | `STUDIO_MAX_REVISION_CYCLES` |
 | Needs `--approve` above | $0.25/call | `STUDIO_ESCALATION_USD` |
 

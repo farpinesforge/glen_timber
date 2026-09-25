@@ -33,8 +33,12 @@ Do not `run --tasks 5` until one task has come back clean.
 
 ## What a good task looks like
 
-- One outcome, a handful of named files, a sentence of "do not".
-- Two or more criteria a test or headless boot can check.
+- One outcome. At most four named files. A sentence of "do not".
+- Two to four criteria a test or headless boot can check.
+- Small enough for Luna in one short pass. A new scene, a door, and
+  leaving again are three tasks, ordered 1 → 2 → 3 with `depends_on`.
+- The board (`./studio.sh status`) is the queue. `run` takes the next
+  task whose dependencies are `done`.
 - No feel-words. "The carpenter flips when walking left" is good.
   "Walking feels better" is rejected.
 

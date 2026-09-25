@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from studio.board import plan_order_problems
 from studio.task_quality import task_problems
 from studio.tools import run_tool
 from studio.tools.registry import ToolContext
@@ -26,6 +27,48 @@ def test_a_tight_brief_has_no_problems():
         files_to_touch=["game/scripts/_demo_probe.gd"],
         out_of_scope="Do not change player.gd.",
     )
+
+
+def test_too_many_files_is_rejected():
+    issues = task_problems(
+        acceptance_criteria=["scene boots", "tests pass"],
+        files_to_touch=[
+            "game/scenes/a.tscn",
+            "game/scripts/a.gd",
+            "game/scenes/b.tscn",
+            "game/scripts/b.gd",
+            "game/tests/test_a.gd",
+        ],
+        out_of_scope="Do not restyle the carpenter.",
+    )
+    assert any("At most 4 files" in issue for issue in issues)
+
+
+def test_compound_title_is_rejected():
+    issues = task_problems(
+        acceptance_criteria=["door works", "tests pass"],
+        files_to_touch=["game/scripts/village.gd"],
+        out_of_scope="Do not restyle the carpenter.",
+        title="Add a door and then an interior",
+        description="Wire the door as well as the new room.",
+    )
+    assert any("more than one job" in issue for issue in issues)
+
+
+def test_unordered_plan_is_rejected():
+    tasks = [
+        {"status": "proposed", "priority": 3, "depends_on": []},
+        {"status": "proposed", "priority": 3, "depends_on": []},
+    ]
+    assert plan_order_problems(tasks)
+
+
+def test_ordered_plan_has_no_order_problems():
+    tasks = [
+        {"status": "proposed", "priority": 1, "depends_on": []},
+        {"status": "proposed", "priority": 2, "depends_on": ["T001"]},
+    ]
+    assert not plan_order_problems(tasks)
 
 
 def test_create_task_tool_rejects_a_vague_brief(store):
