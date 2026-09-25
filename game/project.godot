@@ -15,13 +15,19 @@ InputSource="*res://scripts/input_source.gd"
 
 [display]
 
-; 16:9 at a low base resolution: pixel art stays crisp and it scales cleanly
-; to phone screens. "expand" lets taller/wider phones show a bit more rather
-; than letterboxing.
+; 640×360 is the *design* size (one game pixel), not the iPhone screen.
+; On a phone the game fills the whole display and nearest-neighbour scales
+; up. Modern iPhones are wider than 16:9 (~19.5:9), and "expand" shows
+; extra map left/right (~780×360) instead of black bars.
+; The desktop overrides are 1.5× iPhone 15 landscape (852×393 points) so
+; laptop play uses the same crop as the phone, not a tiny 640×360 window.
 window/size/viewport_width=640
 window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=590
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
 ; 4 = SCREEN_SENSOR_LANDSCAPE: landscape, but the player can hold the phone
 ; either way up. A top-down game driven by a thumb joystick wants the wide
 ; axis, and the viewport above is 16:9, so portrait would letterbox badly.

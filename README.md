@@ -309,9 +309,10 @@ Two decisions follow from that and are baked into the agents' prompts:
   check.
 
 The screen is landscape (`SCREEN_SENSOR_LANDSCAPE`, so the phone can be held
-either way up) at a 640x360 base viewport, scaled with `canvas_items` and an
-`expand` aspect so unusual phone ratios show slightly more of the scene rather
-than letterboxing.
+either way up). 640×360 is the design resolution, not the iPhone's pixel
+size: the game fills the phone and `expand` shows a bit more width on
+modern 19.5:9 screens. The desktop window is a larger iPhone-aspect
+preview so laptop tests are not a tiny 640×360 postage stamp.
 
 What you can play today is a leftover **movement test**. The next milestone
 is village + woods + axe/saw/hammer + one fence.

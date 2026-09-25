@@ -36,6 +36,19 @@ func test_map_is_larger_than_the_phone() -> void:
 	assert_true(village.MAP.y > 360.0, "taller than the 360 viewport")
 
 
+func test_design_resolution_stays_pixel_art_base() -> void:
+	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_width")), 640, "design width")
+	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_height")), 360, "design height")
+
+
+func test_desktop_window_uses_iphone_landscape_crop() -> void:
+	var width: int = int(ProjectSettings.get_setting("display/window/size/window_width_override"))
+	var height: int = int(ProjectSettings.get_setting("display/window/size/window_height_override"))
+	assert_eq(width, 1280, "desktop preview width")
+	assert_eq(height, 590, "desktop preview height")
+	assert_true(float(width) / float(height) > 2.1, "wider than 16:9, like an iPhone")
+
+
 func test_camera_limits_match_the_painting() -> void:
 	var village = _village()
 	assert_eq(village.camera_limits(), Rect2(0, 0, 1024, 384), "camera stays on the map")

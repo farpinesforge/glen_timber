@@ -1,7 +1,8 @@
 extends Node2D
 
-## Village v1: the painting is the map. The phone shows 640×360 of it;
-## the carpenter walks, the camera follows, the rest scrolls into view.
+## Village v1: the painting is the map. 640×360 is the design view;
+## iPhones fill the screen and usually show a bit more width.
+## The carpenter walks, the camera follows, the rest scrolls into view.
 ##
 ## Collision is the CollisionTiles TileMapLayer (16×16). Edit it in Godot:
 ## select CollisionTiles, stamp or right-click-erase the magenta tile, save.
@@ -19,7 +20,8 @@ func _ready() -> void:
 	_lock_camera()
 	_build_bounds()
 	_hide_collision_paint()
-	print("Village v1. WASD or stick to walk.")
+	var view := get_viewport().get_visible_rect().size
+	print("Village v1. WASD or stick to walk. View %dx%d (design 640x360)." % [int(view.x), int(view.y)])
 
 
 func camera_limits() -> Rect2:

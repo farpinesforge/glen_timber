@@ -3,7 +3,8 @@ into a ChatGPT project) is `docs/art-pipeline.md`.
 
 - `sprites/player_walk.png` — exactly 64×96, 4×4 grid of 16×24
 - `backgrounds/village_v1.png` — current village map (1024×384). The
-  camera follows the carpenter; phone view is still 640×360.
+  camera follows the carpenter. Design view is 640×360; iPhones show
+  that or a bit more width.
 - `tiles/collision_solid.png` — 16×16 magenta stamp for CollisionTiles.
   Paint or erase it on `village.tscn` in the Godot editor; it is hidden
   while playing.
