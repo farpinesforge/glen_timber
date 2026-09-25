@@ -28,6 +28,24 @@ WRITE_ALLOWED_DIRS = ["game", "docs"]
 # Never readable by agents, even though they sit inside the repo.
 READ_DENIED_NAMES = {".env", ".env.local", "secrets.json"}
 
+# Agents may read the bible; they may not rewrite the owner's creative brief.
+WRITE_DENIED_NAMES = {"game-bible.md"}
+
+BIBLE_PATH = DOCS_DIR / "game-bible.md"
+
+# Product/feel decisions the owner must approve before work proceeds.
+# Technical choices (node types, file layout, tests) are not gated.
+GATES = {
+    "milestone": True,  # a new plan does not become work until approve-plan
+    "design": True,     # new mechanics
+    "visual": True,     # anything that changes how the game looks
+    "scope": True,      # anything past the current milestone
+}
+
+# When an agent asks a question: log it, block that task, do not sit and wait.
+# The owner answers later with `studio.sh answer`.
+QUESTION_MODE = "queue"
+
 # ---------------------------------------------------------------------------
 # Models
 # ---------------------------------------------------------------------------
@@ -79,6 +97,7 @@ AGENTS: dict[str, AgentSpec] = {
             "create_milestone",
             "create_task",
             "record_decision",
+            "ask_human",
         ],
         max_turns=10,
     ),
@@ -95,6 +114,7 @@ AGENTS: dict[str, AgentSpec] = {
             "git_diff",
             "state_read",
             "record_decision",
+            "ask_human",
         ],
         max_turns=12,
     ),
@@ -117,6 +137,7 @@ AGENTS: dict[str, AgentSpec] = {
             "git_status",
             "git_diff",
             "git_commit",
+            "ask_human",
         ],
         max_turns=20,
     ),
@@ -132,6 +153,7 @@ AGENTS: dict[str, AgentSpec] = {
             "run_tests",
             "run_godot_check",
             "git_diff",
+            "ask_human",
         ],
         max_turns=12,
     ),

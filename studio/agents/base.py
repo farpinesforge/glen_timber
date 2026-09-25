@@ -32,13 +32,24 @@ class AgentResult:
 
 
 def load_prompt(filename: str) -> str:
-    """Shared studio context plus the role-specific prompt."""
+    """Bible, shared studio rules, then the role-specific prompt.
+
+    The bible goes first on purpose: it is the thing agents are most likely
+    to ignore if it is buried under operating instructions.
+    """
     path = PROMPT_DIR / filename
     if not path.exists():
         raise FileNotFoundError(f"Missing prompt file: {path}")
 
+    parts: list[str] = []
+    if config.BIBLE_PATH.exists():
+        parts.append(
+            "# Game bible (source of creative truth)\n\n"
+            + config.BIBLE_PATH.read_text(encoding="utf-8")
+        )
     shared = PROMPT_DIR / "_shared_context.md"
-    parts = [shared.read_text(encoding="utf-8")] if shared.exists() else []
+    if shared.exists():
+        parts.append(shared.read_text(encoding="utf-8"))
     parts.append(path.read_text(encoding="utf-8"))
     return "\n\n".join(parts)
 
@@ -69,6 +80,14 @@ class Agent:
             "\n## Current project state\n",
             self.store.summary(),
         ]
+        open_q = self.store.open_questions()
+        if open_q:
+            context.append("\n## Open questions waiting on the owner\n")
+            context.append(json.dumps(open_q, indent=2))
+        answered = [q for q in self.store.data.get("questions", []) if q["status"] == "answered"]
+        if answered:
+            context.append("\n## Recently answered questions\n")
+            context.append(json.dumps(answered[-8:], indent=2))
         if task_id:
             task = self.store.get_task(task_id)
             context.append(

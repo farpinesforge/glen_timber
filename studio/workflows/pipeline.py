@@ -67,24 +67,87 @@ class Studio:
 
     # -- planning ----------------------------------------------------------
 
-    def plan(self, goal: str) -> str:
-        """Ask the Studio Manager to turn a goal into milestones and tasks."""
+    def plan(self, goal: str, require_approval: bool | None = None) -> str:
+        """Ask the Studio Manager to turn a goal into milestones and tasks.
+
+        When the milestone gate is on (the default), new work is left as
+        `proposed` until the owner runs approve-plan. Tests pass
+        require_approval=False so they can exercise the rest of the pipeline.
+        """
+        if require_approval is None:
+            require_approval = config.GATES.get("milestone", True)
+
+        before_tasks = {t["id"] for t in self.store.data["tasks"]}
+        before_milestones = {m["id"] for m in self.store.data["milestones"]}
+
         self.store.set_goal(goal)
         self.router.send("human", "studio_manager", "assign", goal)
         result = self.agents["studio_manager"].run(
             "Break this goal into one milestone and the smallest set of tasks that "
             "delivers it. Every task needs acceptance criteria QA can objectively "
-            "verify. Use create_milestone and create_task. When you are finished, "
-            "summarise the plan in a few sentences.\n\nGoal: " + goal
+            "verify. Cite the game bible (a pillar or an inspiration) for why this "
+            "work exists. If the goal asks for something the bible leaves open, "
+            "call ask_human instead of inventing an answer. Use create_milestone "
+            "and create_task. When you are finished, summarise the plan in a few "
+            "sentences.\n\nGoal: " + goal
         )
         self.router.send("studio_manager", "human", "report", result.text)
+
+        if require_approval:
+            for task in self.store.data["tasks"]:
+                if task["id"] not in before_tasks and task["status"] == "backlog":
+                    self.store.update_task(task["id"], status="proposed",
+                                           note="Waiting on owner to approve the plan")
+            for milestone in self.store.data["milestones"]:
+                if milestone["id"] not in before_milestones:
+                    milestone["status"] = "proposed"
+            self.store.save()
+            self._log(
+                "\nPlan is proposed, not started. Review it, then:\n"
+                "  ./studio.sh approve-plan"
+            )
         return result.text
+
+    def approve_plan(self) -> list[str]:
+        """Move every proposed task to the backlog so run can pick it up."""
+        approved: list[str] = []
+        for task in self.store.data["tasks"]:
+            if task["status"] == "proposed":
+                self.store.update_task(task["id"], status="backlog",
+                                       note="Owner approved the plan")
+                approved.append(task["id"])
+        for milestone in self.store.data["milestones"]:
+            if milestone.get("status") == "proposed":
+                milestone["status"] = "approved"
+        self.store.save()
+        return approved
+
+    def _block_if_asking(self, result, outcome: TaskOutcome, task_id: str) -> bool:
+        """If the agent asked the owner something, park the task and stop."""
+        asked = "ask_human" in result.tool_calls
+        blocked = parse_verdict(result.text, default="") == "blocked"
+        if not asked and not blocked:
+            return False
+        questions = self.store.open_questions(task_id) or self.store.open_questions()
+        ids = ", ".join(q["id"] for q in questions) or "unnumbered"
+        note = f"Waiting on owner: {ids}"
+        self.store.update_task(task_id, status="blocked", note=note)
+        outcome.status = "blocked"
+        outcome.log.append(note)
+        self._log(f"\n?? Question for you ({ids}). Task parked. ./studio.sh questions")
+        return True
 
     # -- one task through the full cycle -----------------------------------
 
     def run_task(self, task_id: str) -> TaskOutcome:
         task = self.store.get_task(task_id)
         outcome = TaskOutcome(task_id=task_id, status=task["status"], cycles=0, usd=0.0)
+
+        if task["status"] == "proposed":
+            outcome.status = "proposed"
+            outcome.log.append("Plan is not approved yet. ./studio.sh approve-plan")
+            self._log(f"\n=== {task_id} is still a proposal. Approve the plan first. ===")
+            return outcome
 
         self._log(f"\n=== {task_id}: {task['title']} ===")
         criteria = "\n".join(f"  - {c}" for c in task["acceptance_criteria"])
@@ -107,20 +170,27 @@ class Studio:
                 self.store.update_task(task_id, status="in_progress", assignee="programmer")
                 brief = self.agents["programming_lead"].run(
                     "Brief the Programmer on this task. State exactly which files to "
-                    "change and what the code must do. Be concrete and short."
+                    "change and what the code must do. Be concrete and short. "
+                    "If the brief would invent a product decision the bible leaves "
+                    "open, ask_human instead."
                     + (f"\n\nThis is a revision. Previous feedback:\n{notes}" if notes else ""),
                     task_id,
                 )
                 outcome.usd += brief.usd
+                if self._block_if_asking(brief, outcome, task_id):
+                    return outcome
                 self.router.send("programming_lead", "programmer", "assign", brief.text, task_id)
 
                 # 2. Programmer implements.
                 work = self.agents["programmer"].run(
                     f"{brief.text}\n\nImplement this now using your tools, then report "
-                    "which files you changed and what you verified.",
+                    "which files you changed and what you verified. If you hit a "
+                    "product decision the bible does not cover, ask_human and stop.",
                     task_id,
                 )
                 outcome.usd += work.usd
+                if self._block_if_asking(work, outcome, task_id):
+                    return outcome
                 self.router.send("programmer", "programming_lead", "report", work.text, task_id)
 
                 # 3. Lead reviews the code.
@@ -132,6 +202,8 @@ class Studio:
                     task_id,
                 )
                 outcome.usd += review.usd
+                if self._block_if_asking(review, outcome, task_id):
+                    return outcome
 
                 if parse_verdict(review.text) == "revise":
                     notes = review.text
@@ -159,6 +231,8 @@ class Studio:
                     task_id,
                 )
                 outcome.usd += qa.usd
+                if self._block_if_asking(qa, outcome, task_id):
+                    return outcome
                 self.router.send("qa_tester", "programming_lead", "report", qa.text, task_id)
 
                 if parse_verdict(qa.text) == "revise":
@@ -185,6 +259,8 @@ class Studio:
                     task_id,
                 )
                 outcome.usd += verdict.usd
+                if self._block_if_asking(verdict, outcome, task_id):
+                    return outcome
 
                 if parse_verdict(verdict.text) == "approve":
                     self.store.update_task(task_id, status="done", assignee=None,

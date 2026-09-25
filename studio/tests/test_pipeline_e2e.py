@@ -43,7 +43,7 @@ def test_a_task_flows_through_the_whole_studio(store, probe_file):
     studio = Studio(store=store, verbose=False)
 
     # 1. The Manager turns a goal into a tracked task with acceptance criteria.
-    studio.plan("Give the probe script a usable movement speed")
+    studio.plan("Give the probe script a usable movement speed", require_approval=False)
     assert len(store.data["tasks"]) == 1
     task = store.data["tasks"][0]
     assert task["status"] == "backlog"

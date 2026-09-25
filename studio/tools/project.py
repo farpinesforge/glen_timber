@@ -36,6 +36,10 @@ def state_read(ctx: ToolContext) -> str:
         ],
         "recent_decisions": data["decisions"][-10:],
         "recent_test_results": data["test_results"][-5:],
+        "open_questions": [q for q in data.get("questions", []) if q["status"] == "open"],
+        "recent_answers": [
+            q for q in data.get("questions", []) if q["status"] == "answered"
+        ][-5:],
     }
     return json.dumps(view, indent=2)
 
@@ -106,3 +110,46 @@ def create_task(
 def record_decision(ctx: ToolContext, text: str) -> str:
     ctx.store.add_decision(ctx.agent, text, ctx.task_id)
     return "Decision recorded."
+
+
+@tool(
+    "ask_human",
+    "Ask the owner a question you cannot answer from the game bible. Use this "
+    "instead of inventing a name, mechanic, colour, story beat, or scope change. "
+    "The task will be paused until they answer — do not keep working as if they said yes.",
+    obj(
+        {
+            "question": {"type": "string", "description": "The question, in one or two sentences."},
+            "why": {
+                "type": "string",
+                "description": "Why you cannot decide this from the bible or the current task.",
+            },
+            "topic": {
+                "type": "string",
+                "enum": ["design", "visual", "scope", "story", "bible", "technical"],
+                "description": "What kind of decision this is. Default design.",
+            },
+            "options": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Optional suggested answers the owner can pick among.",
+            },
+        },
+        required=["question", "why"],
+    ),
+)
+def ask_human(
+    ctx: ToolContext,
+    question: str,
+    why: str,
+    topic: str = "design",
+    options: list[str] | None = None,
+) -> str:
+    logged = ctx.store.add_question(
+        ctx.agent, question, why, topic, options, ctx.task_id
+    )
+    return (
+        f"Question {logged['id']} logged for the owner. "
+        "Stop now. End your reply with VERDICT: BLOCKED. "
+        "Do not invent an answer or continue the work."
+    )

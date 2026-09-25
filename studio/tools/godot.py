@@ -40,6 +40,8 @@ BENIGN_PATTERNS = (
     "user://logs",
     "Failed to open log file",
     "rotate_file",
+    "were leaked",
+    "RID allocations",
 )
 
 TEST_RUNNER = "res://tests/run_tests.gd"

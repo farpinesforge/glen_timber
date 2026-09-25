@@ -62,6 +62,11 @@ def resolve_path(user_path: str, *, for_write: bool = False) -> Path:
             raise SandboxError(
                 f"Writes are restricted to: {allowed}. Refused: {user_path}"
             )
+        if resolved.name in config.WRITE_DENIED_NAMES:
+            raise SandboxError(
+                f"{resolved.name} is owned by the human. Propose a change with "
+                "ask_human; do not edit it yourself."
+            )
 
     return resolved
 

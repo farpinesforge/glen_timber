@@ -177,7 +177,7 @@ def run_demo() -> int:
 
     try:
         print("\n--- Studio Manager plans the goal ---")
-        studio.plan("Give the demo probe script a usable movement speed")
+        studio.plan("Give the demo probe script a usable movement speed", require_approval=False)
 
         task_id = studio.store.data["tasks"][0]["id"]
         outcome = studio.run_task(task_id)

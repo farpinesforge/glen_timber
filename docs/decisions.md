@@ -1,58 +1,63 @@
 # Product decisions
 
-The owner's answers to the questions that shape the game. Agents read the
-relevant parts of this via their prompts; update it when your mind changes.
+The owner's answers. The living creative document is `docs/game-bible.md`.
+This file is the shorter log of *why* those answers were locked, plus
+engineering consequences.
 
-Last updated: 2026-09-24
+Last updated: 2026-09-25
 
-## Settled
+## Settled (see the bible for the full version)
 
 | Question | Answer |
 |---|---|
-| Genre | 2D top-down action-adventure |
-| Inspirations | Goblin Sword, classic Zelda; SNES-era pixel art |
-| First prototype | One room, a player who walks, a sword swing, one enemy that fights back |
-| Primary platform | **iOS phones.** Desktop is for testing convenience |
-| Art direction | Placeholder shapes and flat colours for now |
-| Engine | Godot 4.7, GDScript |
+| Camera | Top-down 3/4 walk. Zelda for *camera and walls only*, not for combat. |
+| Look | Blend of Earthbound (cute, slightly awkward, funny) and Harvest Moon SNES (chunky, cozy, warm). Picture only — not their full gameplay. |
+| Not the look | Chrono Trigger / Secret of Mana as a quality target (too polished). Stardew's pixel density (too fine). |
+| Place | Classic fantasy **village + nearby woods**, cute not epic. |
+| Tone | Warm, charming, a little odd. |
+| Session length | 2–5 minutes. "Large world" means a lived-in town, not a continent. |
+| Combat / conflict | Soft real-time if anything: tool, item, bump, run-away. **Not** a sword. Specific verb still open. |
+| Core activity | Open. Owner knows the feeling more than the job. |
+| Story weight now | Minimal. No dialogue systems. |
+| Current Godot room | Movement / touch test only. Not the product. |
+| Next milestone | Rebuild as a village square, no sword, no goblin. |
 
-## Open
+## Process
 
-**Combat system.** Deliberately undecided. Build the prototype, play it on a
-phone, then choose. The action-adventure slice doesn't commit us: it works with
-real-time melee, and the codebase stays small enough to pivot toward
-turn-based if the phone controls feel bad.
+| Question | Answer |
+|---|---|
+| When agents need you | They log a question, park the task, and stop. You answer later. |
+| What needs your OK | New milestones/plans, new mechanics, visual changes, scope bumps |
+| How much runs at once | One task, then it stops |
+| What they may not touch | `docs/game-bible.md` |
 
-**Scope.** Unknown until the first prototype is playable. Don't plan past the
-first milestone.
+## Open (also listed in the bible)
 
-**Art sourcing.** When placeholders stop being good enough: free CC0 packs
-(Kenney, LPC) or commissioned work. Not yet a real question.
+- What a sitting is *for* (wander, tend, talk, light adventure, …)
+- The first soft-action verb
+- Discrete stages vs one connected village-and-woods
+- How story appears later
+- Whether anything is ever hostile
+- The hero's name (deliberately unnamed)
 
-## Consequences worth remembering
+## Why we separated look from loop
 
-**Mobile-first drives the input abstraction.** Gameplay reads `InputSource`,
-never `Input`. A virtual joystick and a keyboard feed the same code path. This
-is enforced in the Programmer and Programming Lead prompts because retrofitting
-it later would touch every gameplay script.
+The owner named Earthbound, Harvest Moon, Stardew, Chrono Trigger, and
+Zelda in one breath. Treating that as one genre would have produced a
+confused "cute SNES farm-RPG-adventure." They later said those names were
+**mostly the picture**. Gameplay stays allowed to be something else; we
+just retired the Zelda sword as the default.
 
-**Mobile-first drives the screen setup.** 640x360 base viewport with
-`canvas_items` stretch and `expand` aspect: pixel art scales cleanly, and
-phones with unusual aspect ratios show slightly more of the scene rather than
-letterboxing.
+## Engineering consequences
 
-Orientation is `4` (`SCREEN_SENSOR_LANDSCAPE`) — landscape, with the phone
-holdable either way up. The first version of this file set portrait (`1`)
-against a 16:9 landscape viewport, which would have letterboxed badly on a
-phone. A top-down game driven by a thumb joystick wants the wide axis.
+**Mobile-first drives the input abstraction.** Gameplay reads `InputSource`.
+The HUD stick stays. Do not assume a second button is "attack."
 
-**Renderer is `mobile`, not `gl_compatibility`.** The Mobile renderer uses
-Vulkan through MoltenVK on macOS and Metal on iOS, which is Godot's
-recommended path for iOS targets. It is also markedly more reliable in the
-macOS editor: the original GL Compatibility setting hung the editor on launch
-badly enough to need a force-quit. Compatibility would only be worth
-revisiting for a web export or very old devices.
+**Landscape, sensor.** `SCREEN_SENSOR_LANDSCAPE` (4) against a 640×360
+viewport.
 
-**Placeholder art is a hard rule, not a preference.** A `.tscn` that references
-a texture file which doesn't exist fails the headless boot check, which blocks
-QA. Agents are told to use `ColorRect` and never to invent asset paths.
+**Renderer is `mobile`.** Vulkan/MoltenVK on macOS, Metal on iOS.
+
+**Placeholder art is a hard rule.** Missing textures fail the headless boot
+check. The *target* colours are in the bible. `game/scripts/palette.gd`
+still matches the legacy sword room until the village rebuild.

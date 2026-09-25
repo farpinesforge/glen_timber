@@ -23,6 +23,7 @@ SCHEMA_VERSION = 1
 
 # Lifecycle a task moves through. The router and pipeline only ever set these.
 TASK_STATUSES = (
+    "proposed",       # in a plan the owner has not approved yet
     "backlog",        # created, not yet assigned
     "assigned",       # given to the Programming Lead
     "in_progress",    # Programmer is working
@@ -47,8 +48,9 @@ def _empty_state() -> dict[str, Any]:
         "decisions": [],
         "test_results": [],
         "messages": [],
+        "questions": [],
         "spend": {"by_day": {}, "by_task": {}, "calls_by_task": {}},
-        "counters": {"task": 0, "milestone": 0},
+        "counters": {"task": 0, "milestone": 0, "question": 0},
     }
 
 
@@ -66,6 +68,10 @@ class Store:
         if self.path.exists():
             with self.path.open("r", encoding="utf-8") as fh:
                 self.data = json.load(fh)
+            empty = _empty_state()
+            for key, value in empty.items():
+                self.data.setdefault(key, value)
+            self.data["counters"].setdefault("question", 0)
         else:
             self.data = _empty_state()
             self.save()
@@ -105,7 +111,7 @@ class Store:
             "id": self._next_id("milestone", "M"),
             "title": title,
             "acceptance_criteria": acceptance_criteria,
-            "status": "open",
+            "status": "proposed",
             "created_at": _now(),
         }
         self.data["milestones"].append(milestone)
@@ -174,6 +180,68 @@ class Store:
 
     # -- record keeping ----------------------------------------------------
 
+    def add_question(
+        self,
+        by: str,
+        text: str,
+        why: str,
+        topic: str = "design",
+        options: list[str] | None = None,
+        task_id: str | None = None,
+    ) -> dict:
+        question = {
+            "id": self._next_id("question", "Q"),
+            "by": by,
+            "text": text,
+            "why": why,
+            "topic": topic,
+            "options": options or [],
+            "task_id": task_id,
+            "status": "open",
+            "answer": None,
+            "created_at": _now(),
+            "answered_at": None,
+        }
+        self.data["questions"].append(question)
+        self.save()
+        return question
+
+    def get_question(self, question_id: str) -> dict:
+        for question in self.data["questions"]:
+            if question["id"] == question_id:
+                return question
+        raise KeyError(f"No such question: {question_id}")
+
+    def open_questions(self, task_id: str | None = None) -> list[dict]:
+        questions = [q for q in self.data["questions"] if q["status"] == "open"]
+        if task_id is None:
+            return questions
+        return [q for q in questions if q["task_id"] == task_id]
+
+    def answer_question(self, question_id: str, answer: str) -> dict:
+        question = self.get_question(question_id)
+        if question["status"] != "open":
+            raise ValueError(f"{question_id} is already {question['status']}.")
+        question["status"] = "answered"
+        question["answer"] = answer
+        question["answered_at"] = _now()
+        self.add_decision("human", f"Q {question_id}: {question['text']} → {answer}",
+                          question.get("task_id"))
+        task_id = question.get("task_id")
+        if task_id:
+            try:
+                task = self.get_task(task_id)
+                if task["status"] == "blocked":
+                    self.update_task(
+                        task_id,
+                        status="needs_revision",
+                        note=f"Owner answered {question_id}",
+                    )
+            except KeyError:
+                pass
+        self.save()
+        return question
+
     def add_decision(self, by: str, text: str, task_id: str | None = None) -> None:
         self.data["decisions"].append(
             {"at": _now(), "by": by, "text": text, "task_id": task_id}
@@ -228,5 +296,8 @@ class Store:
         for task in self.data["tasks"]:
             counts[task["status"]] = counts.get(task["status"], 0) + 1
         lines.append("Tasks: " + (", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "none"))
+        open_q = self.open_questions()
+        if open_q:
+            lines.append(f"Open questions: {len(open_q)} (./studio.sh questions)")
         lines.append(f"Spend today: ${self.spend_today():.4f} of ${config.BUDGET.max_usd_per_day:.2f}")
         return "\n".join(lines)

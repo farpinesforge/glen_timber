@@ -1,7 +1,7 @@
 """Command-line entry point for the studio.
 
     python -m studio.cli status
-    python -m studio.cli plan "Build a playable room with a sword swing"
+    python -m studio.cli plan "Rebuild the first room as a village square"
     python -m studio.cli run --tasks 1
     python -m studio.cli task T001
     python -m studio.cli graph
@@ -21,27 +21,111 @@ from studio.tools.godot import godot_available
 from studio.workflows import Router, Studio
 
 
+def _print_open_questions(store: Store) -> None:
+    questions = store.open_questions()
+    if not questions:
+        return
+    print(f"\nOpen questions ({len(questions)}). Answer with:  ./studio.sh answer Q001 \"your answer\"")
+    for question in questions:
+        print(f"  {question['id']} [{question['topic']}] {question['text']}")
+        if question.get("options"):
+            print(f"       options: {' | '.join(question['options'])}")
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     store = Store()
     guard = BudgetGuard(store)
     print(store.summary())
     print(guard.report())
     print()
+    if store.data["milestones"]:
+        print("Milestones:")
+        for milestone in store.data["milestones"]:
+            print(f"  {milestone['id']:<6} {milestone.get('status', '?'):<12} {milestone['title']}")
+        print()
     if not store.data["tasks"]:
-        print("No tasks yet. Run:  python -m studio.cli plan \"your goal\"")
+        print("No tasks yet. Run:  ./studio.sh plan \"your goal\"")
+        _print_open_questions(store)
         return 0
     print(f"{'ID':<6} {'STATUS':<15} {'PRI':<4} TITLE")
     for task in store.data["tasks"]:
         print(f"{task['id']:<6} {task['status']:<15} {task['priority']:<4} {task['title']}")
+    _print_open_questions(store)
     return 0
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
     print(f"Goal: {args.goal}\n")
-    print(studio.plan(args.goal))
+    print(studio.plan(args.goal, require_approval=not args.commit))
     print()
+    if not args.commit:
+        proposed = [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]
+        if proposed:
+            print("Proposed tasks (not started):")
+            for task in proposed:
+                print(f"  {task['id']}  {task['title']}")
+                for criterion in task["acceptance_criteria"]:
+                    print(f"       - {criterion}")
+            print("\nIf this plan is right:  ./studio.sh approve-plan")
+            print("If it is wrong: edit docs/game-bible.md or answer questions, then plan again.")
     print(studio.guard.report())
+    _print_open_questions(studio.store)
+    return 0
+
+
+def cmd_approve_plan(args: argparse.Namespace) -> int:
+    studio = Studio(approve_expensive=args.approve, verbose=False)
+    approved = studio.approve_plan()
+    if not approved:
+        print("Nothing waiting for approval.")
+        return 0
+    print("Approved:")
+    for task_id in approved:
+        task = studio.store.get_task(task_id)
+        print(f"  {task_id}  {task['title']}")
+    print("\nRun the first task:  ./studio.sh run")
+    return 0
+
+
+def cmd_questions(args: argparse.Namespace) -> int:
+    store = Store()
+    questions = store.data.get("questions", [])
+    if args.all:
+        shown = questions
+    else:
+        shown = [q for q in questions if q["status"] == "open"]
+    if not shown:
+        print("No open questions." if not args.all else "No questions logged.")
+        return 0
+    for question in shown:
+        print(f"{question['id']}  [{question['status']}]  [{question['topic']}]  by {question['by']}")
+        print(f"    {question['text']}")
+        print(f"    why: {question['why']}")
+        if question.get("options"):
+            print(f"    options: {' | '.join(question['options'])}")
+        if question.get("task_id"):
+            print(f"    task: {question['task_id']}")
+        if question.get("answer"):
+            print(f"    answer: {question['answer']}")
+        print()
+    if any(q["status"] == "open" for q in shown):
+        print("Answer with:  ./studio.sh answer Q001 \"your answer\"")
+    return 0
+
+
+def cmd_answer(args: argparse.Namespace) -> int:
+    store = Store()
+    try:
+        question = store.answer_question(args.question_id, args.answer)
+    except (KeyError, ValueError) as exc:
+        print(exc)
+        return 1
+    print(f"Recorded answer to {question['id']}.")
+    print("This is also in the decision log. If it should live in the bible,")
+    print("copy it into docs/game-bible.md so future runs keep it.")
+    if question.get("task_id"):
+        print(f"\nUnblocked {question['task_id']}. Resume with:  ./studio.sh task {question['task_id']}")
     return 0
 
 
@@ -54,7 +138,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         for line in outcome.log:
             print(f"    {line}")
     print(studio.guard.report())
-    return 0 if all(o.status == "done" for o in outcomes) else 1
+    _print_open_questions(studio.store)
+    return 0 if outcomes and all(o.status == "done" for o in outcomes) else 1
 
 
 def cmd_task(args: argparse.Namespace) -> int:
@@ -249,12 +334,30 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("play", help="Open the game in a window.").set_defaults(func=cmd_play)
     sub.add_parser("edit", help="Open the project in the Godot editor.").set_defaults(func=cmd_edit)
 
-    p_plan = sub.add_parser("plan", help="Turn a goal into milestones and tasks.")
+    p_plan = sub.add_parser("plan", help="Propose a milestone and tasks. Does not start work.")
     p_plan.add_argument("goal")
+    p_plan.add_argument(
+        "--commit",
+        action="store_true",
+        help="Create tasks as ready work, skipping owner approval. Default is propose-only.",
+    )
     p_plan.set_defaults(func=cmd_plan)
 
-    p_run = sub.add_parser("run", help="Work the next ready task(s) through the studio.")
-    p_run.add_argument("--tasks", type=int, default=1, help="How many tasks to attempt.")
+    sub.add_parser("approve-plan", help="Turn proposed tasks into ready work.").set_defaults(
+        func=cmd_approve_plan
+    )
+
+    p_questions = sub.add_parser("questions", help="Show questions agents asked you.")
+    p_questions.add_argument("--all", action="store_true", help="Include already-answered ones.")
+    p_questions.set_defaults(func=cmd_questions)
+
+    p_answer = sub.add_parser("answer", help="Answer a parked question and unblock its task.")
+    p_answer.add_argument("question_id")
+    p_answer.add_argument("answer")
+    p_answer.set_defaults(func=cmd_answer)
+
+    p_run = sub.add_parser("run", help="Work the next ready task through the studio (one by default).")
+    p_run.add_argument("--tasks", type=int, default=1, help="How many tasks to attempt. Default 1.")
     p_run.set_defaults(func=cmd_run)
 
     p_task = sub.add_parser("task", help="Run one specific task by id.")

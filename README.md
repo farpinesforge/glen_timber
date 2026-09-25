@@ -36,13 +36,14 @@ To make it real, add an OpenAI key:
 ```bash
 export OPENAI_API_KEY=sk-...
 ./studio.sh check      # confirms tooling, keys, models, limits
-./studio.sh plan "Build a room with a player who can walk and swing a sword"
+./studio.sh plan "Rebuild the first room as a cute village square you can walk around"
 ./studio.sh status     # see the tasks it created
 ./studio.sh run        # work the top-priority task
 ```
 
 Always run `check` before `run`. It tells you what's configured and what it
-will cost you.
+will cost you. `run` does **one task** and stops, so you can look at the
+result before anything else happens.
 
 ---
 
@@ -52,9 +53,12 @@ will cost you.
 |---|---|
 | `check` | Verifies Godot, git, API keys, models, and budget. Run this first. |
 | `demo` | Full pipeline with a fake model. Free. |
-| `plan "<goal>"` | Studio Manager turns a goal into a milestone and tasks. |
-| `status` | Goal, every task and its status, spend so far today. |
-| `run --tasks N` | Works the next N ready tasks through the full cycle. |
+| `plan "<goal>"` | Studio Manager proposes a milestone and tasks. Does not start work. |
+| `approve-plan` | Turns proposed tasks into ready work. Required before `run`. |
+| `questions` | Lists questions agents asked you. |
+| `answer Q001 "..."` | Answers a question and unblocks its task. |
+| `status` | Goal, every task and its status, open questions, spend today. |
+| `run --tasks N` | Works the next N ready tasks (default 1). |
 | `task T001` | Runs one specific task. |
 | `show T001` | Full JSON for a task, including its history. |
 | `graph` | Who may talk to whom, and which model each agent uses. |
@@ -288,22 +292,48 @@ filters them out; so does the QA agent.
 
 ## About the game
 
-A 2D pixel-art top-down action-adventure, in the spirit of Goblin Sword and
-classic Zelda. **iOS phones are the primary target**, with desktop as a
-convenience for testing.
+A cute, cozy 16-bit top-down game set in a fantasy village and the woods
+beside it. The **picture** is Earthbound-charming and Harvest-Moon-warm
+(chunky SNES pixels, not Stardew-fine or Chrono-Trigger-lush). The **loop**
+is still open: we know it should not be a Zelda sword game.
+
+**iOS phones are the primary target**, with desktop as a convenience for
+testing.
 
 Two decisions follow from that and are baked into the agents' prompts:
 
 - **Input is abstracted.** Gameplay code never reads `Input` directly; it goes
   through the `InputSource` autoload, which accepts both keyboard and touch. A
   virtual joystick feeds the same code path a keyboard does.
-- **Placeholder art only.** Agents use `ColorRect` and flat colours. AI is bad
-  at coherent sprite art, and a missing texture breaks the headless boot check.
+- **Placeholder art only.** Agents use `ColorRect` and the bible palette. AI is
+  bad at coherent sprite art, and a missing texture breaks the headless boot
+  check.
 
 The screen is landscape (`SCREEN_SENSOR_LANDSCAPE`, so the phone can be held
 either way up) at a 640x360 base viewport, scaled with `canvas_items` and an
 `expand` aspect so unusual phone ratios show slightly more of the scene rather
 than letterboxing.
 
-The combat system is deliberately undecided. Build the prototype, play it, then
-choose.
+What you can play today is a leftover **movement test** (walk, walls, a sword,
+a goblin). It is not the product. The next milestone in the bible is a village
+square with no sword.
+
+## How ideas stay grounded
+
+The creative source of truth is `docs/game-bible.md`. It is injected into
+**every** agent's prompt on every run. It records the pitch, the pillars, the
+Earthbound + Harvest Moon look, what we refuse to copy from Zelda / Chrono
+Trigger / Stardew, the village setting, and what is explicitly out of scope.
+
+Rules that keep agents from inventing a different game:
+
+- If it is not in the bible, they must `ask_human` instead of guessing.
+- They cannot edit the bible. Only you can.
+- New plans land as **proposed** tasks. Nothing starts until you run
+  `./studio.sh approve-plan`.
+- A question parks that task. You answer when you want:
+  `./studio.sh questions` then `./studio.sh answer Q001 "your answer"`.
+- Copy anything lasting into the bible yourself, so the next run still has it.
+
+That is how you can tell an idea did not come out of nowhere: it either cites
+the bible, or it is sitting in `./studio.sh questions` waiting for you.

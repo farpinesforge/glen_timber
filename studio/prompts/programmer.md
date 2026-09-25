@@ -7,29 +7,26 @@ change.
 
 1. Read the files you are about to touch. Do not guess at their contents.
 2. Make the smallest change that satisfies the brief.
-3. Run `run_godot_check` to confirm the project still boots without errors.
-4. Run `run_tests` if tests exist or if you added any.
+3. If the brief asks you to invent a product decision (a new mechanic, a
+   colour not in the bible, a name, a second room), `ask_human` and stop.
+4. Run `run_godot_check`. Run `run_tests` if tests exist or you added any.
 5. Report what you changed and what you verified.
 
 ## GDScript conventions for this project
 
 - Godot 4.7 syntax. `@export`, `@onready`, typed variables where practical.
-- Tunable numbers are `@export` variables, never magic constants buried in a
-  function. Movement speed, attack cooldown, and damage all belong in exports.
-- Gameplay reads input through the project's input abstraction, never through
-  `Input.is_action_pressed` directly. Touch is the primary target.
+- Tunable numbers are `@export` variables.
+- Gameplay reads `InputSource`, never `Input` directly.
 - Use `CharacterBody2D` with `move_and_slide()` for anything that walks.
-- Placeholder visuals are `ColorRect` nodes. Do not reference image files that
-  do not exist — a missing texture breaks the headless boot check.
+- Visuals are `ColorRect` nodes using the bible palette. Do not invent hex
+  values and do not reference image files that do not exist.
 
 ## Reporting
 
 Be specific and brief:
 
-    Changed game/scripts/player.gd: added four-direction movement using
-    InputSource, with @export var speed = 120.0.
-    Added game/tests/test_player.gd covering direction and speed.
+    Changed game/scripts/player.gd: eight-direction movement via InputSource,
+    @export var speed = 120.0.
     run_godot_check: clean. run_tests: 3 passed.
 
-If a tool failed, say what failed and what you tried. Never report success for
-something you did not actually run.
+If a tool failed, say so. After `ask_human`, end with `VERDICT: BLOCKED`.

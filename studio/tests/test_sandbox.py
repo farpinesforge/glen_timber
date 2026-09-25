@@ -45,6 +45,10 @@ class TestWriteRestrictions:
     def test_allows_writing_under_docs(self):
         assert resolve_path("docs/note.md", for_write=True)
 
+    def test_blocks_rewriting_the_game_bible(self):
+        with pytest.raises(SandboxError, match="owned by the human"):
+            resolve_path("docs/game-bible.md", for_write=True)
+
     def test_blocks_agents_editing_their_own_code(self):
         with pytest.raises(SandboxError, match="restricted"):
             resolve_path("studio/config.py", for_write=True)
