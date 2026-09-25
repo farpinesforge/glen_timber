@@ -82,6 +82,10 @@ class Studio:
 
         self.store.set_goal(goal)
         self.router.send("human", "studio_manager", "assign", goal)
+        from studio.owner import settled_block
+
+        settled = settled_block(self.store)
+        extra = ("\n\n" + settled) if settled else ""
         result = self.agents["studio_manager"].run(
             "Break this goal into one milestone and the smallest set of tasks that "
             "delivers it. Each create_task call needs: at least two objective "
@@ -90,6 +94,7 @@ class Studio:
             "goal asks for something the bible leaves open, call ask_human instead "
             "of inventing an answer. Use create_milestone and create_task. When you "
             "are finished, summarise the plan in a few sentences.\n\nGoal: " + goal
+            + extra
         )
         self.router.send("studio_manager", "human", "report", result.text)
 

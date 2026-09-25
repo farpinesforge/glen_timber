@@ -14,7 +14,7 @@ import argparse
 import json
 import sys
 
-from studio import config, guide
+from studio import config, guide, owner
 from studio.budget import BudgetGuard
 from studio.state import Store
 from studio.task_quality import task_problems
@@ -42,9 +42,15 @@ def _your_turn(body: str) -> None:
 
 
 def cmd_guide(args: argparse.Namespace) -> int:
-    """Where you are and the next safe command. Does not start work."""
-    _your_turn("Read this and run the next command. Nothing is waiting for typed input here.")
-    print(guide.render(Store()))
+    """Where you are and the next safe command. Prompts for open questions."""
+    store = Store()
+    if store.open_questions():
+        if owner.can_prompt():
+            _your_turn("Agents asked you something. Type each answer here.")
+            owner.prompt_open_questions(store)
+        else:
+            _your_turn("Agents asked you something. ./studio.sh answer   (or answer Q001 \"...\")")
+    print(guide.render(store))
     return 0
 
 
@@ -76,33 +82,55 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_proposed_tasks(store: Store) -> None:
+    proposed = [t for t in store.data["tasks"] if t["status"] == "proposed"]
+    if not proposed:
+        return
+    print("Proposed tasks (not started):")
+    for task in proposed:
+        print(f"  {task['id']}  {task['title']}")
+        files = task.get("files_to_touch") or ["(no files listed)"]
+        print(f"       files: {', '.join(files)}")
+        if task.get("out_of_scope"):
+            print(f"       not: {task['out_of_scope']}")
+        for criterion in task["acceptance_criteria"]:
+            print(f"       - {criterion}")
+    print("\nIf this plan is right:  ./studio.sh approve-plan")
+    print("If it is wrong: do not approve. Tighten the goal and plan again.")
+
+
 def cmd_plan(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
-    _wait(
-        "The Studio Manager is writing a plan (Sol). This can take a minute. "
-        "Lines like >> you --assign--> Studio Manager are status, not a prompt. "
-        "Do not type until this command finishes."
-    )
-    print(f"Goal: {args.goal}\n")
-    print(studio.plan(args.goal, require_approval=not args.commit))
-    print()
-    if not args.commit:
-        proposed = [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]
-        if proposed:
-            print("Proposed tasks (not started):")
-            for task in proposed:
-                print(f"  {task['id']}  {task['title']}")
-                files = task.get("files_to_touch") or ["(no files listed)"]
-                print(f"       files: {', '.join(files)}")
-                if task.get("out_of_scope"):
-                    print(f"       not: {task['out_of_scope']}")
-                for criterion in task["acceptance_criteria"]:
-                    print(f"       - {criterion}")
-            print("\nIf this plan is right:  ./studio.sh approve-plan")
-            print("If it is wrong: edit docs/game-bible.md or answer questions, then plan again.")
-            _your_turn("Read the tasks above. Approve or plan again. The game has not been edited.")
+    goal = args.goal
+    for attempt in range(1, 4):
+        _wait(
+            "The Studio Manager is writing a plan (Sol). This can take a minute. "
+            "Lines like >> you --assign--> Studio Manager are status, not a prompt. "
+            "Do not type until you see YOUR TURN or the shell prompt."
+        )
+        print(f"Goal: {goal}\n")
+        print(studio.plan(goal, require_approval=not args.commit))
+        print()
+        if not studio.store.open_questions():
+            break
+        if owner.can_prompt():
+            _your_turn("The Manager needs a decision. Type it here; the plan will continue.")
+            if not owner.prompt_open_questions(studio.store):
+                break
+            if attempt < 3:
+                _wait("Re-planning with your answers.")
+                continue
         else:
-            _your_turn("No proposed tasks. Check questions or plan a tighter goal.")
+            _your_turn("Answer, then plan again:  ./studio.sh answer   then   ./studio.sh")
+            break
+    if not args.commit:
+        _print_proposed_tasks(studio.store)
+        if [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]:
+            _your_turn("Read the tasks above. Approve or plan again. The game has not been edited.")
+        elif studio.store.open_questions():
+            _your_turn("Questions are still open. ./studio.sh   will ask you.")
+        else:
+            _your_turn("No proposed tasks. ./studio.sh   to see the next step.")
     print(studio.guard.report())
     _print_open_questions(studio.store)
     return 0
@@ -168,6 +196,18 @@ def cmd_questions(args: argparse.Namespace) -> int:
 
 def cmd_answer(args: argparse.Namespace) -> int:
     store = Store()
+    if not args.question_id or not args.answer:
+        if not store.open_questions():
+            print("No open questions.")
+            print(guide.render(store))
+            return 0
+        if args.question_id and not args.answer:
+            print("Give the answer as the second argument, or run   ./studio.sh answer")
+            return 1
+        _your_turn("Type each answer here.")
+        owner.prompt_open_questions(store)
+        print(guide.render(store))
+        return 0
     try:
         question = store.answer_question(args.question_id, args.answer)
     except (KeyError, ValueError) as exc:
@@ -178,6 +218,8 @@ def cmd_answer(args: argparse.Namespace) -> int:
     print("copy it into docs/game-bible.md so future runs keep it.")
     if question.get("task_id"):
         print(f"\nUnblocked {question['task_id']}. Resume with:  ./studio.sh task {question['task_id']}")
+    else:
+        print(guide.render(store))
     return 0
 
 
@@ -199,11 +241,23 @@ def _after_outcomes(outcomes) -> None:
 
 def cmd_run(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
-    _wait(
-        "One task is going through Lead → Programmer → QA → Manager. "
-        "Watch the lines. Do not type until the summary."
-    )
-    outcomes = studio.run_next(limit=args.tasks)
+    outcomes = []
+    remaining = args.tasks
+    for _ in range(4):
+        _wait(
+            "One task is going through Lead → Programmer → QA → Manager. "
+            "Watch the lines. Do not type until you see YOUR TURN or the summary."
+        )
+        batch = studio.run_next(limit=remaining)
+        outcomes.extend(batch)
+        if not (batch and batch[-1].status == "blocked" and studio.store.open_questions()):
+            break
+        if not owner.can_prompt():
+            break
+        _your_turn("A task is parked on a question. Type the answer here; work will resume.")
+        if not owner.prompt_open_questions(studio.store):
+            break
+        remaining = 1
     print("\n--- summary ---")
     for outcome in outcomes:
         print(f"{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
@@ -218,9 +272,15 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_task(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
     _wait(
-        f"Running {args.task_id} through the studio. Watch the lines. Do not type until it finishes."
+        f"Running {args.task_id} through the studio. Watch the lines. "
+        "Do not type until you see YOUR TURN or it finishes."
     )
     outcome = studio.run_task(args.task_id)
+    if outcome.status == "blocked" and studio.store.open_questions() and owner.can_prompt():
+        _your_turn("This task is parked on a question. Type the answer here; it will resume.")
+        if owner.prompt_open_questions(studio.store):
+            _wait(f"Resuming {args.task_id} with your answer.")
+            outcome = studio.run_task(args.task_id)
     print(f"\n{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
     _after_outcomes([outcome])
     return 0 if outcome.status == "done" else 1
@@ -442,9 +502,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_questions.add_argument("--all", action="store_true", help="Include already-answered ones.")
     p_questions.set_defaults(func=cmd_questions)
 
-    p_answer = sub.add_parser("answer", help="Answer a parked question and unblock its task.")
-    p_answer.add_argument("question_id")
-    p_answer.add_argument("answer")
+    p_answer = sub.add_parser(
+        "answer",
+        help="Answer a parked question. With no args, asks you in this terminal.",
+    )
+    p_answer.add_argument("question_id", nargs="?")
+    p_answer.add_argument("answer", nargs="?")
     p_answer.set_defaults(func=cmd_answer)
 
     p_run = sub.add_parser("run", help="Work the next ready task through the studio (one by default).")

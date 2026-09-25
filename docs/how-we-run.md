@@ -16,8 +16,8 @@ rule should bind them too, put it in `studio/prompts/_shared_context.md`.
 Run `./studio.sh` with no arguments any time. It looks at the board and
 prints the next safe command. It will not start a plan or a paid run.
 
-`./studio.sh help` is the playbook: order, sample commands, and whether
-you wait or type. You never type into a running `plan` / `run` / `task`.
+`./studio.sh help` is the playbook. Sit tight while models think. When you
+see YOUR TURN and `>`, type the answer there — `plan` / `run` will continue.
 
 ## First live run (do this once)
 

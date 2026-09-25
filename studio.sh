@@ -10,16 +10,19 @@
 #   ./studio.sh help
 #
 # -----------------------------------------------------------------------------
-# You never type into a running command
+# When to sit tight, when to type
 # -----------------------------------------------------------------------------
 #
 # plan, run, and task talk to models. They can sit on one line for a minute
-# with no new output. That is the model thinking. It is NOT asking you a
-# question. Wait until your shell prompt comes back.
+# with no new output. That is the model thinking. Wait.
 #
-# If an agent needs a decision, the command STOPS and prints something like:
-#   ./studio.sh answer Q001 "your decision"
-# Then you type a new command. You do not answer inside the old one.
+# When an agent needs a decision you will see YOUR TURN and a  >  prompt.
+# Type the answer there. The same command then continues (re-plans, or
+# resumes the parked task). Answers are saved in studio/state/studio_state.json
+# and shown to agents on the next call. Q1, Q001, and Q0001 are the same id.
+#
+# If the command already finished,  ./studio.sh   or  ./studio.sh answer
+# will ask you. Then plan again if there are still no tasks.
 #
 # Lines that look like this are status, not prompts:
 #   >> you --assign--> Studio Manager

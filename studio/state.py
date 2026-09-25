@@ -214,10 +214,14 @@ class Store:
         return question
 
     def get_question(self, question_id: str) -> dict:
+        from studio.owner import normalize_question_id
+
+        wanted = normalize_question_id(question_id)
         for question in self.data["questions"]:
-            if question["id"] == question_id:
+            if question["id"] == question_id or normalize_question_id(question["id"]) == wanted:
                 return question
-        raise KeyError(f"No such question: {question_id}")
+        known = ", ".join(q["id"] for q in self.data["questions"]) or "none"
+        raise KeyError(f"No such question: {question_id}. Known: {known}")
 
     def open_questions(self, task_id: str | None = None) -> list[dict]:
         questions = [q for q in self.data["questions"] if q["status"] == "open"]

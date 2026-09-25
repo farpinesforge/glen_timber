@@ -98,6 +98,15 @@ def next_step(store: Store) -> NextStep:
             "Do not pass --tasks 5 until this one came back clean.",
         )
 
+    if store.goal and not store.data["tasks"]:
+        return NextStep(
+            "a goal is waiting, but there is no plan yet",
+            f'./studio.sh plan "{store.goal}"',
+            "The Manager asked a question and stopped before creating tasks.\n"
+            "Your answers are saved. Plan again so they get used:\n"
+            f'  ./studio.sh plan "{store.goal}"\n',
+        )
+
     if not store.data["tasks"] and not store.data["milestones"]:
         return NextStep(
             "no plan yet — first time through",

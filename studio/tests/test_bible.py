@@ -16,6 +16,7 @@ def test_shared_context_describes_the_game_that_exists():
     assert "village_v1.png" in text
     assert "player_facing.png" in text
     assert "Placeholder art only" not in text
+    assert "Recently answered questions" in text or "settled" in text.lower()
 
 
 def test_every_role_prompt_includes_the_bible():

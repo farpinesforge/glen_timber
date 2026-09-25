@@ -9,6 +9,13 @@ from studio.cli import build_parser
 from studio.llm import LLMResponse
 
 
+def test_goal_with_no_tasks_replans_using_saved_answers(store):
+    store.set_goal("Enter the house on the right")
+    step = guide.next_step(store)
+    assert "plan" in step.next_command
+    assert "Enter the house" in step.next_command
+
+
 def test_empty_store_starts_with_the_free_demo(store):
     step = guide.next_step(store)
     assert "demo" in step.next_command
@@ -55,7 +62,7 @@ def test_no_args_is_the_coach_not_a_required_subcommand():
 
 def test_help_prints_the_studio_sh_playbook():
     text = guide.playbook()
-    assert "You never type into a running command" in text
+    assert "When to sit tight, when to type" in text
     assert "./studio.sh plan" in text
     assert "SIT TIGHT" in text
     assert "YOUR TURN" in text

@@ -31,6 +31,34 @@ def test_ask_human_logs_a_question(store):
     assert question["status"] == "open"
 
 
+def test_question_ids_q1_q001_and_q0001_are_the_same(store):
+    store.add_question("studio_manager", "Inside or stay outside?", "bible is open", "scope")
+    from studio.owner import normalize_question_id
+
+    assert normalize_question_id("Q0001") == "Q001"
+    store.answer_question("Q0001", "Open a new interior.")
+    assert store.get_question("Q1")["answer"] == "Open a new interior."
+
+
+def test_prompt_records_an_answer_without_a_second_command(store):
+    store.add_question("studio_manager", "Inside or stay outside?", "bible is open", "scope")
+    from studio.owner import prompt_open_questions
+
+    replies = iter(["Open a new interior."])
+    recorded = prompt_open_questions(store, input_fn=lambda _p: next(replies), print_fn=lambda _t: None)
+    assert recorded[0]["id"] == "Q001"
+    assert store.get_question("Q001")["status"] == "answered"
+
+
+def test_after_a_plan_time_answer_the_next_step_is_plan_again(store):
+    store.set_goal("Enter the house on the right")
+    store.add_question("studio_manager", "New interior?", "bible is open", "scope")
+    store.answer_question("Q001", "Yes, a single-screen interior.")
+    step = __import__("studio.guide", fromlist=["next_step"]).next_step(store)
+    assert "plan" in step.next_command
+    assert "Enter the house" in step.next_command
+
+
 def test_answering_unblocks_the_task(store):
     store.add_task("Decide structure", "Need a call", ["owner answered"])
     store.update_task("T001", status="blocked")
