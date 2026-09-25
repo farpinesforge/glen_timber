@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; Edited by hand and by the studio agents. Keep it minimal.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -15,22 +20,12 @@ InputSource="*res://scripts/input_source.gd"
 
 [display]
 
-; 640×360 is the *design* size (one game pixel), not the iPhone screen.
-; On a phone the game fills the whole display and nearest-neighbour scales
-; up. Modern iPhones are wider than 16:9 (~19.5:9), and "expand" shows
-; extra map left/right (~780×360) instead of black bars.
-; The desktop overrides are 1.5× iPhone 15 landscape (852×393 points) so
-; laptop play uses the same crop as the phone, not a tiny 640×360 window.
 window/size/viewport_width=640
 window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=590
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/dpi/allow_hidpi=true
-; 4 = SCREEN_SENSOR_LANDSCAPE: landscape, but the player can hold the phone
-; either way up. A top-down game driven by a thumb joystick wants the wide
-; axis, and the viewport above is 16:9, so portrait would letterbox badly.
 window/handheld/orientation=4
 
 [input]
@@ -67,10 +62,5 @@ attack={
 
 [rendering]
 
-; The Mobile renderer (Vulkan via MoltenVK on macOS, Metal on iOS) is Godot's
-; recommended path for iOS targets and is far more reliable in the macOS
-; editor than GL Compatibility, which can hang on launch.
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
-; Nearest-neighbour filtering: pixel art must not be smoothed when scaled up.
 textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="mobile"

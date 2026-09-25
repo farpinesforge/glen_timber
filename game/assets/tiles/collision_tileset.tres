@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://c77tks5omri8c"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/collision_solid.png" id="1_qifqk"]
+[ext_resource type="Texture2D" uid="uid://dnhimby72877w" path="res://assets/tiles/collision_solid.png" id="1_qifqk"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4glh6"]
 texture = ExtResource("1_qifqk")
@@ -8,7 +8,6 @@ texture = ExtResource("1_qifqk")
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
 [resource]
-tile_size = Vector2i(16, 16)
 physics_layer_0/collision_layer = 1
 physics_layer_0/collision_mask = 0
 sources/0 = SubResource("TileSetAtlasSource_4glh6")
