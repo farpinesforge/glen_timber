@@ -7,6 +7,7 @@ Those need the owner to type a goal or to decide the brief is good enough.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from studio.state import Store
 
@@ -121,6 +122,20 @@ def next_step(store: Store) -> NextStep:
         "  ./studio.sh status\n"
         "  ./studio.sh plan \"the next small outcome\"",
     )
+
+
+def playbook() -> str:
+    """The comment block at the top of studio.sh, which is the how-to."""
+    lines: list[str] = []
+    for raw in (Path(__file__).resolve().parent.parent / "studio.sh").read_text().splitlines():
+        if raw.startswith("#!"):
+            continue
+        if raw.startswith("#"):
+            lines.append(raw[2:] if raw.startswith("# ") else raw[1:])
+            continue
+        if lines:
+            break
+    return "\n".join(lines).strip() + "\n"
 
 
 def render(store: Store) -> str:

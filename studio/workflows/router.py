@@ -17,6 +17,13 @@ from studio import config
 from studio.state import Store
 
 
+def _label(name: str) -> str:
+    if name == "human":
+        return "you"
+    spec = config.AGENTS.get(name)
+    return spec.title if spec else name
+
+
 class RoutingError(Exception):
     """Raised when a message is sent along an edge that is not permitted."""
 
@@ -51,7 +58,10 @@ class Router:
         self.store.log_message(sender, recipient, kind, body, task_id)
         if self.verbose:
             tag = f" [{task_id}]" if task_id else ""
-            print(f"\n>> {sender} --{kind}--> {recipient}{tag}", flush=True)
+            print(
+                f"\n>> {_label(sender)} --{kind}--> {_label(recipient)}{tag}",
+                flush=True,
+            )
         return message
 
     def recipients_for(self, sender: str) -> list[str]:

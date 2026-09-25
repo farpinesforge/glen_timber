@@ -52,6 +52,7 @@ result before anything else happens.
 | Command | What it does |
 |---|---|
 | *(no args)* / `guide` | Where you are and the next safe command. Does not start work. |
+| `help` | Order, sample commands, and whether you wait or type. |
 | `check` | Verifies Godot, git, API keys, models, and budget. Run this first. |
 | `demo` | Full pipeline with a fake model. Free. |
 | `plan "<goal>"` | Studio Manager proposes a milestone and tasks. Does not start work. |

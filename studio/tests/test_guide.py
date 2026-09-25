@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from studio import guide
+from studio import guide, llm
+from studio.agents.base import build_agent
+from studio.budget import BudgetGuard
 from studio.cli import build_parser
+from studio.llm import LLMResponse
 
 
 def test_empty_store_starts_with_the_free_demo(store):
@@ -48,6 +51,25 @@ def test_ready_work_runs_one_task(store):
 def test_no_args_is_the_coach_not_a_required_subcommand():
     args = build_parser().parse_args([])
     assert args.func.__name__ == "cmd_guide"
+
+
+def test_help_prints_the_studio_sh_playbook():
+    text = guide.playbook()
+    assert "You never type into a running command" in text
+    assert "./studio.sh plan" in text
+    assert "SIT TIGHT" in text
+    assert "YOUR TURN" in text
+    args = build_parser().parse_args(["help"])
+    assert args.func.__name__ == "cmd_help"
+
+
+def test_agent_says_sit_tight_before_calling_the_model(store, capsys):
+    llm.set_fake_handler(lambda model, messages, tools: LLMResponse(text="ok", model=model))
+    agent = build_agent("programmer", store, BudgetGuard(store), verbose=True)
+    agent.run("do nothing")
+    out = capsys.readouterr().out
+    assert "Sit tight" in out
+    assert "calling" in out
 
 
 def test_render_includes_the_next_command(store):

@@ -33,9 +33,24 @@ def _print_open_questions(store: Store) -> None:
             print(f"       options: {' | '.join(question['options'])}")
 
 
+def _wait(body: str) -> None:
+    print(f"SIT TIGHT. {body}\n", flush=True)
+
+
+def _your_turn(body: str) -> None:
+    print(f"YOUR TURN. {body}\n", flush=True)
+
+
 def cmd_guide(args: argparse.Namespace) -> int:
     """Where you are and the next safe command. Does not start work."""
+    _your_turn("Read this and run the next command. Nothing is waiting for typed input here.")
     print(guide.render(Store()))
+    return 0
+
+
+def cmd_help(args: argparse.Namespace) -> int:
+    """The playbook from the top of studio.sh."""
+    print(guide.playbook())
     return 0
 
 
@@ -63,6 +78,11 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 def cmd_plan(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
+    _wait(
+        "The Studio Manager is writing a plan (Sol). This can take a minute. "
+        "Lines like >> you --assign--> Studio Manager are status, not a prompt. "
+        "Do not type until this command finishes."
+    )
     print(f"Goal: {args.goal}\n")
     print(studio.plan(args.goal, require_approval=not args.commit))
     print()
@@ -80,6 +100,9 @@ def cmd_plan(args: argparse.Namespace) -> int:
                     print(f"       - {criterion}")
             print("\nIf this plan is right:  ./studio.sh approve-plan")
             print("If it is wrong: edit docs/game-bible.md or answer questions, then plan again.")
+            _your_turn("Read the tasks above. Approve or plan again. The game has not been edited.")
+        else:
+            _your_turn("No proposed tasks. Check questions or plan a tighter goal.")
     print(studio.guard.report())
     _print_open_questions(studio.store)
     return 0
@@ -113,6 +136,7 @@ def cmd_approve_plan(args: argparse.Namespace) -> int:
         task = studio.store.get_task(task_id)
         print(f"  {task_id}  {task['title']}")
     print("\nRun the first task:  ./studio.sh run")
+    _your_turn("The plan is approved. Start one task when you are ready.")
     return 0
 
 
@@ -157,8 +181,28 @@ def cmd_answer(args: argparse.Namespace) -> int:
     return 0
 
 
+def _after_outcomes(outcomes) -> None:
+    if not outcomes:
+        _your_turn("Nothing ran. ./studio.sh   to see why.")
+        return
+    if any(o.status == "blocked" for o in outcomes):
+        _your_turn("Work is parked. ./studio.sh questions   (or show the blocked task).")
+        return
+    if all(o.status == "done" for o in outcomes):
+        _your_turn("Look at the game.  ./studio.sh play")
+        return
+    if any(o.status == "proposed" for o in outcomes):
+        _your_turn("Approve the plan first.  ./studio.sh approve-plan")
+        return
+    _your_turn("Read the summary.  ./studio.sh status")
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
+    _wait(
+        "One task is going through Lead → Programmer → QA → Manager. "
+        "Watch the lines. Do not type until the summary."
+    )
     outcomes = studio.run_next(limit=args.tasks)
     print("\n--- summary ---")
     for outcome in outcomes:
@@ -167,13 +211,18 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"    {line}")
     print(studio.guard.report())
     _print_open_questions(studio.store)
+    _after_outcomes(outcomes)
     return 0 if outcomes and all(o.status == "done" for o in outcomes) else 1
 
 
 def cmd_task(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
+    _wait(
+        f"Running {args.task_id} through the studio. Watch the lines. Do not type until it finishes."
+    )
     outcome = studio.run_task(args.task_id)
     print(f"\n{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
+    _after_outcomes([outcome])
     return 0 if outcome.status == "done" else 1
 
 
@@ -211,6 +260,7 @@ def cmd_test(args: argparse.Namespace) -> int:
     """Run the GDScript test suite and print only the parts that matter."""
     from studio.tools.godot import BENIGN_PATTERNS, real_errors
 
+    _wait("Godot is running the GDScript tests. No API calls. Do not type.")
     if _godot_or_fail() is None:
         return 1
 
@@ -234,19 +284,20 @@ def cmd_test(args: argparse.Namespace) -> int:
 
 def cmd_play(args: argparse.Namespace) -> int:
     """Open the game in a window. Close the window to stop."""
-    print("Launching the game. Close the window to stop.\n")
+    _your_turn("A game window will open. You are playing. Close the window to stop.")
     return _godot_interactive([])
 
 
 def cmd_edit(args: argparse.Namespace) -> int:
     """Open the project in the Godot editor."""
-    print("Opening the Godot editor.\n")
+    _your_turn("The Godot editor will open. You are in charge. Close it when done.")
     return _godot_interactive(["--editor"])
 
 
 def cmd_demo(args: argparse.Namespace) -> int:
     from studio.demo import run_demo
 
+    _wait("Offline demo with a fake model. No money. Watch it; do not type.")
     return run_demo()
 
 
@@ -269,6 +320,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     import os
     import shutil
 
+    _wait("Checking Godot, keys, and models. A few seconds if it lists OpenAI models.")
     ok = True
     print("Environment check\n")
 
@@ -359,6 +411,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("guide", help="Where you are and the next safe command. Same as no args.").set_defaults(
         func=cmd_guide
+    )
+    sub.add_parser("help", help="How to use studio.sh: order, wait vs you, sample commands.").set_defaults(
+        func=cmd_help
     )
     sub.add_parser("status", help="Show the plan, task statuses, and spend.").set_defaults(func=cmd_status)
     sub.add_parser("graph", help="Show who may talk to whom.").set_defaults(func=cmd_graph)

@@ -16,6 +16,9 @@ rule should bind them too, put it in `studio/prompts/_shared_context.md`.
 Run `./studio.sh` with no arguments any time. It looks at the board and
 prints the next safe command. It will not start a plan or a paid run.
 
+`./studio.sh help` is the playbook: order, sample commands, and whether
+you wait or type. You never type into a running `plan` / `run` / `task`.
+
 ## First live run (do this once)
 
 1. `STUDIO_OFFLINE=1 ./studio.sh demo` — routing and tools, no money.

@@ -122,6 +122,9 @@ class Agent:
         for turn in range(1, self.spec.max_turns + 1):
             # Budget is checked before the call, so an exceeded limit costs nothing.
             self.guard.check(task_id)
+            self._log(
+                f"turn {turn}/{self.spec.max_turns} — calling {self.spec.model}. Sit tight."
+            )
 
             response = llm.complete(self.spec.model, messages, self.tool_schemas)
             self.guard.record(task_id, response.usd)
