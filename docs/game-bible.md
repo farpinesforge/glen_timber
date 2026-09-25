@@ -8,15 +8,16 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit, but you may not write this file yourself.
 The owner edits it, or answers a question that they then copy in.
 
-Last updated: 2026-09-25
+Last updated: 2026-09-25 (gameplay pass)
 
 ---
 
 ## One-sentence pitch
 
-A cute, cozy 16-bit fantasy village you wander in short phone sittings —
-Earthbound-charming people in a Harvest-Moon-warm town and woods. What you
-*do* there besides walk is still open. It is not a Zelda sword game.
+You restore a quiet, half-empty cute fantasy village in 2–5 minute phone
+sittings: walk around, gather a little, spend it at home, and make one
+thing look better before you put the phone down. The town coming back to
+life is the point. It is not a Zelda sword game.
 
 ## Pillars
 
@@ -29,11 +30,17 @@ Earthbound-charming people in a Harvest-Moon-warm town and woods. What you
    finished. Large Earthbound-style worlds are a *mood* we borrow, not a
    map size we build.
 4. **Charm over grit.** Funny, warm, a little odd. Never grim, never epic.
-5. **Soft action, not hero-slash.** If something happens in real time, it
-   is a tool, an item, a bump, or running away — not a sword swing. Do not
-   invent the specific verb; ask.
-6. **Story as a reason to return, not a system.** One sentence of setup is
-   enough for now. No dialogue trees or cutscenes until the owner says yes.
+5. **You are a restorer.** The village starts empty or broken. Chores and
+   short walks bring it back. You are not a mayor of a spreadsheet, not a
+   farmer of a big grid, and not a hero of a dungeon.
+6. **A sitting ends with a visible change.** In a few minutes you should
+   have repaired, cleared, or unlocked one pre-made piece of the town —
+   not "made numbers go up."
+7. **No fail.** You cannot ruin the town. Skipping a day just means you
+   go slower. No wilted-forever crops, no people leaving, no death.
+8. **Signs, not conversations.** Charm is one-liners on signs, objects,
+   and later a few faces. No dialogue trees, schedules, or friendship
+   meters until the owner says yes.
 
 ## What this game is not
 
@@ -48,8 +55,15 @@ Earthbound-charming people in a Harvest-Moon-warm town and woods. What you
 - Not Stardew's resolution. Stardew is a modern, finer-pixel cousin.
   Our pixel budget is SNES / Harvest Moon chunky, even if we like
   Stardew's warmth.
-- Not a farming sim unless the owner later says the loop is tending.
-  We borrowed Harvest Moon's *look*, not its chores — yet.
+- Not a farming sim. We borrowed Harvest Moon's *look* and the pleasure
+  of a place getting nicer — not seasons, marriage, or a full field.
+- Not a city-builder. You do not drag buildings onto a grid. You
+  **unlock and repair pieces we already placed** (a well, a fence, a
+  shop front, a path).
+- Not a puzzle game. Tasks should be obvious and gentle: pick up, carry,
+  spend, repair. No lock-patterns or riddles.
+- Not a combat game. A pest you can shoo is allowed later. A sword fight
+  is not. Do not add HP, aggro, or "defeat."
 - Not turn-based unless the owner later says so.
 
 ---
@@ -58,9 +72,9 @@ Earthbound-charming people in a Harvest-Moon-warm town and woods. What you
 
 Ideas must cite one of these. "It would be cool if…" is not a citation.
 
-The owner said these names are about **the picture**, not a promise to
-copy the gameplay. Do not import Earthbound's battle system or Harvest
-Moon's farming just because they are listed here.
+Look references stay about **the picture**. Gameplay is **restore a
+village** (see below). Do not import Earthbound's battles or Harvest
+Moon's full farm just because they are listed here.
 
 ### Earthbound (primary look + charm)
 
@@ -77,9 +91,9 @@ feels like it has life*, not a continent.
 **Take:** chunky 16-bit tiles; cozy farm/town/field colours; houses and
 paths that read at a glance; a world that looks tended and friendly.
 
-**Leave:** seasons-as-the-whole-game, shipping boxes, marriage, the
-daily chore checklist — unless the owner later chooses "tending" as
-the loop.
+**Leave:** seasons-as-the-whole-game, shipping boxes, marriage, energy
+bars, a big crop grid. A *single* obvious chore is welcome. A daily
+farming checklist is not.
 
 ### Stardew Valley (warmth only)
 
@@ -103,8 +117,9 @@ in Earthbound, it is too fancy.
 **Take:** top-down (3/4) walking; a single screen you can read at once;
 walking into solid walls.
 
-**Leave:** the sword, the dungeon loop, the silent epic hero, item-gated
-overworlds as the product identity.
+**Leave:** the sword, the dungeon loop, the silent epic hero. Tool-gated
+shortcuts (axe → fallen tree) may show up later as *how the map opens*,
+not as Zelda dungeons.
 
 ### Goblin Sword / Kingdom Rush (pacing only)
 
@@ -124,9 +139,57 @@ overworlds as the product identity.
 - **The hero:** unnamed. Not "an adventurer in a hero cloak" as the
   identity. A regular-looking person who belongs in a village. Do not
   name them or write a backstory without asking.
-- **Other beings:** if something moves besides the player in the *next*
-  playable, prefer a villager, a chicken, or a harmless critter over a
-  goblin you are meant to slay. Ask before adding a hostile enemy.
+- **Other beings:** prefer a chicken, a sign, or a later villager with a
+  one-liner over anything you are meant to fight. A pest you *shoo* is
+  the only "combat-shaped" thing allowed, and not in the next milestone.
+
+---
+
+## How a sitting works (the loop)
+
+This is the gameplay. Agents plan features that serve *this*, not a
+genre name.
+
+1. **You are in the village** (or one short path beside it).
+2. You **walk** and notice something broken, empty, or blocked — a
+   fence, a well, a boarded stall, a messy path. These pieces are
+   designed by us and waiting. You do not place buildings from a menu.
+3. You **pick up a few bits** nearby (wood, stone, weeds — placeholders
+   are fine). Inventory stays tiny: a handful of one or two kinds.
+4. You **spend them at home / a work spot in town** (craft or just
+   commit the pile). The point of crafting is "turn stuff into the
+   repair," not a tech tree.
+5. **One pre-made thing looks better.** The sitting is a success when
+   you can *see* the change. Then it is fine to stop.
+
+Over many sittings, two things grow, in this order of importance:
+
+1. **The town looks more alive** — buildings reopen, decorations appear,
+   a face shows up, the square is less empty. This is the main arc.
+2. **The map opens a little** — woods, a river, ruins, later maybe a
+   second hamlet — so you can gather new bits and unlock better repairs.
+   New tools exist to *restore more of the town*, not to fill a dungeon.
+
+Exploration and home are both real. We have not locked an 80/20 split.
+The first prototype should let the owner walk the square *and* take a
+few steps toward a resource, then spend it. We will feel the split.
+
+There is **no fail**. There are **no puzzles** (no riddles, no lock
+minigames). Fetching 3 wood for a fence is a task, not a puzzle.
+
+### Combat
+
+Not the game. Do not build a fight.
+
+Later, and only if it stays cute: a pest on a path you bump or shoo
+aside. No health bars, no swords, no game-over. Skip this entirely in
+the next milestone.
+
+### Talking
+
+Signs and short object text. "The well is dry." "Somebody loved this
+garden." That is enough charm for now. A villager with two lines can
+wait until the square already feels like a place.
 
 ---
 
@@ -164,9 +227,8 @@ look of the game. Update `Palette` when the village milestone lands.
 - **Primary:** iPhone. Landscape, either way up.
 - **Desktop:** WASD to walk, for us, not for players.
 - Gameplay reads `InputSource`, never `Input`.
-- On-screen stick stays. An extra face button is allowed only if we have
-  a locked verb (talk, use tool, pick up). Do not assume that button is
-  "attack."
+- On-screen stick stays. The second button, when we add a verb, is
+  **pick up / drop / use on the nearby broken thing** — not attack.
 
 ---
 
@@ -179,35 +241,43 @@ this look-and-feel pass.
 It is **not** the product. Do not add more combat, loot, or dungeon
 dressing to it. Do not write tasks that "finish the Zelda slice."
 
-## Next playable (Milestone 2) — rebuild soon
+## Next playable (Milestone 2) — village + one visible chore
 
-Replace the test room with a **village square** (or the path at the
-edge of town) that matches this bible.
+Replace the test room with a **cute village square** plus **one
+repeatable restore chore** whose result you can see.
 
 Done when you can:
 
-1. Walk in eight directions and hit solid cottage/fence/tree blocks
-2. See the cozy palette (fields, path, wood) instead of the old
-   action-stage colours
+1. Walk in eight directions and hit solid cottage / fence / tree blocks
+2. See the cozy palette (fields, path, wood), not the old action colours
 3. Use the on-screen stick (and keyboard) to walk
-4. Be in a place that reads as "cute village," not "arena"
-5. Finish a wander in well under five minutes
+4. Pick up a few placeholder bits lying in or just beside the square
+5. Spend them on **one pre-made broken thing** (ask the owner which:
+   fence, well, garden, or boarded stall — do not pick for them)
+6. See that thing look fixed / nicer
+7. Do that loop again if you want (more bits → same kind of repair, or
+   a second stage of the same object)
+8. Finish one repair in well under five minutes
 
-**Not** required for this milestone (ask if someone wants to add them):
+**Not** in this milestone:
 
-- A sword, an attack button, a goblin, or any kill loop
-- A chosen "job" (farming, talking, questing)
-- Dialogue systems
-- A second screen or a door that goes somewhere meaningful
+- Swords, goblins, attack buttons, HP
+- A second map, woods screen, or "dungeon"
+- A building menu or grid placement
+- Farming seasons, dialogue trees, shops, stats
+- Pests to shoo, unless the owner adds them later
 
-After the owner walks the village, we pick the first real verb.
+The first broken thing is still the owner's call. Ask.
 
 ## Explicitly out of scope until the owner says yes
 
-- Sword combat, health bars, "defeat the enemy"
-- A second map, a dungeon, or a world map
-- Farming, inventory, shops, stats, loot
-- Dialogue trees, NPCs with written lines, a plot
+- Sword combat, health bars, "defeat the enemy," game over
+- Free-form city building or a full farm grid
+- Puzzle minigames
+- A second map or a world map (a *few steps* to a resource pile on the
+  same screen is fine)
+- Dialogue trees, NPC schedules, friendship meters
+- Deep crafting trees or lots of item types
 - Naming the hero or the land
 - Pixel-art sprites, sound, music
 - Chrono Trigger–quality animation
@@ -217,13 +287,17 @@ After the owner walks the village, we pick the first real verb.
 
 ## Open questions (do not resolve these yourself)
 
-- **What is a sitting *for*?** The owner knows the feeling, not the
-  activity yet. Do not pick farming, talking, or adventuring as the loop.
-- **What is the first soft-action verb?** Tool, item, bump, pick-up, or
-  run-away — not a sword. Ask before implementing one.
-- Stages you pick vs one connected village-and-woods?
-- How story shows up later without becoming a writing project?
-- Whether anything is ever hostile?
+- **Which first broken thing?** Fence, well, garden patch, or boarded
+  stall — the owner has not picked.
+- How much of a sitting is walking vs standing at the repair? Prototype
+  half-and-half on one screen and ask.
+- When does the first tool appear (basket, hammer), and does it only
+  exist to restore the town?
+- When does a one-line villager appear?
+- When does a second screen (woods / river) open?
+- A pest you shoo — ever, or never?
+
+---
 
 ---
 

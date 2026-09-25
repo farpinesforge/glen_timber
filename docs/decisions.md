@@ -4,23 +4,27 @@ The owner's answers. The living creative document is `docs/game-bible.md`.
 This file is the shorter log of *why* those answers were locked, plus
 engineering consequences.
 
-Last updated: 2026-09-25
+Last updated: 2026-09-25 (gameplay pass)
 
 ## Settled (see the bible for the full version)
 
 | Question | Answer |
 |---|---|
-| Camera | Top-down 3/4 walk. Zelda for *camera and walls only*, not for combat. |
-| Look | Blend of Earthbound (cute, slightly awkward, funny) and Harvest Moon SNES (chunky, cozy, warm). Picture only — not their full gameplay. |
-| Not the look | Chrono Trigger / Secret of Mana as a quality target (too polished). Stardew's pixel density (too fine). |
-| Place | Classic fantasy **village + nearby woods**, cute not epic. |
-| Tone | Warm, charming, a little odd. |
-| Session length | 2–5 minutes. "Large world" means a lived-in town, not a continent. |
-| Combat / conflict | Soft real-time if anything: tool, item, bump, run-away. **Not** a sword. Specific verb still open. |
-| Core activity | Open. Owner knows the feeling more than the job. |
-| Story weight now | Minimal. No dialogue systems. |
-| Current Godot room | Movement / touch test only. Not the product. |
-| Next milestone | Rebuild as a village square, no sword, no goblin. |
+| Camera | Top-down 3/4 walk. Zelda for *camera and walls only*. |
+| Look | Earthbound cute + Harvest Moon SNES cozy. Not CT-lush, not Stardew-fine. |
+| Place | Fantasy **village + woods**, cute not epic. Starts empty/broken. |
+| Role | **Restorer.** You bring the place back. Not mayor-sim, not full farmer, not dungeon hero. |
+| A sitting | 2–5 minutes. Success = the town looks a little better (one repair/unlock). |
+| Long arc | Town looking more alive is #1. Map opening (woods, river, later a hamlet) is #2, in service of better restorations and new tools. |
+| Building | Unlock/repair **pre-made** pieces. No grid city-builder. |
+| Resources | Gather a little while walking; the meaningful spend/craft is **at home / in town**. Tiny inventory. No tech tree. |
+| Talk | Signs and one-liners. No dialogue system. |
+| Puzzles | None. Gentle tasks only. |
+| Combat | Not the game. Later maybe shoo a pest. No sword, no HP. |
+| Fail | None. You only go slower. |
+| Explore vs home | Unlocked as "both matter." Split not chosen; first prototype is one screen that has a square *and* a few bits to pick up. |
+| Current Godot room | Movement test only. Not the product. |
+| Next milestone | Village square + one visible, repeatable restore chore. Owner still picks *which* broken thing. |
 
 ## Process
 
@@ -33,31 +37,32 @@ Last updated: 2026-09-25
 
 ## Open (also listed in the bible)
 
-- What a sitting is *for* (wander, tend, talk, light adventure, …)
-- The first soft-action verb
-- Discrete stages vs one connected village-and-woods
-- How story appears later
-- Whether anything is ever hostile
+- First broken object (fence / well / garden / stall)
+- Explore vs stand-and-repair feel (tune after a prototype)
+- First tool, first villager line, first extra screen
+- Shoo-a-pest: ever?
 - The hero's name (deliberately unnamed)
 
-## Why we separated look from loop
+## Why this loop (not "Stardew + Earthbound + Zelda")
 
-The owner named Earthbound, Harvest Moon, Stardew, Chrono Trigger, and
-Zelda in one breath. Treating that as one genre would have produced a
-confused "cute SNES farm-RPG-adventure." They later said those names were
-**mostly the picture**. Gameplay stays allowed to be something else; we
-just retired the Zelda sword as the default.
+The owner likes building worlds *and* walking around, on a phone, in
+short sittings, with no appetite for Zelda combat or puzzle homework.
+**Repair pre-made village pieces** gives a visible "I built that" moment
+without a fiddly builder UI. **Gather then spend at home** gives a reason
+to take a few steps without turning the game into an RPG. **Town-alive
+first, map second** keeps the fantasy focused: you are saving a place,
+not touring a continent.
 
 ## Engineering consequences
 
-**Mobile-first drives the input abstraction.** Gameplay reads `InputSource`.
-The HUD stick stays. Do not assume a second button is "attack."
+**Mobile-first.** `InputSource` + stick. Second button is pick up / drop /
+use-on-nearby-repair, never attack.
 
-**Landscape, sensor.** `SCREEN_SENSOR_LANDSCAPE` (4) against a 640×360
-viewport.
+**One-screen prototype first.** A woods map is a later unlock, not the
+next task.
 
-**Renderer is `mobile`.** Vulkan/MoltenVK on macOS, Metal on iOS.
+**Placeholder art.** Bible palette for new work. Legacy `palette.gd` is
+the old sword room until rebuild.
 
-**Placeholder art is a hard rule.** Missing textures fail the headless boot
-check. The *target* colours are in the bible. `game/scripts/palette.gd`
-still matches the legacy sword room until the village rebuild.
+**No-fail means no decay systems** in the first milestones (no hunger,
+no crop death, no reputation crash).
