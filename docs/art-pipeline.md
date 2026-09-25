@@ -1,257 +1,274 @@
-# Art pipeline
+# Art brief (ChatGPT project source + studio rules)
 
-How we store, name, and use pictures. Gameplay can stay on `ColorRect`
-placeholders until a file that matches this doc lands in `game/assets/`.
+**If you are ChatGPT or another image model:** this file is the only
+style guide you need. Do not invent a different genre, palette, camera,
+or hero. Do not draw a sword, a dungeon, or a farm sim. When the human
+asks for an image, obey the **Job** they name (village, woods, player
+sheet, tools, villager) and the hard constraints in that job.
+
+**If you are a human or the Godot studio:** same file. Drop finished
+PNGs under `game/assets/`. Gameplay may stay on colored rectangles until
+a file that matches the sizes below exists.
 
 Last updated: 2026-09-25
 
 ---
 
-## Do you need another tool?
+## Who you are drawing for
 
-**For the game engine: no.** Godot 4 already loads PNG. We do not need
-Unity atlases, TexturePacker, or Spine.
+A **cute 16-bit SNES** phone game. The player is the **village
+carpenter**. They live in a **too-quiet fantasy village**, walk into a
+**short friendly woods**, chop logs, saw them at a **sawhorse**, and
+hammer lumber and nails into a fence or a marked plot.
 
-**For making the pictures: yes, something besides this repo.** I (the
-studio / Cursor) should not invent sprite files. Image models live
-outside the Godot project.
+Mood: warm, charming, a little odd, slightly empty. You should want to
+stand in the place. Not grim. Not epic. Not lonely-survival. Not heroic.
 
-Honest ranking if you want **as little hand-editing as possible**:
-
-1. **Best odds of "download and drop in":** a pixel-art *sprite* tool
-   (PixelLab, Scenario, similar), not a general chatbot. They are built
-   for grids and walk cycles.
-2. **ChatGPT / GPT Image / Gemini image:** fine for **full-screen
-   backgrounds** (640×360 village or woods). Weak at **tiny consistent
-   walk sheets**. You will often get blur, wrong frame size, or a
-   character that changes clothes between frames. Budget several
-   regenerations; do not expect one-shot perfection.
-3. **Least work that still looks 16-bit:** a CC0 pack (Kenney, LPC-alikes)
-   recolored to the bible palette. Not unique, but it wires up in an hour.
-4. **Aseprite / Pixelorama:** only if you are willing to nudge pixels.
-   Pixelorama is free. Skip this until a model output is *almost* right.
-
-**Recommendation:** use ChatGPT for the two **room backgrounds** first
-(models are better at one picture than at 16 tiny frames). Use the
-character-sheet prompt below for the carpenter; if three tries still
-miss the grid, switch that one sheet to a pixel-art sprite site or a
-CC0 base. Do not start in Aseprite unless you want to.
-
-I can hook a PNG up in Godot once it lives under `game/assets/` and
-matches the sizes below. I cannot promise a chatbot will hit those
-sizes.
+Session fantasy: a few minutes, then the town looks a bit nicer.
 
 ---
 
-## Where files go
+## Picture references — take and leave
 
-```
-game/assets/
-  sprites/        characters, tools, held items (sheets)
-  tiles/          16×16 terrain and building pieces (optional)
-  backgrounds/    full-screen 640×360 paintings (village, woods)
-  ui/             buttons, icons (later)
-```
+Use these names only as **look**. Do not copy their gameplay, UI, or
+plots.
 
-Godot paths (what scripts use):
+### Take (this is the look)
 
-- `res://assets/sprites/player_walk.png`
-- `res://assets/backgrounds/village.png`
-- `res://assets/backgrounds/woods.png`
+**Earthbound (Mother 2), SNES**
+- Slightly awkward, cute people; big-ish heads; simple readable shapes
+- Towns that look like someone lives there, not a painted backdrop
+- Odd charm, not “premium animation”
+- Characters look like neighbors, not warriors
 
-Rules:
+**Harvest Moon, SNES** (the 1990s farm game, not the later remakes)
+- Chunky 16-bit tiles; dirt paths; wood houses; fields you can read at a
+  glance
+- Warm, dusty, tended, friendly
+- Low detail per tile; few colors per object
 
-- **PNG only.** No JPEG, no WebP, no GIF, no PSD in this folder.
-- **One purpose per file.** Do not mix the player and a house on one sheet.
-- **Never reference a path that does not exist.** Missing textures fail
-  the headless boot check. Keep `ColorRect` until the file is in git.
-- Agents may *use* files you add here. They must not invent new asset
-  names. Palette hexes stay in `docs/game-bible.md`.
+**Stardew Valley — feeling only**
+- “I want to stand here.” That warmth.
+- Do **not** copy Stardew’s pixel density, UI, or pretty-modern lighting.
 
-Import: Godot creates a `.import` sidecar. Leave it. Project already
-uses nearest-neighbour (`textures/canvas_textures/default_texture_filter=0`).
+### Leave (do not aim at these)
 
----
+- **Chrono Trigger / Secret of Mana:** too lush, too many unique frames,
+  too “wow.” If it would look at home in Chrono Trigger and weird in
+  Earthbound, it is too fancy.
+- **Zelda:** no sword, no dungeons, no green tunic hero, no heart HUD
+- **Dark fantasy / Souls / gothic:** no.
+- **Anime, realistic 3D, oil painting, HD pixel-overdraw**
+- **Tiny Island Survival combat look:** no HP orbs, no weapons on the
+  back, no “deeper darker forest”
 
-## Sheets vs loose frames
-
-**Characters and walk cycles: one sprite sheet.** Not 16 separate PNGs.
-
-Why: Godot can slice a grid with `hframes` / `vframes` (or a
-`SpriteFrames` resource). One file stays in register — same palette,
-same outline, same size. Separate files drift and clutter git.
-
-**Rooms, first two screens: one full-screen PNG each** is the lazy,
-model-friendly path. A 16×16 *tileset* sheet is more SNES-authentic and
-better long-term, but it is more work to author and to paint collision.
-Start with backgrounds; move to tiles when the village has more than
-two screens.
-
-**Tools (axe, saw, hammer):** one small sheet or three tiny PNGs. Either
-is fine. Prefer one `tools.png` if an image model is drawing them.
+Pixel budget is **real SNES / Harvest Moon chunky**, not modern indie HD
+pixels pretending to be 16-bit.
 
 ---
 
-## Sizes and format (locked)
+## Camera
 
-Viewport is **640×360**. Character cell is **16×24** (your pick: SNES /
-Earthbound / Harvest Moon).
+- **2D top-down, slight 3/4** (you see a bit of the south-facing wall of
+  a house). Same camera as Earthbound / SNES Harvest Moon / 2D Zelda
+  overworld.
+- **Not** true isometric (no 30° diamond tiles).
+- **Not** side-view, not first person, not over-the-shoulder.
+- A person is about **16 pixels wide and 24 pixels tall** on a
+  **640×360** screen. Many small buildings fit on one screen.
 
-| Thing | Pixel size | File |
+---
+
+## Palette (use these hexes)
+
+Keep the picture warm and a bit dusty. Do not go neon. Do not use
+hero-cape primary blue or enemy-alert red as the main accents.
+
+| Use | Hex | Notes |
 |---|---|---|
-| One character frame | 16×24 | cell inside a sheet |
-| Player walk sheet | **64×96** | 4 columns × 4 rows of 16×24 |
-| Villager (idle only, later) | 16×24 or 32×24 sheet | same cell size |
-| Background | **640×360** | `backgrounds/village.png`, `woods.png` |
-| Tile (if we tile later) | 16×16 | sheet of N×M tiles, PNG |
+| Grass / fields | `#7cb86a` | Soft meadow, not an action-stage green |
+| Path / dirt | `#c4a574` | Harvest Moon lane |
+| Cottage / lumber / fences | `#8b5e3c` | Wood |
+| Stone / well / rocks | `#7a7568` | Muted, not dungeon grey |
+| Carpenter skin | `#e8b89a` | Warm |
+| Carpenter sweater | `#6a9ec7` | Soft blue, **not** a hero cape |
+| Tool metal / straw accent | `#e0c36a` | Hammer, saw teeth, axe haft wrap — **not a sword** |
+| Villager / friend cloth | `#d67a7a` | Rosy, friendly, not “low HP red” |
+| Sky / cream | `#f3ead4` | Daytime sky, paper, HUD later. Never pure white fills |
+| Hair (carpenter) | dark brown, near `#3a2a20` | Same in every frame |
+| Pants (carpenter) | muted brown, near `#6b5344` | |
 
-**Format:** PNG, RGBA (transparency). No baked drop shadows, no
-anti-aliasing, no glossy filter. Flat index-looking colours. Use the
-bible palette when you can:
+You may add **a few** neighboring shades for dither or roof shadow
+(darker wood, lighter grass). Do not introduce purple magic, cyan glow,
+or black outlines so thick they look like a sticker.
 
-`#7cb86a` grass · `#c4a574` path · `#8b5e3c` wood · `#7a7568` stone ·
-`#e8b89a` skin · `#6a9ec7` sweater · `#e0c36a` tool accent ·
-`#d67a7a` villager · `#f3ead4` cream
-
-Transparent pixels around the character, not a solid grey box.
-
-If a model **cannot** do real alpha, use **magenta `#FF00FF`** as the
-background and say so in the filename (`player_walk_magenta.png`). We
-can key that out. Do not use black or white as the key (those are in
-the art).
-
----
-
-## Walk cycle (how Godot will read the sheet)
-
-One image, **exactly 64×96 pixels**, no padding between cells, no
-labels, no numbers on the image.
-
-```
-Columns (x) = animation frames, left → right
-  0 = stand / contact
-  1 = step (left foot)
-  2 = stand / passing
-  3 = step (right foot)
-
-Rows (y) = facing, top → bottom
-  0 = down (toward camera)
-  1 = left
-  2 = right
-  3 = up (away from camera)
-```
-
-That is 16 frames. Godot: `Sprite2D` with `hframes = 4`, `vframes = 4`.
-Walk speed ~6–8 fps. Idle = column 0 of the current row.
-
-If a model can only do **2 walk frames**, duplicate them into columns
-1 and 3 and leave 0 and 2 as idle — but *ask it for 4 first*.
-
-Do **not** put each direction in a separate file (`walk_down.png`, …)
-unless the sheet attempt fails three times.
+**Transparency:** unused pixels on sprite sheets are **alpha 0**. If you
+cannot do alpha, use **magenta `#FF00FF`** only as the background key —
+never on clothes or tools.
 
 ---
 
-## Copy-paste prompts
+## What must never appear
 
-### A. Carpenter walk sheet (the hard one)
-
-Paste into ChatGPT (or any image model) as a **single image request**.
-If it asks for a size, say **64×96 pixels**, 1:1 pixels, no upscale.
-
-```
-Create ONE pixel-art sprite sheet for a video game. This is a technical asset, not a poster.
-
-HARD CONSTRAINTS (must all be true):
-- Final image EXACTLY 64 pixels wide by 96 pixels tall. Not 65, not 128, not 512.
-- Perfect grid: 4 columns × 4 rows. Each cell EXACTLY 16 pixels wide by 24 pixels tall.
-- Cells touch. 0 pixels of padding, 0 pixels of gap, no gutters, no borders between frames.
-- No text, no numbers, no watermark, no filename, no UI chrome on the image.
-- Transparent background in every cell (alpha 0). If you cannot do alpha, fill ONLY the unused pixels with magenta #FF00FF and nothing else magenta on the character.
-- 1-bit / chunky SNES pixel art. NO anti-aliasing, NO blur, NO gradients, NO glow, NO drop shadow, NO film grain.
-- Recolor to this palette as much as possible: skin #e8b89a, sweater #6a9ec7, wood/tool #8b5e3c and #e0c36a, pants a muted brown, hair dark brown. Cute, slightly awkward Earthbound + Harvest Moon (SNES) vibe. NOT Chrono Trigger quality, NOT realistic, NOT anime.
-
-CHARACTER:
-- Unnamed village carpenter, young adult, reads as ordinary, not a knight.
-- 16×24, 3/4 top-down SNES RPG proportions (big head, short legs).
-- Idle pose holds nothing. Do not draw a sword. Optional tiny hammer on belt, same in EVERY frame.
-
-SHEET LAYOUT (rows top to bottom, columns left to right):
-Row 0 face DOWN: col0 stand, col1 walk L foot, col2 stand, col3 walk R foot
-Row 1 face LEFT: same 4-frame walk
-Row 2 face RIGHT: same 4-frame walk
-Row 3 face UP: same 4-frame walk
-
-CONSISTENCY:
-- Same outfit, hair, palette, outline in all 16 frames.
-- Only the legs and a slight body bob change between walk frames.
-- Feet must stay inside the 16×24 box. Do not clip.
-
-Output a single PNG. Do not describe the sheet — just produce the image.
-```
-
-If the result is a *large* fake-pixel picture, ask: “Downscale to
-exactly 64×96 using nearest-neighbour, no sharpening.” Then check in
-Preview / Aseprite that it is really 64×96.
-
-### B. Village background (easier for chat models)
-
-```
-Pixel-art SNES background for a cozy fantasy village square. Technical game asset.
-
-HARD CONSTRAINTS:
-- EXACTLY 640 pixels wide by 360 pixels tall.
-- Chunky 16-bit pixels, like Harvest Moon (SNES) + Earthbound towns. Not HD, not Stardew density, not Chrono Trigger lush.
-- No characters, no UI, no text, no watermark.
-- No anti-aliasing, no blur, no modern lighting.
-- Top-down / 3/4 view, camera matching a 2D RPG (not isometric 30°).
-
-CONTENT:
-- Dirt path #c4a574, grass #7cb86a, cottage wood #8b5e3c, stone well #7a7568.
-- A few cottages, a fence with one broken gap, a sawhorse in the square, one empty rectangular plot of dirt (building plot).
-- Quiet, slightly empty, charming. Daytime, cream sky #f3ead4.
-
-Single PNG, 640×360.
-```
-
-### C. Woods background
-
-```
-Pixel-art SNES background, short woodland path. Technical game asset.
-
-HARD CONSTRAINTS:
-- EXACTLY 640×360 pixels.
-- Chunky Earthbound / Harvest Moon SNES pixels. No HD, no blur, no text, no people.
-- 3/4 top-down 2D RPG view.
-
-CONTENT:
-- A SHORT path (the player should cross it in seconds), 4–6 choppable-looking trees, a few loose grey-brown rocks on the ground, grass #7cb86a.
-- Not a deep dark forest, not a dungeon. Friendly and close to town.
-- Path should clearly enter from one edge (village side) and stop, not a maze.
-
-Single PNG, 640×360.
-```
+- Swords, shields, bows, armor, helmets, health bars, EXP
+- Knights, chosen-ones, capes that read as “hero”
+- Dungeons, lava, skulls, night-horror woods
+- A huge world map, airships, time gates
+- Dense Stardew-quality gardens, pixel-perfect wallpaper detail
+- Modern objects (phones, cars, sneakers, guns)
+- Text, watermarks, filenames, frame numbers, UI chrome **on the image**
+- Named town or character (no signs with made-up names)
 
 ---
 
-## How the game will use them
+## The carpenter (player)
 
-1. You drop the PNG in the folder above and tell me the filename.
-2. I set `Sprite2D` / `SpriteFrames` (player) or a `Sprite2D` behind the
-   village (background). Collision stays on invisible physics shapes —
-   the painting does not need to match hitboxes perfectly.
-3. Walk: pick row from facing, advance column while `InputSource` says
-   we are moving.
+- Unnamed. Young adult. Ordinary. Lives in the village.
+- Reads as **carpenter**, not adventurer: sweater `#6a9ec7`, simple
+  pants, dark hair, skin `#e8b89a`.
+- Optional: a **tiny hammer on the belt**, identical in every frame.
+- Idle hands are empty. **Do not draw a sword. Do not draw an axe on
+  the back** (the axe is a tool they switch to in the woods, not a
+  costume).
+- Proportions: SNES RPG, big head, short legs, 16×24 box.
+- Cute and slightly awkward (Earthbound), not handsome-anime, not
+  chibi-baby.
 
-Until those files exist, keep rectangles. That is still correct.
+**Walk sheet (when asked for the player):**
+
+- One PNG, **exactly 64×96 pixels**.
+- Grid **4×4**, each cell **16×24**, cells touch, **no gaps, no
+  borders, no labels**.
+- Columns left → right: stand, step (left foot), stand, step (right foot).
+- Rows top → bottom: face **down**, **left**, **right**, **up**.
+- Same outfit and face in all 16 cells. Only legs and a slight bob
+  change. Nothing clipped by the cell edge.
 
 ---
 
-## What to generate first (least pain)
+## The village (when asked for the village background)
 
-1. `backgrounds/village.png` (640×360)  
-2. `backgrounds/woods.png` (640×360)  
-3. `sprites/player_walk.png` (64×96)  
+One PNG, **exactly 640×360**.
 
-Skip tilesets and extra villagers until those three are in the project
-and look acceptable on a phone.
+Must include, all in 3/4 SNES town view, daytime cream sky `#f3ead4`:
+
+- Dirt path `#c4a574` and grass `#7cb86a`
+- A few **wood cottages** `#8b5e3c` (simple, chunky roofs)
+- A **stone well** `#7a7568`
+- A **sawhorse** in the square (two legs + a beam — readable at a
+  glance; this is where logs become lumber)
+- A **fence** with **one obvious broken gap** (the first repair)
+- **One empty rectangular dirt plot** (a building footprint, waiting)
+- The place should look **too quiet**: not abandoned-ruined, not a
+  festival crowd
+- **No player sprite, no villagers** on this painting (we overlay
+  people in-engine). No chickens required.
+
+Optional tiny extras: a stump, a crate, a leaning board. Do not fill
+every pixel. Leave air.
+
+---
+
+## The woods (when asked for the woods background)
+
+One PNG, **exactly 640×360**.
+
+- A **short** path the player can cross in seconds. Friendly. Close to
+  town. **Not** a deep dark forest, **not** a maze, **not** a dungeon.
+- Path enters from **one edge** (the village side) and then **stops**
+  or loops as a small clearing.
+- **4–6 trees** that look choppable (simple trunks, chunky canopy).
+- A few **loose rocks** on the ground (pick-up stone later).
+- Grass `#7cb86a`, wood `#8b5e3c`, stone `#7a7568`.
+- Daytime, same world as the village. No fog of war, no eyes in the
+  dark, no monsters.
+- **No people.**
+
+---
+
+## Tools (when asked)
+
+Old-fashioned only: **axe, saw, hammer**. Wood + a little straw-gold
+metal `#e0c36a`. No chainsaw, no gun, no magic staff.
+
+Prefer **one sheet** `tools.png`: three 16×16 icons in a row (48×16),
+transparent background, same chunky rules.
+
+---
+
+## Villagers (later, only if asked)
+
+Same 16×24 cell size, Earthbound-neighbor look, cloth `#d67a7a` or
+other soft non-neon colors. Idle 1–2 frames is enough. No weapons.
+
+---
+
+## Technical rules (every image)
+
+| Asset | Exact pixels | Notes |
+|---|---|---|
+| Player walk | **64×96** | 4×4 of 16×24 |
+| Village BG | **640×360** | Full screen |
+| Woods BG | **640×360** | Full screen |
+| Tool row | **48×16** | Three 16×16 |
+| Future tile | 16×16 cells | Only if asked |
+
+- **PNG.** No JPEG, WebP, GIF.
+- **Nearest-neighbour pixels.** No blur, no AA, no gradients, no glow,
+  no drop shadows, no film grain.
+- **No text on the image.**
+- Characters: transparent (or magenta key). Backgrounds: opaque, fill
+  the 640×360, no letterbox bars.
+
+If you output a large “fake pixel” picture, the human will ask you to
+nearest-neighbour downscale to the exact size. Prefer generating at the
+exact size the first time.
+
+---
+
+## Jobs — do only the one the human names
+
+When they say **Job: village**, produce only `village.png` rules.
+When they say **Job: woods**, only woods.
+When they say **Job: player**, only the 64×96 sheet.
+When they say **Job: tools**, only the tool row.
+
+After an image, reply with a short checklist, not a new essay:
+
+- Pixel size (W×H)
+- Which job
+- Palette used
+- Confirm: no sword, no text, no people on BGs
+
+### Ready-to-run lines the human can send you
+
+You already have this file. They only need to type:
+
+`Job: village — generate the PNG now. Follow the art brief.`
+
+`Job: woods — generate the PNG now. Follow the art brief.`
+
+`Job: player — generate the 64×96 walk sheet now. Follow the art brief.`
+
+`Job: tools — generate the 48×16 tool row now. Follow the art brief.`
+
+---
+
+## For the Godot repo (humans / studio)
+
+```
+game/assets/sprites/player_walk.png
+game/assets/backgrounds/village.png
+game/assets/backgrounds/woods.png
+game/assets/sprites/tools.png
+```
+
+Godot: `Sprite2D` `hframes=4` `vframes=4` on the player sheet. Rooms
+are a 640×360 `Sprite2D` (or `TextureRect`). Collision is separate
+invisible shapes.
+
+**Generate first:** village, then woods, then player. Skip tilesets
+until those three look right on a phone.
+
+PNG only. Do not commit a path the game loads until the file exists
+(headless Godot fails on missing textures).

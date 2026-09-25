@@ -1,4 +1,5 @@
-Drop finished PNGs here. Rules and prompts: `docs/art-pipeline.md`.
+Drop finished PNGs here. The full style guide (also meant to be uploaded
+into a ChatGPT project) is `docs/art-pipeline.md`.
 
 - `sprites/player_walk.png` — exactly 64×96, 4×4 grid of 16×24
 - `backgrounds/village.png` — exactly 640×360
