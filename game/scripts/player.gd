@@ -1,7 +1,14 @@
 extends CharacterBody2D
 
-## Top-down adventurer. Movement and attacks both go through InputSource
-## so the same code works with a keyboard and with the on-screen stick.
+## Carpenter. Movement goes through InputSource so the same code works
+## with a keyboard and with the on-screen stick. The five idle poses are
+## one sheet; left/right is a horizontal flip so the feet stay planted.
+
+const POSE_DOWN := 0
+const POSE_UP := 1
+const POSE_SIDE := 2
+const POSE_THREE_QUARTER_TOWARD := 3
+const POSE_THREE_QUARTER_AWAY := 4
 
 @export var speed: float = 120.0
 @export var attack_duration: float = 0.18
@@ -14,19 +21,23 @@ var attacking: bool = false
 var _attack_time: float = 0.0
 var _sword: Area2D
 var _sword_visual: ColorRect
+var _sprite: Sprite2D
 
 
 func _ready() -> void:
 	add_to_group("player")
+	_sprite = get_node_or_null("Body") as Sprite2D
 	_sword = $Sword
 	_sword_visual = $Sword/Visual
 	_sword.body_entered.connect(_on_sword_hit)
 	_end_attack()
+	_apply_pose()
 
 
 func _physics_process(delta: float) -> void:
 	var move := InputSource.get_move_vector()
 	facing = facing_from_move(move, facing)
+	_apply_pose()
 	velocity = move * speed
 	move_and_slide()
 
@@ -44,10 +55,43 @@ func facing_from_move(move: Vector2, current: Vector2) -> Vector2:
 	return move.normalized()
 
 
+func facing_octant(direction: Vector2) -> int:
+	if direction == Vector2.ZERO:
+		direction = Vector2.DOWN
+	return posmod(int(round(direction.angle() / (PI * 0.25))), 8)
+
+
+func pose_from_facing(direction: Vector2) -> int:
+	match facing_octant(direction):
+		0, 4:
+			return POSE_SIDE
+		1, 3:
+			return POSE_THREE_QUARTER_TOWARD
+		2:
+			return POSE_DOWN
+		5, 7:
+			return POSE_THREE_QUARTER_AWAY
+		6:
+			return POSE_UP
+		_:
+			return POSE_DOWN
+
+
+func flip_from_facing(direction: Vector2) -> bool:
+	return facing_octant(direction) in [3, 4, 5]
+
+
 func sword_offset(direction: Vector2, reach: float) -> Vector2:
 	if direction == Vector2.ZERO:
 		direction = Vector2.DOWN
 	return direction.normalized() * reach
+
+
+func _apply_pose() -> void:
+	if _sprite == null:
+		return
+	_sprite.frame = pose_from_facing(facing)
+	_sprite.flip_h = flip_from_facing(facing)
 
 
 func _start_attack() -> void:

@@ -10,6 +10,7 @@ __pycache__/
 
 # Godot
 game/.godot/
+game/assets/_sprite_work/
 game/android/
 *.translation
 
