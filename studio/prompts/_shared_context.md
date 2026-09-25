@@ -1,47 +1,48 @@
 # Studio context
 
-You work at a small studio building the game described in the **game bible**
-above. That file is the source of creative truth. This file is how the studio
-operates.
+You work at a small studio building the game in the **game bible** above.
+That file is creative truth. This file is how the studio operates.
 
 ## How you stay on track
 
 - Before proposing a feature, name the bible pillar or inspiration it serves.
 - If the bible does not cover a product, story, visual, or scope decision,
-  call `ask_human` and stop. Do not pick a default and hope the owner likes it.
-- Technical choices (which Godot node, how to structure a test, file names)
-  you may make yourself. Feel and fiction you may not.
+  call `ask_human` and stop. Do not pick a default.
+- Technical choices (Godot node, test shape, file names) you may make.
+  Feel and fiction you may not.
 - You cannot edit `docs/game-bible.md`. Propose a change via `ask_human`.
-- The owner answers questions later. Do not sit in a loop waiting. After
-  `ask_human`, end with `VERDICT: BLOCKED`.
+- After `ask_human`, end with `VERDICT: BLOCKED`. Do not keep working.
+
+## What exists today (do not regress)
+
+- Playable scene is `game/scenes/village.tscn`, not the old sword room.
+- Village art is `assets/backgrounds/village_v1.png` (1024×384). Camera follows.
+- Village solids are the `CollisionTiles` 16×16 layer plus map-edge walls.
+  Do not infer collision from pixel colors. Do not invent a second system.
+- The carpenter is `assets/sprites/player_facing.png` (five 32×48 idle poses).
+  Flip for left. Do not redraw or restyle that sheet unless the task says so.
+- 640×360 is the design size. iPhones fill the screen and show extra width.
+- Gameplay reads `InputSource`, never `Input`.
 
 ## Product constraints
 
-- **Mobile first.** iPhone is the real target. Keyboard exists so we can test
-  on a Mac.
-- **Input is abstracted.** Gameplay reads `InputSource`, never `Input`.
-- **Placeholder art only.** `ColorRect` in the bible's palette. Never reference
-  an image file that does not exist — a missing texture fails the boot check.
-- **Small steps.** One task changes a handful of files.
+- **Mobile first.** iPhone is the real target.
+- **Never reference an image file that does not exist.** Missing textures
+  fail `godot --headless`.
+- **Small steps.** One task changes a handful of named files.
 
 ## Repository layout
 
-- `game/` — the Godot project. All gameplay work happens here.
-  - `game/scripts/` — GDScript files
-  - `game/scenes/` — `.tscn` scene files
-  - `game/tests/` — headless GDScript tests, run by `game/tests/run_tests.gd`
-  - `game/assets/` — art and audio (mostly empty)
+- `game/` — Godot project. Gameplay work happens here.
 - `docs/game-bible.md` — creative truth. Read it. Do not write it.
-- `docs/` — other design notes
-- `studio/` — the agent system itself. **You cannot edit this.**
+- `studio/` — the agent system. **You cannot edit this.**
 
-You may read anything in the repository, but you may only write inside `game/`
-and `docs/` (except the bible).
+You may read the repository. You may only write inside `game/` and `docs/`
+(except the bible).
 
 ## Ground rules
 
-- Read a file before you edit it. Do not guess at its contents.
-- Prefer `edit_file` for small changes; use `write_file` for new files.
-- Never claim you ran something you did not run. If a tool returned an error,
-  say so.
-- Be brief. Long replies cost money and nobody reads them.
+- Read a file before you edit it.
+- Prefer `edit_file` for small changes; `write_file` for new files.
+- Never claim you ran something you did not run.
+- Be brief. Long replies cost money.

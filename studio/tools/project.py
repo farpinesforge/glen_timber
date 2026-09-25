@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 
+from studio.task_quality import task_problems
 from studio.tools.registry import ToolContext, obj, tool
 
 
@@ -31,6 +32,8 @@ def state_read(ctx: ToolContext) -> str:
                 "assignee": t["assignee"],
                 "revision_count": t["revision_count"],
                 "acceptance_criteria": t["acceptance_criteria"],
+                "files_to_touch": t.get("files_to_touch", []),
+                "out_of_scope": t.get("out_of_scope", ""),
             }
             for t in data["tasks"]
         ],
@@ -66,9 +69,9 @@ def create_milestone(ctx: ToolContext, title: str, acceptance_criteria: list[str
 
 @tool(
     "create_task",
-    "Create a task. Every task needs acceptance criteria that QA can objectively verify, "
-    "for example 'player cannot move through a wall tile'. Keep tasks small enough to "
-    "finish in one pass.",
+    "Create a small, checkable task. Required: two or more objective acceptance "
+    "criteria, the files the Programmer may change, and what this pass must not do. "
+    "Feel-words (fun, polish, feels good) are rejected.",
     obj(
         {
             "title": {"type": "string", "description": "Short task name."},
@@ -78,13 +81,28 @@ def create_milestone(ctx: ToolContext, title: str, acceptance_criteria: list[str
                 "items": {"type": "string"},
                 "description": "Objectively checkable conditions for done.",
             },
+            "files_to_touch": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Repo paths this task may change, e.g. game/scripts/player.gd.",
+            },
+            "out_of_scope": {
+                "type": "string",
+                "description": "What this pass must not do.",
+            },
             "priority": {
                 "type": "integer",
                 "description": "1 is highest, 5 is lowest. Default 3.",
             },
             "milestone_id": {"type": "string", "description": "Optional milestone id, e.g. 'M001'."},
         },
-        required=["title", "description", "acceptance_criteria"],
+        required=[
+            "title",
+            "description",
+            "acceptance_criteria",
+            "files_to_touch",
+            "out_of_scope",
+        ],
     ),
 )
 def create_task(
@@ -92,10 +110,29 @@ def create_task(
     title: str,
     description: str,
     acceptance_criteria: list[str],
+    files_to_touch: list[str],
+    out_of_scope: str,
     priority: int = 3,
     milestone_id: str | None = None,
 ) -> str:
-    task = ctx.store.add_task(title, description, acceptance_criteria, milestone_id, priority)
+    problems = task_problems(
+        acceptance_criteria=acceptance_criteria,
+        files_to_touch=files_to_touch,
+        out_of_scope=out_of_scope,
+    )
+    if problems:
+        return "ERROR: task was rejected. Fix and call create_task again:\n- " + "\n- ".join(
+            problems
+        )
+    task = ctx.store.add_task(
+        title,
+        description,
+        acceptance_criteria,
+        milestone_id,
+        priority,
+        files_to_touch=files_to_touch,
+        out_of_scope=out_of_scope,
+    )
     return f"Created task {task['id']}: {title} (priority {priority})"
 
 

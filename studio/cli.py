@@ -17,6 +17,7 @@ import sys
 from studio import config, guide
 from studio.budget import BudgetGuard
 from studio.state import Store
+from studio.task_quality import task_problems
 from studio.tools.godot import godot_available
 from studio.workflows import Router, Studio
 
@@ -71,6 +72,10 @@ def cmd_plan(args: argparse.Namespace) -> int:
             print("Proposed tasks (not started):")
             for task in proposed:
                 print(f"  {task['id']}  {task['title']}")
+                files = task.get("files_to_touch") or ["(no files listed)"]
+                print(f"       files: {', '.join(files)}")
+                if task.get("out_of_scope"):
+                    print(f"       not: {task['out_of_scope']}")
                 for criterion in task["acceptance_criteria"]:
                     print(f"       - {criterion}")
             print("\nIf this plan is right:  ./studio.sh approve-plan")
@@ -82,6 +87,23 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 def cmd_approve_plan(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve, verbose=False)
+    proposed = [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]
+    rejected = []
+    for task in proposed:
+        issues = task_problems(
+            acceptance_criteria=task.get("acceptance_criteria") or [],
+            files_to_touch=task.get("files_to_touch"),
+            out_of_scope=task.get("out_of_scope"),
+        )
+        if issues:
+            rejected.append((task, issues))
+    if rejected:
+        print("These proposed tasks are too vague to start. Plan again:")
+        for task, issues in rejected:
+            print(f"  {task['id']}  {task['title']}")
+            for issue in issues:
+                print(f"       - {issue}")
+        return 1
     approved = studio.approve_plan()
     if not approved:
         print("Nothing waiting for approval.")

@@ -98,6 +98,8 @@ class Agent:
                         "title": task["title"],
                         "description": task["description"],
                         "acceptance_criteria": task["acceptance_criteria"],
+                        "files_to_touch": task.get("files_to_touch", []),
+                        "out_of_scope": task.get("out_of_scope", ""),
                         "status": task["status"],
                         "revision_count": task["revision_count"],
                     },

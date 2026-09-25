@@ -1,0 +1,50 @@
+# How we run the studio
+
+Dean has the vision. Agents (and Cursor) have the tools. This is the loop
+that keeps a long unsupervised run from making a mess.
+
+## Two different "agents"
+
+1. **Cursor in this chat** — reads `.cursor/rules/`. Can edit `studio/`
+   when we are improving the factory.
+2. **Studio roles** (`./studio.sh`) — read the bible + `studio/prompts/`.
+   They cannot edit `studio/` or the bible.
+
+A Cursor rule does **not** automatically apply to `studio.sh` agents. If a
+rule should bind them too, put it in `studio/prompts/_shared_context.md`.
+
+Run `./studio.sh` with no arguments any time. It looks at the board and
+prints the next safe command. It will not start a plan or a paid run.
+
+## First live run (do this once)
+
+1. `STUDIO_OFFLINE=1 ./studio.sh demo` — routing and tools, no money.
+2. `./studio.sh check` — Godot, git, API key, budget.
+3. `./studio.sh plan "one sentence, one outcome"` — read every proposed
+   task. If `files_to_touch` or `out_of_scope` is missing, do not approve.
+4. `./studio.sh approve-plan` — refuses vague tasks.
+5. `./studio.sh run` — **one** task. Watch it.
+6. Play the game yourself. Then decide whether to run the next task.
+
+Do not `run --tasks 5` until one task has come back clean.
+
+## What a good task looks like
+
+- One outcome, a handful of named files, a sentence of "do not".
+- Two or more criteria a test or headless boot can check.
+- No feel-words. "The carpenter flips when walking left" is good.
+  "Walking feels better" is rejected.
+
+If the Manager asks a question, answer it (`./studio.sh questions`) before
+you approve more work. An unanswered product question is how scope creeps.
+
+## What we do not add yet
+
+No extra roles (art director, creative director) until a real Programmer
+task has succeeded. More hops cost money and hide who decided.
+
+## When something goes wrong
+
+Revision cap is 3, then the task blocks. That is success: it stopped.
+Read `./studio.sh show T00N`, `git diff`, and the question list. Fix the
+brief or the bible. Do not raise the cap to "let it cook."

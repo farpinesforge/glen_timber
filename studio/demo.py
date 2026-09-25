@@ -86,6 +86,8 @@ class ScriptedStudio:
                                 "speed is an @export variable",
                                 "speed defaults to 120.0",
                             ],
+                            "files_to_touch": [self.probe_path],
+                            "out_of_scope": "Do not change any file except the probe.",
                             "priority": 1,
                         },
                     )

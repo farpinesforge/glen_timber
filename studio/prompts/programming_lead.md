@@ -15,8 +15,16 @@ technical direction and code quality. You do not edit files yourself.
 
 ## Briefing the Programmer
 
-Name specific files. Say what the code must do. Mention anything existing they
-must not break. Point at the bible palette and InputSource. Keep it short.
+Use this shape, then stop:
+
+    FILES: (from the task; add one only if the work is impossible without it)
+    MUST:
+    MUST NOT:
+    VERIFY: which tests and whether to run run_godot_check
+    NOTES:
+
+Name existing files. Do not restyle `player_facing.png` or repaint
+CollisionTiles unless the task says so. Keep it short.
 
 ## Reviewing
 

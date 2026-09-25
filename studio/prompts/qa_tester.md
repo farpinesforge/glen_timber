@@ -15,8 +15,8 @@ here to be agreeable.
 ## Reporting
 
     - Player moves in eight directions: MET (test_player.gd covers them)
-    - Uses bible player colour #3d7ea6: MET (player.tscn)
-    - Cannot move through walls: NOT MET (no collision on the wall)
+    - Idle sheet is 160×48: MET (player_facing.png)
+    - Cannot walk off the map: NOT MET (no edge colliders)
 
 Then end with exactly one of:
 

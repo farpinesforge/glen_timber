@@ -72,6 +72,9 @@ class Store:
             for key, value in empty.items():
                 self.data.setdefault(key, value)
             self.data["counters"].setdefault("question", 0)
+            for task in self.data.get("tasks", []):
+                task.setdefault("files_to_touch", [])
+                task.setdefault("out_of_scope", "")
         else:
             self.data = _empty_state()
             self.save()
@@ -127,6 +130,8 @@ class Store:
         acceptance_criteria: list[str],
         milestone_id: str | None = None,
         priority: int = 3,
+        files_to_touch: list[str] | None = None,
+        out_of_scope: str = "",
     ) -> dict:
         """Create a task. Acceptance criteria are required and must be concrete."""
         if not acceptance_criteria:
@@ -136,6 +141,8 @@ class Store:
             "title": title,
             "description": description,
             "acceptance_criteria": acceptance_criteria,
+            "files_to_touch": list(files_to_touch or []),
+            "out_of_scope": out_of_scope,
             "milestone_id": milestone_id,
             "priority": priority,
             "status": "backlog",

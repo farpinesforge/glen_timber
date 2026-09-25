@@ -318,6 +318,9 @@ preview so laptop tests are not a tiny 640×360 postage stamp.
 What you can play today is a leftover **movement test**. The next milestone
 is village + woods + axe/saw/hammer + one fence.
 
+How to run the studio without letting it cook unsupervised is
+`docs/how-we-run.md`.
+
 ## How ideas stay grounded
 
 The creative source of truth is `docs/game-bible.md`. It is injected into

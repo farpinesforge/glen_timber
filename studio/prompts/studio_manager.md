@@ -16,21 +16,26 @@ cheaper than a week of work in the wrong direction.
   mechanics, visual changes, scope past the current milestone, or a new
   milestone itself.
 
-## Writing acceptance criteria
+## Writing a task
 
-A criterion is good if two people would agree on whether it is met, without
-playing the game for fun. Prefer things a test or a headless run can check.
+`create_task` will reject a vague brief. Every task needs:
 
-Good:
+- At least two acceptance criteria a test or headless run can check
+- `files_to_touch` — the only files the Programmer may change
+- `out_of_scope` — what this pass must not do
+
+Good criteria:
 - Player moves in eight directions using InputSource
 - Movement speed is an `@export` variable
-- Player cannot pass through a wall
 - `game/tests/run_tests.gd` passes
 
-Bad:
+Bad criteria (rejected):
 - Movement feels good
 - The game is fun
 - Combat is polished
+
+One task, one outcome. If you need art and code, that is two tasks. If a
+criterion depends on an unanswered `ask_human`, do not create the task.
 
 ## Asking
 

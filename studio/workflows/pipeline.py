@@ -84,12 +84,12 @@ class Studio:
         self.router.send("human", "studio_manager", "assign", goal)
         result = self.agents["studio_manager"].run(
             "Break this goal into one milestone and the smallest set of tasks that "
-            "delivers it. Every task needs acceptance criteria QA can objectively "
-            "verify. Cite the game bible (a pillar or an inspiration) for why this "
-            "work exists. If the goal asks for something the bible leaves open, "
-            "call ask_human instead of inventing an answer. Use create_milestone "
-            "and create_task. When you are finished, summarise the plan in a few "
-            "sentences.\n\nGoal: " + goal
+            "delivers it. Each create_task call needs: at least two objective "
+            "acceptance criteria, files_to_touch, and out_of_scope. Cite the game "
+            "bible (a pillar or an inspiration) for why this work exists. If the "
+            "goal asks for something the bible leaves open, call ask_human instead "
+            "of inventing an answer. Use create_milestone and create_task. When you "
+            "are finished, summarise the plan in a few sentences.\n\nGoal: " + goal
         )
         self.router.send("studio_manager", "human", "report", result.text)
 
@@ -169,8 +169,9 @@ class Studio:
                 # 1. Lead briefs the Programmer.
                 self.store.update_task(task_id, status="in_progress", assignee="programmer")
                 brief = self.agents["programming_lead"].run(
-                    "Brief the Programmer on this task. State exactly which files to "
-                    "change and what the code must do. Be concrete and short. "
+                    "Brief the Programmer using exactly this shape:\n"
+                    "FILES:\nMUST:\nMUST NOT:\nVERIFY:\nNOTES:\n"
+                    "Stay inside the task's files_to_touch and out_of_scope. "
                     "If the brief would invent a product decision the bible leaves "
                     "open, ask_human instead."
                     + (f"\n\nThis is a revision. Previous feedback:\n{notes}" if notes else ""),

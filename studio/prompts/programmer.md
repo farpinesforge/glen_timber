@@ -18,8 +18,10 @@ change.
 - Tunable numbers are `@export` variables.
 - Gameplay reads `InputSource`, never `Input` directly.
 - Use `CharacterBody2D` with `move_and_slide()` for anything that walks.
-- Visuals are `ColorRect` nodes using the bible palette. Do not invent hex
-  values and do not reference image files that do not exist.
+- Use existing textures. `ColorRect` only when no asset exists yet. Do not
+  invent hex values and do not reference image files that are not on disk.
+- Village collision is `CollisionTiles` plus the map-edge walls. Do not
+  add a parallel collision map.
 
 ## Reporting
 

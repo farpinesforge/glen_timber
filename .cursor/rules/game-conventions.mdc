@@ -1,0 +1,19 @@
+---
+description: Godot gameplay conventions that keep the village playable
+globs: game/**/*
+alwaysApply: false
+---
+
+# Game conventions
+
+- Gameplay reads `InputSource`, never `Input`.
+- Walking bodies are `CharacterBody2D` + `move_and_slide()`.
+- Village solids live on `CollisionTiles` (16×16). Map-edge walls stay in
+  `village.gd`. Do not add a second collision system.
+- Player art is `assets/sprites/player_facing.png`: five 32×48 cells
+  (down, up, side, 3/4 toward, 3/4 away). Flip for left. Origin is the feet.
+- 640×360 is the design size, not the iPhone screen. Desktop window is the
+  iPhone-aspect preview. `expand` shows extra width on phones.
+- Never reference a texture that is not on disk. Missing files fail headless
+  boot.
+- New GDScript tests go in `game/tests/test_*.gd` and start with `test_`.

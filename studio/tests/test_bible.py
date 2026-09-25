@@ -11,6 +11,13 @@ from studio.tools import run_tool
 from studio.tools.registry import ToolContext
 
 
+def test_shared_context_describes_the_game_that_exists():
+    text = load_prompt("programmer.md")
+    assert "village_v1.png" in text
+    assert "player_facing.png" in text
+    assert "Placeholder art only" not in text
+
+
 def test_every_role_prompt_includes_the_bible():
     for filename in (
         "studio_manager.md",
