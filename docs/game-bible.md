@@ -8,17 +8,16 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit, but you may not write this file yourself.
 The owner edits it, or answers a question that they then copy in.
 
-Last updated: 2026-09-25 (gather / build pass)
+Last updated: 2026-09-25 (carpenter pass)
 
 ---
 
 ## One-sentence pitch
 
-You live in a quiet cute fantasy village. In a few minutes you walk to
-the woods, tap a tree with an axe, bring the wood home, and either
-**repair** something that's already there or **snap a recipe** onto a
-marked plot so a whole fence or cottage appears. Harvest Moon warmth,
-Tiny Island Survival's short gather loop — without the fights. It is
+You are the village carpenter. In a few minutes you walk to a short
+woods, chop a log with an axe, saw it into lumber at the sawhorse,
+and hammer it (plus a nail or two) into a repair or a marked plot.
+Old tools, Harvest Moon warmth, no fights, no metallurgy. It is
 not a Zelda sword game.
 
 ## Pillars
@@ -32,13 +31,12 @@ not a Zelda sword game.
    finished. Large Earthbound-style worlds are a *mood* we borrow, not a
    map size we build.
 4. **Charm over grit.** Funny, warm, a little odd. Never grim, never epic.
-5. **You live here and make it nicer.** The village is real but too
-   quiet: a couple of one-line people, empty cottages, broken bits.
-   You gather outside and spend inside. You are not a city-planner,
-   not a full farmer, and not a dungeon hero.
-6. **A sitting is gather-and-place, tiny.** Ideal: chop a little wood,
-   walk back, spend it, *see* a repair or a new snapped building. Not
-   "made numbers go up."
+5. **You are the carpenter.** You live here. People need fences, shops,
+   and cottages fixed or raised. You are not a blacksmith, not a farmer,
+   not a city-planner, not a dungeon hero.
+6. **One wood chain, then stop adding steps.** Chop → saw at the
+   sawhorse → hammer. Nails come from a pouch you already have. Ideal
+   sitting: a few chops, one saw, a few hammer taps, *see* the thing.
 7. **No fail.** You cannot ruin the town. You only go slower.
 8. **Signs and a couple of faces.** One-liners. No dialogue trees,
    schedules, or friendship meters.
@@ -73,8 +71,8 @@ not a Zelda sword game.
 
 Ideas must cite one of these. "It would be cool if…" is not a citation.
 
-Look references stay about **the picture**. Gameplay is **restore a
-village** (see below). Do not import Earthbound's battles or Harvest
+Look references stay about **the picture**. Gameplay is **village
+carpenter** (see below). Do not import Earthbound's battles or Harvest
 Moon's full farm just because they are listed here.
 
 ### Earthbound (primary look + charm)
@@ -146,7 +144,7 @@ and parked it. Gather is peaceful unless the owner later says otherwise.
 - **Who's there:** a real village that's too quiet — a couple of people
   with one line each, empty cottages waiting, things to repair. Not a
   deserted island, not a crowded HM town.
-- **The hero:** unnamed. A person who lives here. No backstory without
+- **The hero:** unnamed **carpenter**. Lives here. No backstory without
   asking.
 - **Other beings:** villagers and maybe a chicken. Nothing to fight in
   the next milestones.
@@ -155,50 +153,49 @@ and parked it. Gather is peaceful unless the owner later says otherwise.
 
 ## How a sitting works (the loop)
 
-1. **Start in the village.** See a broken thing and/or an empty marked
-   plot (a rectangle on the ground that wants a recipe).
-2. **Walk into the woods screen.** It must be close — a short path, a
-   few nodes — so a 2–5 minute sitting can include the trip *and* the
-   spend. Not a dungeon. Not Tiny Island's "deeper forest."
-3. **Tap a node with the current tool.** First tool is an **axe**.
-   Walk up, use it once or twice, get a few **wood**. The tree is gone
-   (or a stump; it may come back later). No durability, no tool XP.
-4. **Stone** is the other starting material. Until a pickaxe exists,
-   stone is **loose rocks you pick up by hand**, not mined veins.
-   Pickaxe and shovel unlock later when a recipe needs them. Do not add
-   metal yet.
-5. **Walk home.** Inventory is tiny: wood and stone counts, that's it.
-6. **Spend the pile** on one of two things (both are allowed):
-   - **Repair** a pre-placed broken object (gap in a fence, dry well).
-   - **Recipe snap:** pay the cost at a **marked plot**; a whole
-     pre-drawn building or fence appears. You do not place tiles.
-7. **See the change.** Then stop. Ideal sitting: a few chops + one
-   fence or one plot. Gather-only or build-only sittings are OK if the
-   player chooses, but the *design* should make both fit in one burst.
+You carry three old tools and switch which one is active. They do not
+wear out. There is no tool XP.
 
-Crafting is "pay the recipe." No tech tree, no workbench skill, no
-five kinds of planks.
+1. **Village.** See a broken thing and/or a marked plot. You have a
+   **pouch of nails** (a number). Nobody smelts anything.
+2. **Woods (short).** Active tool = **axe**. Two taps on a tree → **logs**.
+   Tree becomes a stump (respawn later, rules not picked).
+3. **Sawhorse in the village.** Active tool = **saw**. The saw *only
+   works here* — not out in the woods. Tap: **log → lumber**.
+4. **Plot or repair.** Active tool = **hammer**. Two to four taps (a
+   tiny build beat, not a minigame). Spend **lumber + nails**. Then
+   either the broken thing looks fixed, or a whole pre-drawn piece
+   **snaps** onto the plot.
+5. **Stop.** You can see the change. Under five minutes if the woods
+   stay tiny.
+
+**Stone** can sit on the ground as pick-up rocks for later recipes
+(a well, a step). It is not a second career. No pickaxe, no metal,
+no making nails. Ever-as-core: metal is not a loop. A single later
+"iron fitting" would need the owner to say yes.
+
+Counts only: `logs`, `lumber`, `nails`, maybe `stone`. No oak vs pine.
+No plank types.
 
 ### Tools (do not invent more)
 
-| Now | Later (ask first) |
-|---|---|
-| Hands (pick up rocks, interact) | Pickaxe (stone nodes) |
-| Axe (trees → wood) | Shovel (dirt / clay / planting, if ever) |
+| Tool | Where it works | What it does |
+|---|---|---|
+| Axe | Woods, on a tree | Tree → logs |
+| Saw | Village sawhorse only | Log → lumber |
+| Hammer | Plot or broken thing | Spend lumber + nails; 2–4 taps; snap/repair |
+| Hands | Rocks, signs, doors | Pick up / read |
 
-The second on-screen button is **use tool / pick up / spend on nearby
-plot or repair** — never attack.
+A shop that *sells more nails* can wait. The first pouch is enough.
 
 ### Combat
 
-**Out of the next milestones.** Play the gather/build loop first. If
-the woods feel too safe later, the owner may add a nuisance. Do not
-add HP, weapons, or Tiny Island fights in the meantime.
+Parked. Play carpenter first.
 
 ### Talking
 
-A couple of villagers with one line each ("The fence used to hold.")
-plus signs. No quest log. No friendship meter.
+A couple of one-line villagers plus signs. They can mention the fence
+or the carpenter. No quest log.
 
 ---
 
@@ -236,8 +233,8 @@ look of the game. Update `Palette` when the village milestone lands.
 - **Primary:** iPhone. Landscape, either way up.
 - **Desktop:** WASD to walk, for us, not for players.
 - Gameplay reads `InputSource`, never `Input`.
-- On-screen stick stays. Second button: **use tool / pick up / pay
-  recipe on the nearby plot or repair.** Not attack.
+- Stick to walk. Face button uses the **active tool** (or pick up).
+  A small control cycles axe / saw / hammer. Not an attack button.
 
 ---
 
@@ -250,37 +247,31 @@ this look-and-feel pass.
 It is **not** the product. Do not add more combat, loot, or dungeon
 dressing to it. Do not write tasks that "finish the Zelda slice."
 
-## Next playable (Milestone 2) — village, woods, axe, one spend
+## Next playable (Milestone 2) — carpenter's first fence
 
-Two screens: **village** and a **tiny woods**. One tool: **axe**.
-Materials: **wood** from trees, **stone** from ground rocks. One
-visible spend that uses wood.
+Village + tiny woods + sawhorse + three tools + one wood spend.
 
 Done when you can:
 
-1. Walk the village (cozy palette, cottages, a couple of one-line people
-   or signs, empty plots marked)
-2. Enter a woods screen and come back (a short path, not a maze)
-3. Chop 2–3 trees with the axe; wood is counted
-4. Pick up a couple of stones by hand (even if the first recipe is
-   wood-only — so both materials exist)
-5. Spend wood on **one** of these — **ask the owner which**, do not pick:
-   - repair a broken fence already in the village, or
-   - snap a short fence onto a marked plot
-6. See the result and still be under ~five minutes for the full trip
+1. Walk the village (cozy palette, sawhorse, a couple of one-liners)
+2. Switch between axe, saw, and hammer
+3. Enter the woods, chop 2–3 trees into **logs**, walk back
+4. Saw those logs into **lumber** at the sawhorse
+5. Hammer **lumber + nails** into **one** first spend — **ask which**:
+   repair a standing broken fence, or snap a fence onto a marked plot
+6. See 2–4 hammer taps, then the fence whole
+7. Fit the trip in about five minutes
 
-**Not** in this milestone: pickaxe, shovel, metal, HP, enemies, a
-build menu with many recipes, tile placement, a third screen.
+**Not** in this milestone: pickaxe, metal, buying nails, a house
+recipe, HP, enemies, extra plank types, tile building.
 
 ## Explicitly out of scope until the owner says yes
 
-- Sword combat, health bars, Tiny Island-style woods fights, game over
-- Tile-by-tile building, a full farm grid, a recipe book with many items
-- Metal, pickaxe, shovel (until a recipe needs them and the owner agrees)
-- Puzzle minigames
-- A third screen or a world map
-- Dialogue trees, NPC schedules, friendship meters
-- Tool durability and XP
+- Sword combat, HP, Tiny Island woods fights
+- Smelting, making nails, metal as a career, pickaxe (until asked)
+- Tile building, many recipes, oak vs pine, tool durability / XP
+- Hammer minigames (2–4 taps is the ceiling)
+- Puzzle locks, quest logs, a third screen
 - Naming the hero or the land
 - Pixel-art sprites, sound, music
 - Chrono Trigger–quality animation
@@ -290,13 +281,12 @@ build menu with many recipes, tile placement, a third screen.
 
 ## Open questions (do not resolve these yourself)
 
-- **First spend: repair a fence already there, or snap a fence on a
-  plot?** (Same look; different code. Ask.)
-- When does the first *house* recipe appear (more wood, maybe stone)?
-- When does the pickaxe appear?
-- Do chopped trees respawn, and how fast?
-- Combat: still parked. Do not "just add a slime."
-- The hero's name and the land's name.
+- **First fence: repair vs snap-on-plot?**
+- Tree respawn rate
+- When a shop sells extra nails
+- When the first **house** recipe appears
+- Names
+- Combat: still parked
 
 ---
 

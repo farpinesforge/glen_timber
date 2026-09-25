@@ -292,10 +292,9 @@ filters them out; so does the QA agent.
 
 ## About the game
 
-A cute, cozy 16-bit top-down game: you **live in a quiet village**, walk
-to a short woods, chop wood, and either repair what's there or snap a
-recipe onto a marked plot. Harvest Moon warmth; Tiny Island Survival's
-short gather trips; no fights for now.
+A cute, cozy 16-bit top-down game: you are the **village carpenter**.
+Chop logs, saw them at the sawhorse, hammer lumber and nails into a
+repair or a marked plot. No fights, no smelting.
 
 **iOS phones are the primary target**, with desktop as a convenience for
 testing.
@@ -315,7 +314,7 @@ either way up) at a 640x360 base viewport, scaled with `canvas_items` and an
 than letterboxing.
 
 What you can play today is a leftover **movement test**. The next milestone
-is village + tiny woods + axe + one wood spend (repair or snap a fence).
+is village + woods + axe/saw/hammer + one fence.
 
 ## How ideas stay grounded
 
