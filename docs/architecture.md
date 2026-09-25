@@ -192,7 +192,8 @@ would otherwise be hard.
 - **Compact long conversations.** Each activation starts fresh, which keeps
   costs predictable but means agents don't accumulate context within a task
   beyond what's in the state file.
-- **Retry failed API calls.** A network blip fails the task; re-run it.
+- **Retry forever.** A dropped connection is retried a few times, then the
+  task parks as `needs_revision` so you can `./studio.sh run` again.
 - **Auto-escalate to a stronger model.** Escalation is a decision you make by
   changing config, not something the studio does on its own — that's how
   runaway bills happen.

@@ -233,6 +233,9 @@ def _after_outcomes(outcomes) -> None:
     if all(o.status == "done" for o in outcomes):
         _your_turn("Look at the game.  ./studio.sh play")
         return
+    if any(o.status == "needs_revision" for o in outcomes):
+        _your_turn("The task is still ready.  ./studio.sh run   to continue.")
+        return
     if any(o.status == "proposed" for o in outcomes):
         _your_turn("Approve the plan first.  ./studio.sh approve-plan")
         return

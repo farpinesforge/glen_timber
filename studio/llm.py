@@ -10,10 +10,18 @@ nothing, touches no network, and is what the test suite runs against.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from studio import config
+
+RETRY_ATTEMPTS = 3
+RETRY_SECONDS = (1.0, 2.0, 4.0)
+
+
+class LLMError(Exception):
+    """A model call failed after retries. The task should park, not crash."""
 
 
 @dataclass
@@ -89,22 +97,83 @@ def _parse_litellm_response(response: Any, model: str) -> LLMResponse:
     )
 
 
-def complete(model: str, messages: list[dict], tools: list[dict] | None = None) -> LLMResponse:
-    """Single model call. Returns text and/or tool calls plus its cost."""
+def _is_transient(exc: BaseException) -> bool:
+    """Connection resets, timeouts, and 5xx/429s are worth retrying."""
+    name = type(exc).__name__.lower()
+    text = str(exc).lower()
+    needles = (
+        "connection reset",
+        "errno 54",
+        "econnreset",
+        "timed out",
+        "timeout",
+        "temporarily unavailable",
+        "rate limit",
+        "429",
+        "503",
+        "502",
+        "overloaded",
+    )
+    if any(n in text for n in needles):
+        return True
+    return any(
+        n in name
+        for n in (
+            "timeout",
+            "connecterror",
+            "internalserver",
+            "ratelimit",
+            "apiconnection",
+            "serviceunavailable",
+            "connectionreset",
+        )
+    )
+
+
+def _invoke_model(model: str, messages: list[dict], tools: list[dict]) -> Any:
+    import litellm
+
+    litellm.drop_params = True
+    kwargs: dict[str, Any] = {"model": model, "messages": messages}
+    if tools:
+        kwargs["tools"] = tools
+        kwargs["tool_choice"] = "auto"
+    return litellm.completion(**kwargs)
+
+
+def complete(
+    model: str,
+    messages: list[dict],
+    tools: list[dict] | None = None,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+) -> LLMResponse:
+    """Single model call. Transient network errors are retried a few times."""
     tools = tools or []
 
     if config.OFFLINE:
         handler = _fake_handler or _default_fake
         return handler(model, messages, tools)
 
-    import litellm
-
-    litellm.drop_params = True  # tolerate params a given provider doesn't support
-
-    kwargs: dict[str, Any] = {"model": model, "messages": messages}
-    if tools:
-        kwargs["tools"] = tools
-        kwargs["tool_choice"] = "auto"
-
-    response = litellm.completion(**kwargs)
-    return _parse_litellm_response(response, model)
+    last: BaseException | None = None
+    for attempt in range(1, RETRY_ATTEMPTS + 1):
+        try:
+            return _parse_litellm_response(_invoke_model(model, messages, tools), model)
+        except LLMError:
+            raise
+        except Exception as exc:
+            last = exc
+            if not _is_transient(exc) or attempt == RETRY_ATTEMPTS:
+                break
+            wait = RETRY_SECONDS[min(attempt - 1, len(RETRY_SECONDS) - 1)]
+            print(
+                f"  Model call dropped ({type(exc).__name__}). "
+                f"Retry {attempt}/{RETRY_ATTEMPTS - 1} in {wait:.0f}s. Sit tight.",
+                flush=True,
+            )
+            sleep(wait)
+    assert last is not None
+    raise LLMError(
+        f"The model call failed after {RETRY_ATTEMPTS} tries: {last}. "
+        "Work on disk is kept. Run the same task again."
+    ) from last

@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from studio import config
 from studio.agents import build_agent
 from studio.budget import ApprovalRequired, BudgetExceeded, BudgetGuard
+from studio.llm import LLMError
 from studio.state import Store
 from studio.workflows.router import Router
 
@@ -86,16 +87,20 @@ class Studio:
 
         settled = settled_block(self.store)
         extra = ("\n\n" + settled) if settled else ""
-        result = self.agents["studio_manager"].run(
-            "Break this goal into one milestone and the smallest set of tasks that "
-            "delivers it. Each create_task call needs: at least two objective "
-            "acceptance criteria, files_to_touch, and out_of_scope. Cite the game "
-            "bible (a pillar or an inspiration) for why this work exists. If the "
-            "goal asks for something the bible leaves open, call ask_human instead "
-            "of inventing an answer. Use create_milestone and create_task. When you "
-            "are finished, summarise the plan in a few sentences.\n\nGoal: " + goal
-            + extra
-        )
+        try:
+            result = self.agents["studio_manager"].run(
+                "Break this goal into one milestone and the smallest set of tasks that "
+                "delivers it. Each create_task call needs: at least two objective "
+                "acceptance criteria, files_to_touch, and out_of_scope. Cite the game "
+                "bible (a pillar or an inspiration) for why this work exists. If the "
+                "goal asks for something the bible leaves open, call ask_human instead "
+                "of inventing an answer. Use create_milestone and create_task. When you "
+                "are finished, summarise the plan in a few sentences.\n\nGoal: " + goal
+                + extra
+            )
+        except LLMError as exc:
+            self._log(f"\n!! Plan stopped: {exc}")
+            return f"Plan stopped. {exc}"
         self.router.send("studio_manager", "human", "report", result.text)
 
         if require_approval:
@@ -293,6 +298,12 @@ class Studio:
             outcome.status = "blocked"
             outcome.log.append(str(exc))
             self._log(f"\n!! Stopped on budget: {exc}")
+            return outcome
+        except LLMError as exc:
+            self.store.update_task(task_id, status="needs_revision", note=str(exc))
+            outcome.status = "needs_revision"
+            outcome.log.append(str(exc))
+            self._log(f"\n!! Model call failed. Files on disk are kept. {exc}")
             return outcome
 
     # -- run several tasks -------------------------------------------------
