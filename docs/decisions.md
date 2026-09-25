@@ -14,7 +14,7 @@ Living spec: `docs/game-bible.md`.
 | Tools in v1 | Carry and switch: axe, saw, hammer. Saw only works at the sawhorse. |
 | Hammer | 2–4 taps, then snap/repair. No timing minigame. |
 | Building | Repair existing **and** recipe-snap on marked plots |
-| Map | Village + short woods |
+| Map | Village **scrolls** (3×2 screens, 1920×720). Woods stay one 640×360 screen. |
 | Combat | Parked |
 | Current Godot room | Movement test only |
 

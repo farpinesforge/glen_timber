@@ -139,8 +139,9 @@ and parked it. Gather is peaceful unless the owner later says otherwise.
 
 ## Setting and tone
 
-- **World:** a small classic-fantasy **village** plus a **short woods**
-  you walk into (its own screen). Cute, not epic. No named land.
+- **World:** a classic-fantasy **village larger than the phone** (camera
+  follows you; first map is 3×2 screens, 1920×720) plus a **short woods**
+  that stays **one screen**. Cute, not epic. No named land.
 - **Who's there:** a real village that's too quiet — a couple of people
   with one line each, empty cottages waiting, things to repair. Not a
   deserted island, not a crowded HM town.
@@ -156,7 +157,8 @@ and parked it. Gather is peaceful unless the owner later says otherwise.
 You carry three old tools and switch which one is active. They do not
 wear out. There is no tool XP.
 
-1. **Village.** See a broken thing and/or a marked plot. You have a
+1. **Village (scrolls).** Walk until you see a broken thing and/or a
+   marked plot. You have a
    **pouch of nails** (a number). Nobody smelts anything.
 2. **Woods (short).** Active tool = **axe**. Two taps on a tree → **logs**.
    Tree becomes a stump (respawn later, rules not picked).

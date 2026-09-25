@@ -3,8 +3,8 @@
 **If you are ChatGPT or another image model:** this file is the only
 style guide you need. Do not invent a different genre, palette, camera,
 or hero. Do not draw a sword, a dungeon, or a farm sim. When the human
-asks for an image, obey the **Job** they name (village, woods, player
-sheet, tools, villager) and the hard constraints in that job.
+asks for an image, obey the **Job** they name (village tile, village-all,
+woods, player sheet, tools, villager) and the hard constraints in that job.
 
 **If you are a human or the Godot studio:** same file. Drop finished
 PNGs under `game/assets/`. Gameplay may stay on colored rectangles until
@@ -74,8 +74,13 @@ pixels pretending to be 16-bit.
   overworld.
 - **Not** true isometric (no 30° diamond tiles).
 - **Not** side-view, not first person, not over-the-shoulder.
-- A person is about **16 pixels wide and 24 pixels tall** on a
-  **640×360** screen. Many small buildings fit on one screen.
+- The **phone shows 640×360** at a time. A person is **16×24** in that
+  view. The **village is larger than the phone** and **scrolls**. The
+  camera follows the carpenter and stops at the map edges. This is
+  normal SNES-town behavior. Do **not** cram the whole village into
+  one 640×360 painting.
+- The **woods stay small** (one phone screen) so a 2–5 minute sitting
+  can include a chop trip.
 
 ---
 
@@ -146,26 +151,53 @@ never on clothes or tools.
 
 ---
 
-## The village (when asked for the village background)
+## The village (scrolling map)
 
-One PNG, **exactly 640×360**.
+The village is **3 phone-screens wide and 2 tall**:
 
-Must include, all in 3/4 SNES town view, daytime cream sky `#f3ead4`:
+**1920×720 pixels** total (3 × 640 wide, 2 × 360 tall).
 
-- Dirt path `#c4a574` and grass `#7cb86a`
-- A few **wood cottages** `#8b5e3c` (simple, chunky roofs)
-- A **stone well** `#7a7568`
-- A **sawhorse** in the square (two legs + a beam — readable at a
-  glance; this is where logs become lumber)
-- A **fence** with **one obvious broken gap** (the first repair)
-- **One empty rectangular dirt plot** (a building footprint, waiting)
-- The place should look **too quiet**: not abandoned-ruined, not a
-  festival crowd
-- **No player sprite, no villagers** on this painting (we overlay
-  people in-engine). No chickens required.
+Image models almost always fail a single 1920×720 pixel-perfect PNG.
+**Draw it as six tiles of exactly 640×360.** Godot will place them in
+a grid and scroll a camera across them as one place. Paths and grass
+**must match on shared edges** (same dirt color, same path height
+where two tiles meet).
 
-Optional tiny extras: a stump, a crate, a leaning board. Do not fill
-every pixel. Leave air.
+```
+North (y=0):   [0,0] west-north   [1,0] mid-north   [2,0] east-north
+South (y=1):   [0,1] west-south   [1,1] mid-south   [2,1] east-south
+```
+
+Filenames: `village_0_0.png` … `village_2_1.png`
+(column_row, origin **top-left / north-west**).
+
+Shared world rules for every tile:
+
+- Same 3/4 SNES town view, daytime cream sky `#f3ead4` (sky only on
+  tiles that show the horizon; interior tiles may be all ground)
+- Dirt `#c4a574`, grass `#7cb86a`, wood `#8b5e3c`, stone `#7a7568`
+- Too quiet, charming, not ruined, not a festival
+- **No player, no villagers** painted in (we overlay them)
+- No text, no UI
+- A **main dirt path** should run through the town and **continue
+  across tile edges** so the stitch does not jump
+
+Landmark placement (do not move these to a different tile):
+
+| Tile | Must include |
+|---|---|
+| **[1,1] mid-south** | The **square**: sawhorse, stone well, fence with **one broken gap**, **one empty rectangular dirt plot** |
+| **[0,1] west-south** | Path that **exits the LEFT edge** (this is the door toward the woods) |
+| **[1,0] mid-north** | More cottages, quieter yards |
+| **[0,0] [2,0] [2,1]** | Extra cottages, trees, fences, empty air. No second well. No second sawhorse. |
+
+Optional: stump, crate, leaning boards. Leave empty grass. A scrolling
+town needs **space to walk**, not six busy postcards.
+
+If the human instead asks for **Job: village-full** and you can
+honestly output **exactly 1920×720** with the same layout (square in
+the lower-middle, woods exit on the lower-left), one PNG is allowed.
+Prefer the six tiles.
 
 ---
 
@@ -208,8 +240,9 @@ other soft non-neon colors. Idle 1–2 frames is enough. No weapons.
 | Asset | Exact pixels | Notes |
 |---|---|---|
 | Player walk | **64×96** | 4×4 of 16×24 |
-| Village BG | **640×360** | Full screen |
-| Woods BG | **640×360** | Full screen |
+| Village (stitched) | **six × 640×360** | Grid 3×2 → world **1920×720** |
+| Village (optional one file) | **1920×720** | Only if exact; square in lower-middle |
+| Woods BG | **640×360** | One screen; does not scroll |
 | Tool row | **48×16** | Three 16×16 |
 | Future tile | 16×16 cells | Only if asked |
 
@@ -217,8 +250,9 @@ other soft non-neon colors. Idle 1–2 frames is enough. No weapons.
 - **Nearest-neighbour pixels.** No blur, no AA, no gradients, no glow,
   no drop shadows, no film grain.
 - **No text on the image.**
-- Characters: transparent (or magenta key). Backgrounds: opaque, fill
-  the 640×360, no letterbox bars.
+- Characters: transparent (or magenta key). Room tiles: opaque,
+  exactly 640×360, no letterbox. Village world is 1920×720 after
+  stitch.
 
 If you output a large “fake pixel” picture, the human will ask you to
 nearest-neighbour downscale to the exact size. Prefer generating at the
@@ -228,7 +262,10 @@ exact size the first time.
 
 ## Jobs — do only the one the human names
 
-When they say **Job: village**, produce only `village.png` rules.
+When they say **Job: village**, ask which tile (`0_0` … `2_1`) if they
+did not name one; then produce **only that 640×360 tile**.
+When they say **Job: village-all**, produce all six, one after another,
+keeping edges consistent.
 When they say **Job: woods**, only woods.
 When they say **Job: player**, only the 64×96 sheet.
 When they say **Job: tools**, only the tool row.
@@ -244,7 +281,9 @@ After an image, reply with a short checklist, not a new essay:
 
 You already have this file. They only need to type:
 
-`Job: village — generate the PNG now. Follow the art brief.`
+`Job: village tile 1_1 — generate the PNG now. Follow the art brief.`
+
+`Job: village-all — generate all six 640×360 tiles in order. Follow the art brief.`
 
 `Job: woods — generate the PNG now. Follow the art brief.`
 
@@ -258,17 +297,24 @@ You already have this file. They only need to type:
 
 ```
 game/assets/sprites/player_walk.png
-game/assets/backgrounds/village.png
+game/assets/backgrounds/village_0_0.png
+game/assets/backgrounds/village_1_0.png
+game/assets/backgrounds/village_2_0.png
+game/assets/backgrounds/village_0_1.png
+game/assets/backgrounds/village_1_1.png
+game/assets/backgrounds/village_2_1.png
 game/assets/backgrounds/woods.png
 game/assets/sprites/tools.png
 ```
 
-Godot: `Sprite2D` `hframes=4` `vframes=4` on the player sheet. Rooms
-are a 640×360 `Sprite2D` (or `TextureRect`). Collision is separate
-invisible shapes.
+Godot: `Camera2D` on the carpenter, limits = village rect
+(0, 0)–(1920, 720). Background tiles are six `Sprite2D`s at
+`(col * 640, row * 360)`. Player walk sheet: `hframes=4` `vframes=4`.
+Collision is separate invisible shapes — the painting is not the
+hitbox.
 
-**Generate first:** village, then woods, then player. Skip tilesets
-until those three look right on a phone.
+**Generate first:** village **1_1** (the square), then **0_1** (woods
+exit), then the other four tiles, then woods, then player.
 
 PNG only. Do not commit a path the game loads until the file exists
 (headless Godot fails on missing textures).
