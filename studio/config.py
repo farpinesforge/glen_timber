@@ -81,7 +81,7 @@ QUESTION_MODE = "queue"
 # Run `./studio.sh check` to verify these exist on your account.
 
 CHEAP_MODEL = os.environ.get("STUDIO_CHEAP_MODEL", "gpt-5.6-luna")
-STRONG_MODEL = os.environ.get("STUDIO_STRONG_MODEL", "gpt-5.6-sol")
+STRONG_MODEL = os.environ.get("STUDIO_STRONG_MODEL", "gpt-5.6-terra")
 
 # Set STUDIO_OFFLINE=1 to run the whole studio against a scripted fake model.
 # Costs nothing, makes no network calls, and is what the test suite uses.
@@ -111,7 +111,7 @@ AGENTS: dict[str, AgentSpec] = {
     "studio_manager": AgentSpec(
         name="studio_manager",
         title="Studio Manager",
-        # Planning and go/no-go. Sol only lives here and on the Lead.
+        # Planning and go/no-go. Terra only lives here and on the Lead.
         model=STRONG_MODEL,
         prompt_file="studio_manager.md",
         tools=[
@@ -146,7 +146,7 @@ AGENTS: dict[str, AgentSpec] = {
     "programmer": AgentSpec(
         name="programmer",
         title="Programmer",
-        # High-volume edits. Luna. Do not point this at Sol.
+        # High-volume edits. Luna. Do not point this at Terra.
         # 12 is enough for read / edit / test / one fix. More means split the task.
         model=CHEAP_MODEL,
         prompt_file="programmer.md",

@@ -96,7 +96,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
     goal = args.goal
     for attempt in range(1, 4):
         _wait(
-            "The Studio Manager is writing a plan (Sol). This can take a minute. "
+            "The Studio Manager is writing a plan (Terra). This can take a minute. "
             "Lines like >> you --assign--> Studio Manager are status, not a prompt. "
             "Do not type until you see YOUR TURN or the shell prompt."
         )

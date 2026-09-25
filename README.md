@@ -153,13 +153,13 @@ On top of that, each agent has a `max_turns` ceiling on its tool-use loop, so
 a single agent cannot spin indefinitely even within budget.
 
 Luna does the high-volume work. The Programmer and QA Tester default to
-`gpt-5.6-luna`. Only the Manager and Lead use Sol (`gpt-5.6-sol`), and they
-run far less often — planning, briefs, and pass/fail. Sol is not for
+`gpt-5.6-luna`. Only the Manager and Lead use Terra (`gpt-5.6-terra`), and they
+run far less often — planning, briefs, and pass/fail. Terra is not for
 writing or checking code:
 
 ```bash
 export STUDIO_CHEAP_MODEL=gpt-5.6-luna
-export STUDIO_STRONG_MODEL=gpt-5.6-sol
+export STUDIO_STRONG_MODEL=gpt-5.6-terra
 ```
 
 Spend is recorded per task and per day in the state file and survives restarts,

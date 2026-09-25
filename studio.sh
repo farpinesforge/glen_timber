@@ -26,7 +26,7 @@
 #
 # Lines that look like this are status, not prompts:
 #   >> you --assign--> Studio Manager
-#   [Studio Manager] turn 1/10 — calling gpt-5.6-sol. Sit tight.
+#   [Studio Manager] turn 1/8 — calling gpt-5.6-terra. Sit tight.
 #
 # -----------------------------------------------------------------------------
 # Order (do not skip)
@@ -39,7 +39,7 @@
 #        Instant-ish. Read the report. Fix anything it flags.
 #
 #   3. ./studio.sh plan "one sentence, one outcome"
-#        SIT TIGHT (paid, Sol). Writes a proposed plan. Does not touch the game.
+#        SIT TIGHT (paid, Terra). Writes a proposed plan. Does not touch the game.
 #        Example:  ./studio.sh plan "Keep the carpenter from walking off the dock"
 #
 #   4. Read the proposed tasks (files, "not", criteria).
@@ -108,7 +108,7 @@
 # -----------------------------------------------------------------------------
 #
 #   OPENAI_API_KEY lives in .env (gitignored). You do not export it.
-#   Programmer and QA use Luna. Manager and Lead use Sol.
+#   Programmer and QA use Luna. Manager and Lead use Terra.
 #
 # =============================================================================
 
