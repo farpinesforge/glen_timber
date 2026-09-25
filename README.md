@@ -31,10 +31,10 @@ That last command runs a complete task through all four agents with a fake
 model. It costs nothing and makes no network calls, but the tools are real —
 it genuinely edits a file on disk and cleans up after itself.
 
-To make it real, add an OpenAI key:
+To make it real, put `OPENAI_API_KEY=sk-...` in a `.env` file at the repo
+root. That file is gitignored and agents cannot read it.
 
 ```bash
-export OPENAI_API_KEY=sk-...
 ./studio.sh check      # confirms tooling, keys, models, limits
 ./studio.sh plan "Rebuild the first room as a cute village square you can walk around"
 ./studio.sh status     # see the tasks it created
@@ -151,13 +151,14 @@ crossed — so hitting a limit costs nothing.
 On top of that, each agent has a `max_turns` ceiling on its tool-use loop, so
 a single agent cannot spin indefinitely even within budget.
 
-Cheap models do the high-volume work. The Programmer and QA Tester default to
-`gpt-5-mini`; only the Manager and Lead use the stronger model, and they run
-far less often:
+Luna does the high-volume work. The Programmer and QA Tester default to
+`gpt-5.6-luna`. Only the Manager and Lead use Sol (`gpt-5.6-sol`), and they
+run far less often — planning, briefs, and pass/fail. Sol is not for
+writing or checking code:
 
 ```bash
-export STUDIO_CHEAP_MODEL=gpt-5-mini
-export STUDIO_STRONG_MODEL=gpt-5
+export STUDIO_CHEAP_MODEL=gpt-5.6-luna
+export STUDIO_STRONG_MODEL=gpt-5.6-sol
 ```
 
 Spend is recorded per task and per day in the state file and survives restarts,

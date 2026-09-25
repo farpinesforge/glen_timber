@@ -294,7 +294,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         if present:
             print(f"  API keys            {', '.join(present)}")
         else:
-            print("  API keys            NONE SET - export OPENAI_API_KEY, or use STUDIO_OFFLINE=1")
+            print("  API keys            NONE SET - add OPENAI_API_KEY to .env, or use STUDIO_OFFLINE=1")
             ok = False
 
         if os.environ.get("OPENAI_API_KEY"):
@@ -335,7 +335,7 @@ def _verify_openai_models() -> bool:
 
     print(f"  model check         NOT AVAILABLE: {', '.join(missing)}")
     suggestions = sorted(
-        m for m in available if m.startswith(("gpt-5", "gpt-4.1", "gpt-4o", "o4"))
+        m for m in available if m.startswith(("gpt-6", "gpt-5", "gpt-4.1", "gpt-4o", "o4"))
     )
     if suggestions:
         print(f"                      try one of: {', '.join(suggestions[:8])}")

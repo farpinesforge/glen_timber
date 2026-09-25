@@ -20,6 +20,31 @@ DOCS_DIR = REPO_ROOT / "docs"
 STATE_DIR = REPO_ROOT / "studio" / "state"
 STATE_FILE = STATE_DIR / "studio_state.json"
 
+
+def load_dotenv(path: Path | None = None) -> None:
+    """Load KEY=value pairs from .env into os.environ if they are not already set.
+
+    Existing environment variables win, so `export OPENAI_API_KEY=...` still
+    overrides the file. Values are never logged.
+    """
+    env_path = path or (REPO_ROOT / ".env")
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[len("export ") :].strip()
+        value = value.strip().strip("'").strip('"')
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+load_dotenv()
+
 # Agents may read anything in the repo, but may only create/modify files inside
 # these subtrees. This is what stops a confused Programmer from rewriting its
 # own orchestration code or your shell profile.
@@ -50,13 +75,13 @@ QUESTION_MODE = "queue"
 # Models
 # ---------------------------------------------------------------------------
 # Model strings are passed straight to LiteLLM, which routes by prefix:
-#   "gpt-5-mini"                -> OpenAI
+#   "gpt-5.6-luna"              -> OpenAI
 #   "anthropic/claude-sonnet-4" -> Anthropic
 #   "gemini/gemini-2.5-flash"   -> Google
-# Run `python -m studio.cli check-models` to verify these exist on your account.
+# Run `./studio.sh check` to verify these exist on your account.
 
-CHEAP_MODEL = os.environ.get("STUDIO_CHEAP_MODEL", "gpt-5-mini")
-STRONG_MODEL = os.environ.get("STUDIO_STRONG_MODEL", "gpt-5")
+CHEAP_MODEL = os.environ.get("STUDIO_CHEAP_MODEL", "gpt-5.6-luna")
+STRONG_MODEL = os.environ.get("STUDIO_STRONG_MODEL", "gpt-5.6-sol")
 
 # Set STUDIO_OFFLINE=1 to run the whole studio against a scripted fake model.
 # Costs nothing, makes no network calls, and is what the test suite uses.
@@ -85,8 +110,7 @@ AGENTS: dict[str, AgentSpec] = {
     "studio_manager": AgentSpec(
         name="studio_manager",
         title="Studio Manager",
-        # Planning and go/no-go calls benefit most from the stronger model,
-        # but the Manager runs rarely, so this is cheap in aggregate.
+        # Planning and go/no-go. Sol only lives here and on the Lead.
         model=STRONG_MODEL,
         prompt_file="studio_manager.md",
         tools=[
@@ -121,8 +145,7 @@ AGENTS: dict[str, AgentSpec] = {
     "programmer": AgentSpec(
         name="programmer",
         title="Programmer",
-        # The Programmer burns the most tokens, so it gets the cheap model by
-        # default. Escalate deliberately via the Lead, not automatically.
+        # High-volume edits. Luna. Do not point this at Sol.
         model=CHEAP_MODEL,
         prompt_file="programmer.md",
         tools=[
