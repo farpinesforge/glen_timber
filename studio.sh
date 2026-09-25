@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Launcher for the studio CLI. Works from any directory.
 #
-#   ~/Projects/ai-game-studio/studio.sh test
+#   ./studio.sh              # where you are, next safe command
 #   ./studio.sh check
+#   ./studio.sh test
 #
 # Resolves its own location, so neither your shell's working directory nor an
 # activated virtualenv matters.

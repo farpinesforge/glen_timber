@@ -14,7 +14,7 @@ import argparse
 import json
 import sys
 
-from studio import config
+from studio import config, guide
 from studio.budget import BudgetGuard
 from studio.state import Store
 from studio.tools.godot import godot_available
@@ -30,6 +30,12 @@ def _print_open_questions(store: Store) -> None:
         print(f"  {question['id']} [{question['topic']}] {question['text']}")
         if question.get("options"):
             print(f"       options: {' | '.join(question['options'])}")
+
+
+def cmd_guide(args: argparse.Namespace) -> int:
+    """Where you are and the next safe command. Does not start work."""
+    print(guide.render(Store()))
+    return 0
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -316,14 +322,22 @@ def _verify_openai_models() -> bool:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="studio", description="Run the AI game studio.")
+    parser = argparse.ArgumentParser(
+        prog="studio",
+        description="Run the AI game studio. With no command, prints where you are "
+        "and the next safe step. It will not start a plan or a paid run for you.",
+    )
     parser.add_argument(
         "--approve",
         action="store_true",
         help="Allow individual model calls above the escalation cost threshold.",
     )
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.set_defaults(func=cmd_guide)
+    sub = parser.add_subparsers(dest="command", required=False)
 
+    sub.add_parser("guide", help="Where you are and the next safe command. Same as no args.").set_defaults(
+        func=cmd_guide
+    )
     sub.add_parser("status", help="Show the plan, task statuses, and spend.").set_defaults(func=cmd_status)
     sub.add_parser("graph", help="Show who may talk to whom.").set_defaults(func=cmd_graph)
     sub.add_parser("check", help="Verify tooling, keys, and limits.").set_defaults(func=cmd_check)

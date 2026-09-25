@@ -1,0 +1,57 @@
+"""The no-args coach has to point at the real next command, not a generic menu."""
+
+from __future__ import annotations
+
+from studio import guide
+from studio.cli import build_parser
+
+
+def test_empty_store_starts_with_the_free_demo(store):
+    step = guide.next_step(store)
+    assert "demo" in step.next_command
+    assert "plan" in step.body
+
+
+def test_open_question_is_answered_before_anything_else(store):
+    store.add_question("studio_manager", "Fence or plot?", "bible is open", "design")
+    step = guide.next_step(store)
+    assert "answer Q001" in step.next_command
+
+
+def test_proposed_plan_waits_for_approval(store):
+    task = store.add_task(
+        "Edge walls",
+        "Keep the carpenter on the map.",
+        ["player cannot leave the map", "tests pass"],
+        files_to_touch=["game/scripts/village.gd"],
+        out_of_scope="Do not restyle the carpenter.",
+    )
+    store.update_task(task["id"], status="proposed")
+    step = guide.next_step(store)
+    assert step.next_command == "./studio.sh approve-plan"
+    assert "village.gd" in step.body
+
+
+def test_ready_work_runs_one_task(store):
+    store.add_task(
+        "Edge walls",
+        "Keep the carpenter on the map.",
+        ["player cannot leave the map", "tests pass"],
+        files_to_touch=["game/scripts/village.gd"],
+        out_of_scope="Do not restyle the carpenter.",
+    )
+    step = guide.next_step(store)
+    assert step.next_command == "./studio.sh run"
+    assert "--tasks 5" in step.body
+
+
+def test_no_args_is_the_coach_not_a_required_subcommand():
+    args = build_parser().parse_args([])
+    assert args.func.__name__ == "cmd_guide"
+
+
+def test_render_includes_the_next_command(store):
+    text = guide.render(store)
+    assert "Studio coach" in text
+    assert "Next command:" in text
+    assert "demo" in text
