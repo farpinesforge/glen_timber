@@ -472,8 +472,10 @@ def cmd_check(args: argparse.Namespace) -> int:
             ok = _verify_openai_models() and ok
 
     print(f"\n  budget              ${config.BUDGET.max_usd_per_task:.2f}/task, "
+          f"${config.BUDGET.max_usd_per_plan:.2f}/plan, "
           f"${config.BUDGET.max_usd_per_day:.2f}/day, "
           f"{config.BUDGET.max_model_calls_per_task} calls/task, "
+          f"{config.BUDGET.max_model_calls_per_plan} calls/plan, "
           f"{config.BUDGET.max_revision_cycles} revision cycles")
     print(f"  writable by agents  {', '.join(config.WRITE_ALLOWED_DIRS)}")
 

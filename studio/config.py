@@ -247,7 +247,12 @@ ALLOWED_EDGES: list[tuple[str, str]] = [
 class BudgetLimits:
     max_usd_per_task: float = 0.50
     max_usd_per_day: float = 5.00
+    max_usd_per_plan: float = 1.00
+    # One Programmer pass is still 24. Planning is separate: Director, up to
+    # two Planner/Director rounds, then the Slicer. That ceiling is about 32
+    # calls if every role uses its whole turn budget.
     max_model_calls_per_task: int = 24
+    max_model_calls_per_plan: int = 36
     # Two passes, then stop. A third argument between Lead, Programmer, and QA
     # spends money without settling the disagreement.
     max_revision_cycles: int = 2
@@ -258,7 +263,9 @@ class BudgetLimits:
 BUDGET = BudgetLimits(
     max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 0.50)),
     max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
+    max_usd_per_plan=float(os.environ.get("STUDIO_MAX_USD_PER_PLAN", 1.00)),
     max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 24)),
+    max_model_calls_per_plan=int(os.environ.get("STUDIO_MAX_CALLS_PER_PLAN", 36)),
     max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 2)),
     escalation_approval_usd=float(os.environ.get("STUDIO_ESCALATION_USD", 0.25)),
 )

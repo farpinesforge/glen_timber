@@ -81,6 +81,7 @@ class Studio:
         if require_approval is None:
             require_approval = config.GATES.get("milestone", True)
 
+        self.guard.begin_plan()
         self.store.set_goal(goal)
         self.router.send("human", "director", "assign", goal)
         from studio.owner import settled_block
@@ -94,7 +95,7 @@ class Studio:
                 "Planner can follow and end with VERDICT: READY. Do not create tasks.\n\n"
                 "Goal: " + goal + extra
             )
-        except LLMError as exc:
+        except (LLMError, BudgetExceeded) as exc:
             self._log(f"\n!! Plan stopped: {exc}")
             return f"Plan stopped. {exc}"
         self.router.send("director", "human", "report", result.text)
@@ -140,6 +141,7 @@ class Studio:
 
     def develop(self, require_approval: bool = True) -> str:
         """Planner writes the statement, Director signs it, Slicer cuts tasks."""
+        self.guard.begin_plan()
         direction = self.store.data.get("direction") or {}
         brief = direction.get("brief") or self.store.goal
         notes = ""
@@ -154,7 +156,7 @@ class Studio:
                     + brief
                     + (f"\n\nDirector's notes:\n{notes}" if notes else "")
                 )
-            except LLMError as exc:
+            except (LLMError, BudgetExceeded) as exc:
                 self._log(f"\n!! Planning stopped: {exc}")
                 return f"Planning stopped. {exc}"
             self.router.send("planner", "director", "report", planned.text)
@@ -166,7 +168,7 @@ class Studio:
                         "or call ask_human and stop. Do not invent the missing decision.\n\n"
                         + question
                     )
-                except LLMError as exc:
+                except (LLMError, BudgetExceeded) as exc:
                     self._log(f"\n!! Planning stopped: {exc}")
                     return f"Planning stopped. {exc}"
                 if self.store.open_questions():
@@ -175,11 +177,15 @@ class Studio:
                 notes = "State the outcomes again, using the Director's last reply."
                 continue
 
-            review = self.agents["director"].run(
-                "Sign this statement of work, or send it back. Do not add outcomes. "
-                "End with VERDICT: APPROVE or VERDICT: REVISE.\n\n"
-                + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
-            )
+            try:
+                review = self.agents["director"].run(
+                    "Sign this statement of work, or send it back. Do not add outcomes. "
+                    "End with VERDICT: APPROVE or VERDICT: REVISE.\n\n"
+                    + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
+                )
+            except (LLMError, BudgetExceeded) as exc:
+                self._log(f"\n!! Planning stopped: {exc}")
+                return f"Planning stopped. {exc}"
             self.router.send("director", "planner", "review", review.text)
             if parse_verdict(review.text, default="revise") == "approve":
                 self.store.data["statement"]["status"] = "signed"
@@ -206,7 +212,8 @@ class Studio:
                 "If one outcome cannot fit, VERDICT: RESPLIT. Do not make it bigger.\n\n"
                 + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
             )
-        except LLMError as exc:
+        except (LLMError, BudgetExceeded) as exc:
+            self._hold_for_approval(before_tasks, require_approval)
             self._log(f"\n!! Slicing stopped: {exc}")
             return f"Slicing stopped. {exc}"
 
@@ -257,6 +264,18 @@ class Studio:
                 milestone["status"] = "approved"
         self.store.save()
         return approved
+
+    def _hold_for_approval(self, before_tasks: set[str], require_approval: bool) -> None:
+        """A slice that dies mid-call must not become runnable work."""
+        if not require_approval:
+            return
+        for task in self.store.data["tasks"]:
+            if task["id"] not in before_tasks and task["status"] == "backlog":
+                self.store.update_task(
+                    task["id"],
+                    status="proposed",
+                    note="Slicing stopped. Read this before you approve it.",
+                )
 
     def _block_if_asking(self, result, outcome: TaskOutcome, task_id: str) -> bool:
         """If the agent asked the owner something, park the task and stop."""
