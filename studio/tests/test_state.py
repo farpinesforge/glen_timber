@@ -115,6 +115,34 @@ def test_a_new_plan_replaces_only_unapproved_tasks(store):
     assert store.get_task(kept["id"])["status"] == "backlog"
 
 
+def test_feedback_sends_a_finished_task_back_once(store):
+    from studio.owner import feedback_block
+
+    task = store.add_task("Exit", "Wire it", ["trigger exists", "scene changes"])
+    store.update_task(task["id"], status="done")
+    store.add_feedback(task["id"], "the exit never fired")
+    again = store.get_task(task["id"])
+    assert again["status"] == "needs_revision"
+    assert again["one_more_attempt"] is True
+    assert store.latest_feedback(task["id"]) == "the exit never fired"
+    assert "the exit never fired" in feedback_block(store)
+
+
+def test_feedback_on_waiting_work_is_remembered_without_a_short_attempt(store):
+    task = store.add_task("Exit", "Wire it", ["trigger exists", "scene changes"])
+    store.add_feedback(task["id"], "make the box gold")
+    kept = store.get_task(task["id"])
+    assert kept["status"] == "backlog"
+    assert not kept.get("one_more_attempt")
+
+
+def test_feedback_refuses_a_cancelled_task(store):
+    task = store.add_task("Exit", "Wire it", ["trigger exists", "scene changes"])
+    store.cancel_task(task["id"])
+    with pytest.raises(ValueError):
+        store.add_feedback(task["id"], "still broken")
+
+
 def test_retry_reopens_only_a_stopped_task(store):
     task = store.add_task("Exit", "Wire it", ["trigger exists", "scene changes"])
     store.update_task(task["id"], status="blocked", note="Stopped after 3 attempts.")

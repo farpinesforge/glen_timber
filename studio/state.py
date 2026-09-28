@@ -50,6 +50,7 @@ def _empty_state() -> dict[str, Any]:
         "test_results": [],
         "messages": [],
         "questions": [],
+        "feedback": [],
         "direction": {},
         "statement": {},
         "spend": {"by_day": {}, "by_task": {}, "calls_by_task": {}},
@@ -77,6 +78,7 @@ class Store:
             self.data["counters"].setdefault("question", 0)
             self.data.setdefault("direction", {})
             self.data.setdefault("statement", {})
+            self.data.setdefault("feedback", [])
             for task in self.data.get("tasks", []):
                 task.setdefault("files_to_touch", [])
                 task.setdefault("out_of_scope", "")
@@ -267,6 +269,42 @@ class Store:
             note="Owner asked for one more attempt.",
         )
         return self.get_task(task_id)
+
+    def add_feedback(self, task_id: str, text: str) -> dict:
+        """Remember what the owner saw, and send that task back once.
+
+        Does not start a model run. The owner starts the attempt with run.
+        """
+        task = self.get_task(task_id)
+        if task["status"] == "cancelled":
+            raise ValueError(
+                f"{task_id} is cancelled. Plan a new task if you still want the work."
+            )
+        note_text = text.strip()
+        if not note_text:
+            raise ValueError("Say what you saw. Empty feedback is not saved.")
+        self.data.setdefault("feedback", []).append(
+            {"at": _now(), "task_id": task_id, "text": note_text}
+        )
+        self.add_decision("human", f"Feedback on {task_id}: {note_text}", task_id)
+        note = f"Owner feedback: {note_text}"
+        if task["status"] in ("done", "blocked", "needs_revision"):
+            self.update_task(
+                task_id,
+                status="needs_revision",
+                assignee=None,
+                one_more_attempt=True,
+                note=note,
+            )
+        else:
+            self.update_task(task_id, note=note)
+        return self.get_task(task_id)
+
+    def latest_feedback(self, task_id: str) -> str:
+        for item in reversed(self.data.get("feedback") or []):
+            if item["task_id"] == task_id:
+                return item["text"]
+        return ""
 
     def retire_proposed_tasks(self) -> list[str]:
         """A new plan replaces an unapproved board. Approved work stays."""

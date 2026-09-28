@@ -59,6 +59,8 @@ One attempt is a brief, an edit, and a check. A task gets 3 attempts,
 then it stops. The summary names the last problem.
 
 `./studio.sh retry T001` allows one more attempt. Then `./studio.sh run`.
+`./studio.sh feedback T001 "what you saw"` does the same after you have
+played, and later plans follow that note. It does not start the run.
 `./studio.sh cancel T001` drops the task. It does not undo files.
 `./studio.sh show T001` prints the notes, not the raw status log.
 

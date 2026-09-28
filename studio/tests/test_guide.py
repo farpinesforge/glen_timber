@@ -61,6 +61,7 @@ def test_a_blocked_task_offers_one_more_try_or_cancel(store):
     step = guide.next_step(store)
     assert step.next_command == f"./studio.sh retry {task['id']}"
     assert "./studio.sh run" in step.body
+    assert f"feedback {task['id']}" in step.body
     assert f"cancel {task['id']}" in step.body
     assert "mask is 1" in step.body
 
@@ -111,8 +112,22 @@ def test_help_prints_the_studio_sh_playbook():
     assert "./studio.sh plan" in text
     assert "SIT TIGHT" in text
     assert "YOUR TURN" in text
+    assert "feedback" in text
     args = build_parser().parse_args(["help"])
     assert args.func.__name__ == "cmd_help"
+
+
+def test_a_finished_task_says_what_to_check_before_play(store):
+    task = store.add_task(
+        "South exit",
+        "Wire it",
+        ["gold box at the south edge", "scene changes"],
+    )
+    store.update_task(task["id"], status="done")
+    step = guide.next_step(store)
+    assert step.next_command == "./studio.sh play"
+    assert "gold box at the south edge" in step.body
+    assert f'feedback {task["id"]}' in step.body
 
 
 def test_a_done_task_with_a_follow_up_is_not_ready_to_play(store):

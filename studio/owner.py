@@ -41,6 +41,20 @@ def settled_block(store: Store) -> str:
     return "\n".join(lines)
 
 
+def feedback_block(store: Store) -> str:
+    """What the owner said after playing. Later plans and attempts must follow it."""
+    items = store.data.get("feedback") or []
+    if not items:
+        return ""
+    lines = [
+        "The owner played the game and sent this feedback. Follow it on the "
+        "task it names. If it contradicts the bible, ask before doing either."
+    ]
+    for item in items[-8:]:
+        lines.append(f"- {item['task_id']}: {item['text']}")
+    return "\n".join(lines)
+
+
 def can_prompt(stream: TextIO | None = None) -> bool:
     stream = stream or sys.stdin
     return bool(getattr(stream, "isatty", lambda: False)())

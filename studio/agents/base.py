@@ -88,6 +88,12 @@ class Agent:
         if answered:
             context.append("\n## Recently answered questions\n")
             context.append(json.dumps(answered[-8:], indent=2))
+        from studio.owner import feedback_block
+
+        heard = feedback_block(self.store)
+        if heard:
+            context.append("\n## Owner feedback from play\n")
+            context.append(heard)
         if task_id:
             task = self.store.get_task(task_id)
             context.append(

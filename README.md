@@ -65,6 +65,7 @@ result before anything else happens.
 | `task T001` | Runs one specific task. |
 | `cancel T001` | Drops a task from the queue. Does not undo files. |
 | `retry T001` | Gives a stopped task one more attempt. |
+| `feedback T001 "..."` | Saves what you saw in play and sends that task back once. |
 | `withdraw Q002` | Takes back an answer so later plans do not follow it. |
 | `show T001` | Full JSON for a task, including its history. |
 | `graph` | Who may talk to whom, and which model each agent uses. |

@@ -100,6 +100,7 @@
 #   withdraw Q002 "..." YOU. Instant. Later plans stop following that answer.
 #   cancel T001         YOU. Instant. Drops a task. Does not undo files.
 #   retry T001          YOU. Instant. One more attempt at a stopped task. Then run.
+#   feedback T001 "..." YOU. Instant. What you saw in play. Sends that task back once. Then run.
 #
 # -----------------------------------------------------------------------------
 # How to refuse work
@@ -107,6 +108,7 @@
 #
 #   Bad plan:  do not run approve-plan.
 #   Stopped task, try once more:  ./studio.sh retry T001   then   ./studio.sh run
+#   Play was not good enough:     ./studio.sh feedback T001 "what you saw"   then   ./studio.sh run
 #   Stopped task, drop it:        ./studio.sh cancel T001
 #   Answer you want forgotten:  ./studio.sh withdraw Q002
 #   Bad run, no new commit:  git restore -- game/ docs/

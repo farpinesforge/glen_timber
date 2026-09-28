@@ -22,6 +22,27 @@ class NextStep:
     body: str
 
 
+def latest_done(store: Store) -> dict | None:
+    done = [task for task in store.data["tasks"] if task["status"] == "done"]
+    if not done:
+        return None
+    return max(done, key=lambda task: task.get("updated_at") or "")
+
+
+def look_for(task: dict) -> str:
+    """What the owner should check in play, and how to send it back."""
+    lines = [f"Check {task['id']}: {task['title']}"]
+    criteria = task.get("acceptance_criteria") or []
+    if criteria:
+        for criterion in criteria[:2]:
+            lines.append(f"  - {criterion}")
+    else:
+        lines.append("  This task has no check you can see in the game.")
+    lines.append("If you see no change, or it is not good enough:")
+    lines.append(f"  ./studio.sh feedback {task['id']} \"what you saw\"")
+    return "\n".join(lines)
+
+
 def next_step(store: Store) -> NextStep:
     direction = store.data.get("direction") or {}
     if direction.get("status") in ("pending", "pushed_back") and not store.open_questions():
@@ -106,6 +127,9 @@ def next_step(store: Store) -> NextStep:
             "To try once more, then start that attempt:\n"
             f"  ./studio.sh retry {task['id']}\n"
             "  ./studio.sh run\n"
+            "If you played it and know what is wrong:\n"
+            f"  ./studio.sh feedback {task['id']} \"what you saw\"\n"
+            "  ./studio.sh run\n"
             "To drop it and leave the files as they are:\n"
             f"  ./studio.sh cancel {task['id']}\n",
         )
@@ -181,11 +205,18 @@ def next_step(store: Store) -> NextStep:
             "Never start step 5 until you have read step 4.",
         )
 
+    done = latest_done(store)
+    if done is not None:
+        return NextStep(
+            "the last task is ready for you to look at",
+            "./studio.sh play",
+            look_for(done) + "\n  ./studio.sh play\n"
+            "If it is good enough, plan the next small outcome.\n",
+        )
     return NextStep(
         "nothing is waiting",
         './studio.sh plan "the next small outcome"',
-        "Last work is done, or the board is idle.\n"
-        "  ./studio.sh play      (look at the game)\n"
+        "The board is idle.\n"
         "  ./studio.sh status\n"
         "  ./studio.sh plan \"the next small outcome\"",
     )

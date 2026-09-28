@@ -81,6 +81,7 @@ def state_read(ctx: ToolContext) -> str:
         "withdrawn_question_ids": [
             q["id"] for q in data.get("questions", []) if q["status"] == "withdrawn"
         ],
+        "owner_feedback": (data.get("feedback") or [])[-8:],
     }
     return json.dumps(view, indent=2)
 

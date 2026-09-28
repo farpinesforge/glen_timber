@@ -271,8 +271,9 @@ def _after_outcomes(outcomes, store=None) -> None:
         blocked = next(outcome for outcome in outcomes if outcome.status == "blocked")
         reason = next((line for line in reversed(blocked.log) if line), "It hit its limit.")
         _your_turn(
-            f"{blocked.task_id} will not run again. {reason}\n"
-            f"  ./studio.sh show {blocked.task_id}\n"
+            f"{blocked.task_id} stopped. {reason}\n"
+            f"  ./studio.sh retry {blocked.task_id}\n"
+            f"  ./studio.sh feedback {blocked.task_id} \"what you saw\"\n"
             f"  ./studio.sh cancel {blocked.task_id}"
         )
         return
@@ -285,7 +286,10 @@ def _after_outcomes(outcomes, store=None) -> None:
                 "  ./studio.sh run"
             )
         else:
-            _your_turn("Look at the game.  ./studio.sh play")
+            task_id = outcomes[-1].task_id
+            task = store.get_task(task_id) if store is not None else None
+            detail = guide.look_for(task) if task else "Look at the game."
+            _your_turn(f"{detail}\n  ./studio.sh play")
         return
     if any(o.status == "needs_revision" for o in outcomes):
         _your_turn("The task is still ready.  ./studio.sh run   to continue.")
@@ -456,8 +460,33 @@ def cmd_test(args: argparse.Namespace) -> int:
 
 def cmd_play(args: argparse.Namespace) -> int:
     """Open the game in a window. Close the window to stop."""
+    store = Store()
+    done = guide.latest_done(store)
+    if done is not None:
+        print(guide.look_for(done))
+        print()
     _your_turn("A game window will open. You are playing. Close the window to stop.")
     return _godot_interactive([])
+
+
+def cmd_feedback(args: argparse.Namespace) -> int:
+    text = " ".join(args.text).strip()
+    if not text:
+        print('Say what you saw:  ./studio.sh feedback T001 "the exit never fired"')
+        return 1
+    store = Store()
+    try:
+        task = store.add_feedback(args.task_id, text)
+    except (KeyError, ValueError) as exc:
+        print(exc)
+        return 1
+    print(f"Saved. Later work will follow this on {task['id']}.")
+    if task.get("one_more_attempt"):
+        print("This task will be tried once more with that note. Files stay as they are.")
+        print("\nStart it:  ./studio.sh run")
+    else:
+        print(f"It is still {task['status']}. Files were not changed.")
+    return 0
 
 
 def cmd_edit(args: argparse.Namespace) -> int:
@@ -659,6 +688,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_retry.add_argument("task_id")
     p_retry.set_defaults(func=cmd_retry)
+
+    p_feedback = sub.add_parser(
+        "feedback",
+        help="Say what you saw in play. Saves it and sends that task back once.",
+    )
+    p_feedback.add_argument("task_id")
+    p_feedback.add_argument("text", nargs="+")
+    p_feedback.set_defaults(func=cmd_feedback)
 
     p_withdraw = sub.add_parser(
         "withdraw",

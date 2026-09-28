@@ -15,6 +15,9 @@ That file is creative truth. This file is how the studio operates.
   those again. Follow them even if they are not yet in the bible.
   Withdrawn answers are dead. Do not follow them. Cancelled tasks are
   dead. Do not continue their work inside a new task.
+- Owner feedback is what they saw after playing. Follow it on the task
+  it names, and on later work when it states a standard. If it fights
+  the bible, ask before doing either.
 - Technical choices (Godot node, test shape, file names) you may make.
   Feel and fiction you may not.
 - You cannot edit `docs/game-bible.md`. Propose a change via `ask_human`.

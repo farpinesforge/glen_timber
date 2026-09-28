@@ -93,10 +93,15 @@ class Studio:
         self.store.retire_proposed_tasks()
         self.store.set_goal(goal)
         self.router.send("human", "director", "assign", goal)
-        from studio.owner import settled_block
+        from studio.owner import feedback_block, settled_block
 
         settled = settled_block(self.store)
-        extra = ("\n\n" + settled) if settled else ""
+        heard = feedback_block(self.store)
+        extra = ""
+        if settled:
+            extra += "\n\n" + settled
+        if heard:
+            extra += "\n\n" + heard
         try:
             result = self.agents["director"].run(
                 "Review this goal. Cite the bible. If it is unclear or it fights "
@@ -378,7 +383,8 @@ class Studio:
             task_id,
         )
 
-        notes = ""  # revision notes carried down from the previous cycle
+        prior = self.store.latest_feedback(task_id)
+        notes = f"Owner feedback: {prior}" if prior else ""
 
         try:
             for cycle in range(1, attempts + 1):
