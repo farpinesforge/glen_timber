@@ -96,8 +96,8 @@ def cmd_plan(args: argparse.Namespace) -> int:
     goal = args.goal
     for attempt in range(1, 4):
         _wait(
-            "The Studio Manager is writing a plan (Terra). This can take a minute. "
-            "Lines like >> you --assign--> Studio Manager are status, not a prompt. "
+            "The Director is reviewing the goal (Terra). This can take a minute. "
+            "Lines like >> you --assign--> Director are status, not a prompt. "
             "Do not type until you see YOUR TURN or the shell prompt."
         )
         print(f"Goal: {goal}\n")
@@ -115,6 +115,21 @@ def cmd_plan(args: argparse.Namespace) -> int:
         else:
             _your_turn("Answer, then plan again:  ./studio.sh answer   then   ./studio.sh")
             break
+    if (
+        not args.commit
+        and (studio.store.data.get("direction") or {}).get("status") == "pending"
+        and owner.can_prompt()
+        and not studio.store.data["tasks"]
+    ):
+        _your_turn("Type yes to send this direction to the Planner. Anything else stops here.")
+        try:
+            reply = input("> ").strip().lower()
+        except EOFError:
+            reply = ""
+        if reply == "yes":
+            _wait("The Planner is writing the statement, then the Slicer cuts tasks.")
+            print(studio.approve_direction())
+            print()
     if not args.commit:
         _print_proposed_tasks(studio.store)
         if [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]:
@@ -125,6 +140,17 @@ def cmd_plan(args: argparse.Namespace) -> int:
             _your_turn("No proposed tasks. ./studio.sh   to see the next step.")
     print(studio.guard.report())
     _print_open_questions(studio.store)
+    return 0
+
+
+def cmd_approve_direction(args: argparse.Namespace) -> int:
+    studio = Studio(approve_expensive=args.approve)
+    _wait("The Planner, Director, and Slicer are working from the approved direction.")
+    print(studio.approve_direction())
+    print()
+    _print_proposed_tasks(studio.store)
+    if [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]:
+        _your_turn("Read the board. Approve it, or do not.")
     return 0
 
 
@@ -504,6 +530,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_plan.set_defaults(func=cmd_plan)
 
+    sub.add_parser(
+        "approve-direction",
+        help="Send the Director's brief to the Planner. Overrides a pushback if you mean to.",
+    ).set_defaults(func=cmd_approve_direction)
     sub.add_parser("approve-plan", help="Turn proposed tasks into ready work.").set_defaults(
         func=cmd_approve_plan
     )

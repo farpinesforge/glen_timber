@@ -3,11 +3,11 @@
 This is the test the whole foundation exists to pass. It runs one task through
 every agent and asserts that:
 
-  1. the Studio Manager creates and assigns a task with acceptance criteria
+  1. the Director, Planner, and Slicer create a task with acceptance criteria
   2. the Programming Lead receives it and briefs the Programmer
   3. the Programmer modifies a real file on disk
   4. QA inspects the result and verifies it against the criteria
-  5. the result flows back up through the Lead to the Manager
+  5. the Lead's earlier approval plus QA's approval closes the task
   6. the routing rules were respected at every hop
 
 The models are faked (see studio/demo.py), so this costs nothing and needs no
@@ -42,12 +42,12 @@ def test_a_task_flows_through_the_whole_studio(store, probe_file):
 
     studio = Studio(store=store, verbose=False)
 
-    # 1. The Manager turns a goal into a tracked task with acceptance criteria.
+    # 1. Direction, statement, then one sliced task.
     studio.plan("Give the probe script a usable movement speed", require_approval=False)
     assert len(store.data["tasks"]) == 1
     task = store.data["tasks"][0]
     assert task["status"] == "backlog"
-    assert task["acceptance_criteria"], "the Manager must define done-ness"
+    assert task["acceptance_criteria"], "the Slicer must define done-ness"
 
     # 2-5. Down through the Lead to the Programmer and QA, then back up.
     outcome = studio.run_task(task["id"])
@@ -65,13 +65,13 @@ def test_a_task_flows_through_the_whole_studio(store, probe_file):
     # 6. Every hop was a permitted edge, and the chain of command held.
     hops = [(m["from"], m["to"]) for m in store.data["messages"]]
     for required in [
-        ("human", "studio_manager"),
-        ("studio_manager", "programming_lead"),
+        ("human", "director"),
+        ("director", "slicer"),
+        ("slicer", "programming_lead"),
         ("programming_lead", "programmer"),
         ("programmer", "programming_lead"),
         ("programming_lead", "qa_tester"),
         ("qa_tester", "programming_lead"),
-        ("programming_lead", "studio_manager"),
     ]:
         assert required in hops, f"missing hop {required} in {hops}"
 
@@ -81,7 +81,7 @@ def test_a_task_flows_through_the_whole_studio(store, probe_file):
 
     # Spend was tracked against the task.
     assert store.spend_for_task(task["id"]) > 0
-    assert store.calls_for_task(task["id"]) == len(scripted.calls) - 2  # minus planning
+    assert ("programming_lead", "director") not in hops
 
 
 def test_qa_rejection_sends_work_back_down(store, probe_file):
@@ -152,6 +152,22 @@ def test_a_runaway_loop_is_stopped_by_the_budget(store, probe_file):
     assert outcome.status == "blocked"
     # The per-task cap stopped it; overshoot is at most one call's cost.
     assert store.spend_for_task(task["id"]) <= config.BUDGET.max_usd_per_task + 0.02
+
+
+def test_an_incomplete_slice_is_not_offered_for_approval(store):
+    class Resplit(ScriptedStudio):
+        def _slicer(self, turn, last_user, last_tool):
+            return LLMResponse(
+                text="That outcome needs a scene and a door. VERDICT: RESPLIT",
+                usd=self.COST_PER_CALL,
+            )
+
+    llm.set_fake_handler(Resplit(probe_path=PROBE_PATH))
+    studio = Studio(store=store, verbose=False)
+    studio.plan("Give the probe a usable movement speed", require_approval=False)
+
+    assert store.data["tasks"] == []
+    assert store.data["statement"]["status"] == "needs_resplit"
 
 
 def test_demo_is_runnable_and_self_cleaning():

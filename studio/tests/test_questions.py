@@ -100,10 +100,13 @@ def test_pipeline_parks_a_task_when_the_lead_asks(store):
     ], "the Programmer must not be briefed after the Lead asked a question"
 
 
-def test_plan_is_proposed_until_the_owner_approves(store):
+def test_plan_waits_for_direction_then_proposes_tasks(store):
     llm.set_fake_handler(ScriptedStudio())
     studio = Studio(store=store, verbose=False)
     studio.plan("A tiny goal", require_approval=True)
+    assert store.data["tasks"] == []
+    assert store.data["direction"]["status"] == "pending"
+    studio.approve_direction()
     assert store.data["tasks"][0]["status"] == "proposed"
     assert store.next_task() is None
     approved = studio.approve_plan()

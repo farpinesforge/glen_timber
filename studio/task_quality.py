@@ -1,4 +1,4 @@
-"""Hard checks on tasks the Studio Manager creates.
+"""Hard checks on tasks the Slicer creates.
 
 A cheap model (Luna) can do one small, named change. These checks reject a
 brief that would make the Programmer churn. Store.add_task itself is not

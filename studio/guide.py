@@ -23,6 +23,24 @@ class NextStep:
 
 
 def next_step(store: Store) -> NextStep:
+    direction = store.data.get("direction") or {}
+    if direction.get("status") in ("pending", "pushed_back") and not store.open_questions():
+        command = "./studio.sh approve-direction"
+        if direction["status"] == "pushed_back":
+            body = (
+                "The Director pushed back on the goal.\n"
+                "  Change the goal and plan again, or override:\n"
+                f"  {command}"
+            )
+            where = "the Director pushed back"
+        else:
+            body = (
+                "The Director is ready. The Planner has not run.\n"
+                f"  {command}"
+            )
+            where = "a direction is waiting for you"
+        return NextStep(where, command, body)
+
     questions = store.open_questions()
     if questions:
         lines = ["Work is parked until you answer:"]

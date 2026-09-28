@@ -23,10 +23,13 @@ see YOUR TURN and `>`, type the answer there — `plan` / `run` will continue.
 
 1. `STUDIO_OFFLINE=1 ./studio.sh demo` — routing and tools, no money.
 2. `./studio.sh check` — Godot, git, API key, budget.
-3. `./studio.sh plan "one sentence, one outcome"` — read every proposed
-   task. If `files_to_touch` or `out_of_scope` is missing, do not approve.
-4. `./studio.sh approve-plan` — refuses vague tasks.
-5. `./studio.sh run` — **one** task. Watch it.
+3. `./studio.sh plan "one sentence, one outcome"` — the Director reviews it.
+   If they push back, read why. `./studio.sh approve-direction` sends it on
+   (that also overrides a pushback, and the override is logged).
+4. Read the sliced board. `./studio.sh approve-plan` — refuses vague,
+   oversized, or unordered tasks.
+5. `./studio.sh run` — **one** task. The Lead briefs, reviews, and closes
+   it only after QA passes.
 6. Play the game yourself. Then decide whether to run the next task.
 
 Do not `run --tasks 5` until one task has come back clean.

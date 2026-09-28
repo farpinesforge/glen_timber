@@ -21,7 +21,9 @@ def test_shared_context_describes_the_game_that_exists():
 
 def test_every_role_prompt_includes_the_bible():
     for filename in (
-        "studio_manager.md",
+        "director.md",
+        "planner.md",
+        "slicer.md",
         "programming_lead.md",
         "programmer.md",
         "qa_tester.md",

@@ -49,6 +49,8 @@ def _empty_state() -> dict[str, Any]:
         "test_results": [],
         "messages": [],
         "questions": [],
+        "direction": {},
+        "statement": {},
         "spend": {"by_day": {}, "by_task": {}, "calls_by_task": {}},
         "counters": {"task": 0, "milestone": 0, "question": 0},
     }
@@ -72,6 +74,8 @@ class Store:
             for key, value in empty.items():
                 self.data.setdefault(key, value)
             self.data["counters"].setdefault("question", 0)
+            self.data.setdefault("direction", {})
+            self.data.setdefault("statement", {})
             for task in self.data.get("tasks", []):
                 task.setdefault("files_to_touch", [])
                 task.setdefault("out_of_scope", "")
@@ -96,6 +100,14 @@ class Store:
 
     def set_goal(self, goal: str) -> None:
         self.data["project"]["goal"] = goal
+        self.save()
+
+    def set_direction(self, goal: str, brief: str, status: str) -> None:
+        self.data["direction"] = {"goal": goal, "brief": brief, "status": status, "at": _now()}
+        self.save()
+
+    def set_statement(self, outcomes: list[dict], status: str = "draft") -> None:
+        self.data["statement"] = {"outcomes": outcomes, "status": status, "at": _now()}
         self.save()
 
     @property

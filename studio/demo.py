@@ -29,7 +29,7 @@ PROBE_BEFORE = """extends CharacterBody2D
 
 
 class ScriptedStudio:
-    """A fake model that plays all four roles.
+    """A fake model that plays each role.
 
     It works out who is asking from the role header in the system prompt, and
     what to say from how many times that role has already spoken. Crude, but
@@ -37,7 +37,9 @@ class ScriptedStudio:
     """
 
     ROLE_MARKERS = (
-        ("# Role: Studio Manager", "manager"),
+        ("# Role: Director", "director"),
+        ("# Role: Planner", "planner"),
+        ("# Role: Slicer", "slicer"),
         ("# Role: Programming Lead", "lead"),
         ("# Role: Programmer", "programmer"),
         ("# Role: QA Tester", "qa"),
@@ -72,7 +74,37 @@ class ScriptedStudio:
 
     # -- roles -------------------------------------------------------------
 
-    def _manager(self, turn: int, last_user: str, last_tool: str) -> LLMResponse:
+    def _director(self, turn: int, last_user: str, last_tool: str) -> LLMResponse:
+        if "Sign this statement" in last_user:
+            return LLMResponse(
+                text="The outcome matches the brief.\nVERDICT: APPROVE",
+                usd=self.COST_PER_CALL,
+            )
+        return LLMResponse(
+            text="BIBLE: you are the carpenter.\nCONFLICT: none\n"
+                 "BRIEF: Give the probe a usable movement speed.\nVERDICT: READY",
+            usd=self.COST_PER_CALL,
+        )
+
+    def _planner(self, turn: int, last_user: str, last_tool: str) -> LLMResponse:
+        if "record_sow" not in last_tool and turn == 1:
+            return LLMResponse(
+                tool_calls=[
+                    ToolCall(
+                        id="call_sow",
+                        name="record_sow",
+                        arguments={
+                            "titles": ["Give the probe a usable movement speed"],
+                            "done_when": ["speed defaults to 120.0"],
+                            "out_of_scope": ["Do not change any file except the probe."],
+                        },
+                    )
+                ],
+                usd=self.COST_PER_CALL,
+            )
+        return LLMResponse(text="Statement recorded.\nVERDICT: READY", usd=self.COST_PER_CALL)
+
+    def _slicer(self, turn: int, last_user: str, last_tool: str) -> LLMResponse:
         if turn == 1:
             return LLMResponse(
                 tool_calls=[
@@ -94,13 +126,8 @@ class ScriptedStudio:
                 ],
                 usd=self.COST_PER_CALL,
             )
-        if turn == 2:
-            return LLMResponse(
-                text="Planned one task: give the probe a usable movement speed.",
-                usd=self.COST_PER_CALL,
-            )
         return LLMResponse(
-            text="Both acceptance criteria are met, with QA evidence.\nVERDICT: APPROVE",
+            text="One task, priority 1.\nVERDICT: READY",
             usd=self.COST_PER_CALL,
         )
 
@@ -178,7 +205,7 @@ def run_demo() -> int:
     studio = Studio(store=Store(demo_state), verbose=True)
 
     try:
-        print("\n--- Studio Manager plans the goal ---")
+        print("\n--- Director, Planner, and Slicer plan the goal ---")
         studio.plan("Give the demo probe script a usable movement speed", require_approval=False)
 
         task_id = studio.store.data["tasks"][0]["id"]

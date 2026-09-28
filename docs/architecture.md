@@ -64,11 +64,11 @@ and nothing else.
 refuses anything not on the list.
 
 ```
-Studio Manager
-      |
-Programming Lead
-   /         \
-Programmer   QA Tester
+Director -> Planner -> Slicer
+                 |
+          Programming Lead
+           /            \
+      Programmer        QA
 ```
 
 The Programmer and QA Tester deliberately have **no edge between them**. If QA

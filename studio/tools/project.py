@@ -1,6 +1,6 @@
 """Tools for reading and updating persistent studio state.
 
-These are how the Studio Manager turns a goal into tracked work, and how any
+These are how the Planner and Slicer turn a goal into tracked work, and how any
 agent records a conclusion worth remembering after the process exits.
 """
 
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from studio.task_quality import task_problems
+from studio.task_quality import COMPOUND, VAGUE, task_problems
 from studio.tools.registry import ToolContext, obj, tool
 
 
@@ -66,6 +66,62 @@ def state_read(ctx: ToolContext) -> str:
 def create_milestone(ctx: ToolContext, title: str, acceptance_criteria: list[str]) -> str:
     milestone = ctx.store.add_milestone(title, acceptance_criteria)
     return f"Created milestone {milestone['id']}: {title}"
+
+
+@tool(
+    "record_sow",
+    "Record the statement of work. Ordered outcomes only: one title, one done_when, "
+    "one out_of_scope each. No files. No merged features. Replaces any previous statement.",
+    obj(
+        {
+            "titles": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "One short outcome title per slice of the statement, in run order.",
+            },
+            "done_when": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Observable result for the title at the same index.",
+            },
+            "out_of_scope": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "What that outcome must not drag in, same index.",
+            },
+        },
+        required=["titles", "done_when", "out_of_scope"],
+    ),
+)
+def record_sow(
+    ctx: ToolContext,
+    titles: list[str],
+    done_when: list[str],
+    out_of_scope: list[str],
+) -> str:
+    if not titles or not (len(titles) == len(done_when) == len(out_of_scope)):
+        return "ERROR: titles, done_when, and out_of_scope must be the same non-empty length."
+    if len(titles) > 5:
+        return "ERROR: at most 5 outcomes. This statement is a feature list, not a plan."
+    outcomes: list[dict] = []
+    problems: list[str] = []
+    for index, (title, done, scope) in enumerate(zip(titles, done_when, out_of_scope), start=1):
+        title, done, scope = title.strip(), done.strip(), scope.strip()
+        if not title or not done or not scope:
+            problems.append(f"Outcome {index} is missing a title, done_when, or out_of_scope.")
+            continue
+        if VAGUE.search(done) or VAGUE.search(title):
+            problems.append(f"Outcome {index} is about feel, not evidence: {title!r}")
+        if COMPOUND.search(title):
+            problems.append(f"Outcome {index} is more than one job: {title!r}")
+        outcomes.append({"title": title, "done_when": done, "out_of_scope": scope})
+    if problems:
+        return "ERROR: statement rejected.\n- " + "\n- ".join(problems)
+    ctx.store.set_statement(outcomes, status="draft")
+    lines = [f"Recorded {len(outcomes)} outcome(s):"]
+    for index, outcome in enumerate(outcomes, start=1):
+        lines.append(f"  {index}. {outcome['title']} — {outcome['done_when']}")
+    return "\n".join(lines)
 
 
 @tool(

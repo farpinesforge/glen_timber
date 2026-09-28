@@ -108,27 +108,57 @@ class AgentSpec:
 
 
 AGENTS: dict[str, AgentSpec] = {
-    "studio_manager": AgentSpec(
-        name="studio_manager",
-        title="Studio Manager",
-        # Planning and go/no-go. Terra only lives here and on the Lead.
+    "director": AgentSpec(
+        name="director",
+        title="Director",
+        # Vision and the only planning voice to the owner. Terra.
         model=STRONG_MODEL,
-        prompt_file="studio_manager.md",
+        prompt_file="director.md",
         tools=[
             "read_file",
             "search_files",
             "list_files",
             "state_read",
-            "create_milestone",
-            "create_task",
             "record_decision",
             "ask_human",
+        ],
+        max_turns=6,
+    ),
+    "planner": AgentSpec(
+        name="planner",
+        title="Planner",
+        # Statement of work. No task slicing. Terra.
+        model=STRONG_MODEL,
+        prompt_file="planner.md",
+        tools=[
+            "read_file",
+            "search_files",
+            "list_files",
+            "state_read",
+            "record_sow",
+            "record_decision",
+        ],
+        max_turns=6,
+    ),
+    "slicer": AgentSpec(
+        name="slicer",
+        title="Slicer",
+        # Cuts a signed statement into Luna-sized tasks. Luna.
+        model=CHEAP_MODEL,
+        prompt_file="slicer.md",
+        tools=[
+            "read_file",
+            "list_files",
+            "state_read",
+            "create_milestone",
+            "create_task",
         ],
         max_turns=8,
     ),
     "programming_lead": AgentSpec(
         name="programming_lead",
         title="Programming Lead",
+        # Brief, review, and the final yes after QA. Terra.
         model=STRONG_MODEL,
         prompt_file="programming_lead.md",
         tools=[
@@ -192,10 +222,12 @@ AGENTS: dict[str, AgentSpec] = {
 # second Programmer later means appending rows, not refactoring the router.
 
 ALLOWED_EDGES: list[tuple[str, str]] = [
-    ("human", "studio_manager"),
-    ("studio_manager", "human"),
-    ("studio_manager", "programming_lead"),
-    ("programming_lead", "studio_manager"),
+    ("human", "director"),
+    ("director", "human"),
+    ("director", "planner"),
+    ("planner", "director"),
+    ("director", "slicer"),
+    ("slicer", "programming_lead"),
     ("programming_lead", "programmer"),
     ("programmer", "programming_lead"),
     ("programming_lead", "qa_tester"),

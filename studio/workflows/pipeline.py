@@ -1,12 +1,10 @@
 """The work cycle: how a task travels through the studio and comes back.
 
-    Studio Manager --assign--> Programming Lead --assign--> Programmer
-                                      |                         |
-                                      |<-------- report --------+
+    Director -> Planner -> Slicer -> Programming Lead -> Programmer
+                                      |                      |
+                                      |<------- report ------+
                                       |
-                                      +--review--> QA Tester --report--> Lead
-                                      |
-    Studio Manager <---report---------+
+                                      +--review--> QA -> report --> Lead
 
 Agents signal their judgement by ending a reply with a verdict line:
 
@@ -21,6 +19,7 @@ agents prove unreliable at it.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 
@@ -31,7 +30,10 @@ from studio.llm import LLMError
 from studio.state import Store
 from studio.workflows.router import Router
 
-VERDICT_RE = re.compile(r"VERDICT:\s*(APPROVE|REVISE|BLOCKED)", re.IGNORECASE)
+VERDICT_RE = re.compile(
+    r"VERDICT:\s*(APPROVE|REVISE|BLOCKED|READY|PUSHBACK|QUESTION|RESPLIT)",
+    re.IGNORECASE,
+)
 
 
 def parse_verdict(text: str, default: str = "revise") -> str:
@@ -69,44 +71,159 @@ class Studio:
     # -- planning ----------------------------------------------------------
 
     def plan(self, goal: str, require_approval: bool | None = None) -> str:
-        """Ask the Studio Manager to turn a goal into milestones and tasks.
+        """Director reviews a goal. The Planner does not run until the owner agrees.
 
-        When the milestone gate is on (the default), new work is left as
-        `proposed` until the owner runs approve-plan. Tests pass
-        require_approval=False so they can exercise the rest of the pipeline.
+        Tests pass require_approval=False so the rest of the pipeline can run
+        in one call. The real CLI stops and waits for approve-direction.
         """
         if require_approval is None:
             require_approval = config.GATES.get("milestone", True)
 
-        before_tasks = {t["id"] for t in self.store.data["tasks"]}
-        before_milestones = {m["id"] for m in self.store.data["milestones"]}
-
         self.store.set_goal(goal)
-        self.router.send("human", "studio_manager", "assign", goal)
+        self.router.send("human", "director", "assign", goal)
         from studio.owner import settled_block
 
         settled = settled_block(self.store)
         extra = ("\n\n" + settled) if settled else ""
         try:
-            result = self.agents["studio_manager"].run(
-                "Break this goal into one milestone and several tiny tasks a cheap "
-                "model (Luna) can finish in one short pass each. Slice by MUST "
-                "sentences: one outcome, 2–4 criteria, at most 4 files. Order them: "
-                "first task priority 1; each later task priority 2, 3, … and "
-                "depends_on the previous task id. A new scene, a door, and leaving "
-                "again are three tasks, not one. Cite the game bible. If the bible "
-                "leaves the goal open, ask_human. Use create_milestone and "
-                "create_task. When finished, summarise the run order.\n\nGoal: " + goal
-                + extra
+            result = self.agents["director"].run(
+                "Review this goal. Cite the bible. If it is unclear or it fights "
+                "the game, PUSHBACK or ask_human. If it fits, write a BRIEF the "
+                "Planner can follow and end with VERDICT: READY. Do not create tasks.\n\n"
+                "Goal: " + goal + extra
             )
         except LLMError as exc:
             self._log(f"\n!! Plan stopped: {exc}")
             return f"Plan stopped. {exc}"
-        self.router.send("studio_manager", "human", "report", result.text)
+        self.router.send("director", "human", "report", result.text)
 
+        verdict = parse_verdict(result.text, default="pushback")
+        asked = "ask_human" in result.tool_calls or verdict in ("question", "blocked")
+        if asked or verdict == "pushback":
+            self.store.set_direction(goal, result.text, "pushed_back" if verdict == "pushback" else "pending")
+            if asked:
+                self._log("\nThe Director needs an answer before any plan is written.")
+            else:
+                self._log(
+                    "\nThe Director pushed back. Change the goal, or override with:\n"
+                    "  ./studio.sh approve-direction"
+                )
+            return result.text
+
+        self.store.set_direction(goal, result.text, "pending")
         if require_approval:
-            for task in self.store.data["tasks"]:
-                if task["id"] not in before_tasks and task["status"] == "backlog":
+            self._log(
+                "\nDirection is waiting for you. Nothing is planned yet.\n"
+                "  ./studio.sh approve-direction"
+            )
+            return result.text
+        return self.develop(require_approval=False) or result.text
+
+    def approve_direction(self) -> str:
+        """Owner accepts the Director's brief, or overrides a pushback, then we plan."""
+        direction = self.store.data.get("direction") or {}
+        status = direction.get("status")
+        if status not in ("pending", "pushed_back"):
+            return "No direction is waiting. ./studio.sh plan \"a goal\" first."
+        if status == "pushed_back":
+            self.store.add_decision(
+                "human",
+                "Owner overrode the Director and sent the goal to the Planner.",
+                None,
+            )
+        else:
+            self.store.add_decision("human", "Owner approved the direction.", None)
+        self.store.set_direction(direction.get("goal") or self.store.goal, direction.get("brief", ""), "approved")
+        return self.develop(require_approval=True)
+
+    def develop(self, require_approval: bool = True) -> str:
+        """Planner writes the statement, Director signs it, Slicer cuts tasks."""
+        direction = self.store.data.get("direction") or {}
+        brief = direction.get("brief") or self.store.goal
+        notes = ""
+        signed = False
+        for attempt in range(1, 3):
+            try:
+                planned = self.agents["planner"].run(
+                    "Write a statement of work for this brief. Call record_sow. "
+                    "Outcomes only: no files, no task sizes. If you cannot proceed, "
+                    "end with VERDICT: QUESTION.\n\nBrief:\n" + brief
+                    + (f"\n\nDirector's notes:\n{notes}" if notes else "")
+                )
+            except LLMError as exc:
+                self._log(f"\n!! Planning stopped: {exc}")
+                return f"Planning stopped. {exc}"
+            self.router.send("planner", "director", "report", planned.text)
+            if parse_verdict(planned.text, default="") == "question" or not self.store.data.get("statement", {}).get("outcomes"):
+                question = planned.text or "The Planner could not write a statement."
+                try:
+                    self.agents["director"].run(
+                        "The Planner is blocked. Either answer from the bible in your reply, "
+                        "or call ask_human and stop. Do not invent the missing decision.\n\n"
+                        + question
+                    )
+                except LLMError as exc:
+                    self._log(f"\n!! Planning stopped: {exc}")
+                    return f"Planning stopped. {exc}"
+                if self.store.open_questions():
+                    self._log("\nThe Director is asking you. Answer, then approve-direction again.")
+                    return planned.text
+                notes = "State the outcomes again, using the Director's last reply."
+                continue
+
+            review = self.agents["director"].run(
+                "Sign this statement of work, or send it back. Do not add outcomes. "
+                "End with VERDICT: APPROVE or VERDICT: REVISE.\n\n"
+                + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
+            )
+            self.router.send("director", "planner", "review", review.text)
+            if parse_verdict(review.text, default="revise") == "approve":
+                self.store.data["statement"]["status"] = "signed"
+                self.store.save()
+                signed = True
+                break
+            notes = review.text
+            self._log(f"\nDirector sent the statement back (pass {attempt} of 2).")
+
+        if not signed:
+            self._log("\nThe statement was not signed. It will not be sliced.")
+            return "Statement was not signed."
+
+        before_tasks = {t["id"] for t in self.store.data["tasks"]}
+        before_milestones = {m["id"] for m in self.store.data["milestones"]}
+        self.router.send("director", "slicer", "assign", "Slice the signed statement.")
+        try:
+            sliced = self.agents["slicer"].run(
+                "Cut the signed statement into one create_task per outcome, in order. "
+                "First task priority 1 and no depends_on. Each later task depends_on "
+                "the id returned for the previous one. Do not merge outcomes. "
+                "If one outcome cannot fit in four files, VERDICT: RESPLIT.\n\n"
+                + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
+            )
+        except LLMError as exc:
+            self._log(f"\n!! Slicing stopped: {exc}")
+            return f"Slicing stopped. {exc}"
+
+        new_tasks = [t for t in self.store.data["tasks"] if t["id"] not in before_tasks]
+        expected = len((self.store.data.get("statement") or {}).get("outcomes") or [])
+        if parse_verdict(sliced.text, default="") == "resplit" or len(new_tasks) != expected:
+            drop_ids = {t["id"] for t in new_tasks}
+            self.store.data["tasks"] = [t for t in self.store.data["tasks"] if t["id"] not in drop_ids]
+            self.store.data["milestones"] = [
+                m for m in self.store.data["milestones"] if m["id"] in before_milestones
+            ]
+            statement = self.store.data.get("statement") or {}
+            statement["status"] = "needs_resplit"
+            self.store.data["statement"] = statement
+            self.store.save()
+            self._log(
+                "\nThe slice is not a complete board, so nothing was proposed. "
+                "Shrink the goal and plan again."
+            )
+            return sliced.text
+        if require_approval:
+            for task in new_tasks:
+                if task["status"] == "backlog":
                     self.store.update_task(task["id"], status="proposed",
                                            note="Waiting on owner to approve the plan")
             for milestone in self.store.data["milestones"]:
@@ -114,10 +231,12 @@ class Studio:
                     milestone["status"] = "proposed"
             self.store.save()
             self._log(
-                "\nPlan is proposed, not started. Review it, then:\n"
+                "\nTasks are proposed, not started. Read the board, then:\n"
                 "  ./studio.sh approve-plan"
             )
-        return result.text
+        if not new_tasks:
+            self._log("\nThe Slicer did not create any tasks.")
+        return sliced.text
 
     def approve_plan(self) -> list[str]:
         """Move every proposed task to the backlog so run can pick it up."""
@@ -165,7 +284,7 @@ class Studio:
 
         self.store.update_task(task_id, status="assigned", assignee="programming_lead")
         self.router.send(
-            "studio_manager", "programming_lead", "assign",
+            "slicer", "programming_lead", "assign",
             f"{task['title']}\n\n{task['description']}\n\nDone when:\n{criteria}",
             task_id,
         )
@@ -259,34 +378,14 @@ class Studio:
                     self.router.send("programming_lead", "programmer", "reject", qa.text, task_id)
                     continue
 
-                # 5. Lead reports up; the Manager makes the final call.
-                self.router.send(
-                    "programming_lead", "studio_manager", "report",
-                    f"Programmer:\n{work.text}\n\nQA:\n{qa.text}", task_id,
-                )
-                verdict = self.agents["studio_manager"].run(
-                    "The Programming Lead reports the task is complete. Check it against "
-                    "every acceptance criterion. Approve only if all of them are met. "
-                    "End with VERDICT: APPROVE or VERDICT: REVISE.\n\n"
-                    f"Programmer:\n{work.text}\n\nQA:\n{qa.text}",
-                    task_id,
-                )
-                outcome.usd += verdict.usd
-                if self._block_if_asking(verdict, outcome, task_id):
-                    return outcome
-
-                if parse_verdict(verdict.text) == "approve":
-                    self.store.update_task(task_id, status="done", assignee=None,
-                                           note="Approved by Studio Manager")
-                    outcome.status = "done"
-                    outcome.log.append(f"cycle {cycle}: approved")
-                    self._log(f"\n=== {task_id} DONE (${outcome.usd:.4f}) ===")
-                    return outcome
-
-                notes = verdict.text
-                outcome.log.append(f"cycle {cycle}: Manager sent it back")
-                self.store.update_task(task_id, status="needs_revision",
-                                       note="Manager rejected")
+                # Lead already approved the diff. QA approved the criteria.
+                # That closes the task. A third model call would only wobble.
+                self.store.update_task(task_id, status="done", assignee=None,
+                                       note="Lead accepted the diff and QA approved")
+                outcome.status = "done"
+                outcome.log.append(f"cycle {cycle}: approved")
+                self._log(f"\n=== {task_id} DONE (${outcome.usd:.4f}) ===")
+                return outcome
 
             # Ran out of revision cycles.
             self.store.update_task(task_id, status="blocked",

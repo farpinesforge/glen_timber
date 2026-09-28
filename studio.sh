@@ -25,8 +25,8 @@
 # will ask you. Then plan again if there are still no tasks.
 #
 # Lines that look like this are status, not prompts:
-#   >> you --assign--> Studio Manager
-#   [Studio Manager] turn 1/8 — calling gpt-5.6-terra. Sit tight.
+#   >> you --assign--> Director
+#   [Director] turn 1/6 — calling gpt-5.6-terra. Sit tight.
 #
 # -----------------------------------------------------------------------------
 # Order (do not skip)
@@ -39,22 +39,28 @@
 #        Instant-ish. Read the report. Fix anything it flags.
 #
 #   3. ./studio.sh plan "one sentence, one outcome"
-#        SIT TIGHT (paid, Terra). Writes a proposed plan. Does not touch the game.
+#        SIT TIGHT (paid, Terra). The Director reviews the goal. No tasks yet.
 #        Example:  ./studio.sh plan "Keep the carpenter from walking off the dock"
 #
-#   4. Read the proposed tasks (files, "not", criteria).
+#   4. Read the Director's brief.
+#        YOUR TURN.
+#        If it is right:   ./studio.sh approve-direction
+#        If they pushed back and you still want it: same command (that is the override).
+#        Then SIT TIGHT while the Planner and Slicer write the board.
+#
+#   5. Read the proposed tasks (order, files, "not", criteria).
 #        YOUR TURN.
 #        If they look right:   ./studio.sh approve-plan
 #        If they look wrong:   do not approve. Tighten the goal and plan again.
 #
-#   5. ./studio.sh run
-#        SIT TIGHT (paid). One task: Lead → Programmer → QA → Manager.
+#   6. ./studio.sh run
+#        SIT TIGHT (paid). One task: Lead → Programmer → QA.
 #        Watch the lines. Do not type.
 #
-#   6. ./studio.sh play
+#   7. ./studio.sh play
 #        YOUR TURN. A window opens. You look. Close it when done.
 #
-#   7. Repeat 5–6 for the next approved task, or go back to 3 for a new goal.
+#   8. Repeat 6–7 for the next approved task, or go back to 3 for a new goal.
 #
 # Lost?  ./studio.sh            (prints where you are and the next safe command)
 #

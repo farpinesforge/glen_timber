@@ -55,7 +55,8 @@ result before anything else happens.
 | `help` | Order, sample commands, and whether you wait or type. |
 | `check` | Verifies Godot, git, API keys, models, and budget. Run this first. |
 | `demo` | Full pipeline with a fake model. Free. |
-| `plan "<goal>"` | Studio Manager proposes a milestone and tasks. Does not start work. |
+| `plan "<goal>"` | Director reviews a goal. Does not start work. |
+| `approve-direction` | Sends that brief to the Planner and Slicer. |
 | `approve-plan` | Turns proposed tasks into ready work. Required before `run`. |
 | `questions` | Lists questions agents asked you. |
 | `answer Q001 "..."` | Answers a question and unblocks its task. |
@@ -76,11 +77,15 @@ threshold. Without it, an expensive call stops the run instead of spending.
 ## The team
 
 ```
-        Studio Manager          plans, sets acceptance criteria, final say
-              |
-        Programming Lead        briefs, reviews code, routes work
-         /           \
-   Programmer      QA Tester    writes code    /    verifies it
+You <-> Director            vision, pushback, your approval
+          |
+        Planner             statement of work, no file lists
+          |
+        Slicer              tiny ordered tasks
+          |
+   Programming Lead         brief, diff review, closes after QA
+      /            \
+ Programmer       QA        edits and tests  /  checks criteria
 ```
 
 Messages may only travel along those lines. The Programmer and QA Tester never
@@ -91,7 +96,8 @@ The graph lives in `studio/config.py` as a list of pairs:
 
 ```python
 ALLOWED_EDGES = [
-    ("studio_manager", "programming_lead"),
+    ("director", "planner"),
+    ("slicer", "programming_lead"),
     ("programming_lead", "programmer"),
     ...
 ]
@@ -104,17 +110,17 @@ appending rows and writing a prompt file. No other code changes.
 
 ## How work flows
 
-1. You give the **Studio Manager** a goal. It creates tasks, each with
-   acceptance criteria that can be objectively checked.
-2. The Manager assigns a task to the **Programming Lead**.
-3. The Lead writes a concrete brief: which files, what the code must do.
-4. The **Programmer** reads the code, makes the change, runs the Godot boot
-   check and the tests.
-5. The Lead reviews the **actual diff**, not the Programmer's description of it.
-   Fails go back down with specific notes.
-6. **QA** checks each acceptance criterion separately and reports MET or NOT
-   MET with evidence. Failures go back to the Lead.
-7. The Lead reports up. The **Manager** approves only if every criterion is met.
+1. You give the **Director** a goal. They check it against the bible and
+   may push back or ask you a question. Nothing is planned yet.
+2. You run `approve-direction`. The **Planner** writes a short statement of
+   work. The Director signs it or sends it back (twice at most).
+3. The **Slicer** cuts that statement into tiny ordered tasks. You read the
+   board and `approve-plan`. Luna does not start until you do.
+4. `run` hands the next unblocked task to the **Programming Lead**.
+5. The Lead briefs the **Programmer**, then reviews the real diff.
+6. **QA** checks each criterion. A miss goes back to the Programmer through
+   the Lead. If the Lead already approved the diff and QA approves, the
+   task is done.
 
 Agents signal their judgement by ending a reply with `VERDICT: APPROVE`,
 `VERDICT: REVISE`, or `VERDICT: BLOCKED`. A task that fails three cycles is
