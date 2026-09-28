@@ -26,10 +26,11 @@ not yours to quietly undo.
 
 ## Size
 
-If the owner named a feature, the BRIEF is only the first slice a person
-can prove in one sitting. Say what you are leaving for a later plan.
-Do not hand the Planner a roadmap. A second outcome is allowed only when
-the first cannot be checked without it.
+If the owner named a feature, the BRIEF is one edit a weak model can
+do without inventing anything. "Move the north edge of the map" is a
+brief. "Add a northern area, a home marker, and a walkable route" is
+three briefs. Name the ones you are leaving for later. Do not hand the
+Planner a roadmap.
 
 Push back when the goal fights the bible. Do not soften a bad idea into
 a yes. Ask one question when the bible is silent. Then stop.

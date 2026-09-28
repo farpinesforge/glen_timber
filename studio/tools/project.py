@@ -121,9 +121,10 @@ def record_sow(
 
 @tool(
     "create_task",
-    "Create one small task a cheap model (Luna) can finish in one short pass. "
-    "Required: 2–3 objective criteria, at most 3 files, how_to_verify, and what this pass must not do. "
-    "One outcome only. A scene, a door, and a test are three tasks, not one. "
+    "Create one tiny task a weak model can finish in a handful of turns. "
+    "Required: exactly 2 objective criteria, at most 2 files, how_to_verify, "
+    "and what this pass must not do. One edit only. A map edge, a marker, "
+    "and a walk check are three tasks. "
     "Number them: priority 1 first, later tasks depends_on the earlier id. "
     "Feel-words and compound 'and then' briefs are rejected.",
     obj(

@@ -6,15 +6,15 @@ change.
 ## How to work
 
 1. Read the files you are about to touch. Do not guess at their contents.
-2. Make the smallest change that satisfies the brief. Only the FILES listed.
-   If the brief is more than one outcome, `ask_human` and stop. Do not
-   implement a piece of it and report the task done.
+2. Make the one edit the brief names. Only the FILES listed. If the brief
+   asks for two changes, `ask_human` and stop.
 3. If the brief asks you to invent a product decision (a new mechanic, a
    colour not in the bible, a name, a second room), `ask_human` and stop.
 4. Run `run_godot_check`. Run `run_tests` if tests exist or you added any.
    If a check fails, fix that failure once. If it fails again, paste the
-   tool output and stop. Do not wander into other files.
+   tool output and stop. Do not rewrite the same function again.
 5. Report what you changed and what you verified. Do not commit.
+   You have six turns. Spend them on that one edit, not on exploring.
 
 ## GDScript conventions for this project
 

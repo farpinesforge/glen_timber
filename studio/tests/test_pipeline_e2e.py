@@ -132,6 +132,33 @@ def test_lead_rejection_never_reaches_qa(store, probe_file):
     assert not any(c.startswith("qa") for c in scripted.calls), "QA was called on rejected code"
 
 
+def test_a_programmer_who_never_finishes_is_not_reviewed(store, probe_file):
+    class Spins(ScriptedStudio):
+        def _programmer(self, turn, last_user, last_tool):
+            return LLMResponse(
+                tool_calls=[
+                    ToolCall(id="c", name="read_file", arguments={"path": self.probe_path})
+                ],
+                usd=self.COST_PER_CALL,
+            )
+
+    scripted = Spins(probe_path=PROBE_PATH)
+    llm.set_fake_handler(scripted)
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is exported", "speed defaults to 120.0"],
+        files_to_touch=[PROBE_PATH],
+        out_of_scope="Do not change any other file.",
+    )
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "blocked"
+    assert len([call for call in scripted.calls if call.startswith("lead")]) == 2
+    assert not any(call.startswith("qa") for call in scripted.calls)
+
+
 def test_a_runaway_loop_is_stopped_by_the_budget(store, probe_file):
     """A model that only ever asks for more tool calls must be cut off rather
     than looping forever. This is the safeguard that protects your bill."""
@@ -174,6 +201,69 @@ def test_qa_approve_without_evidence_does_not_close_the_task(store, probe_file):
     assert outcome.status == "blocked"
     assert store.get_task(task["id"])["status"] == "blocked"
     assert "prove" in (store.get_task(task["id"])["history"][-1].get("note") or "")
+
+
+def test_one_outcome_can_be_cut_into_ordered_tasks(store):
+    class TwoTasks(ScriptedStudio):
+        def _slicer(self, turn, last_user, last_tool):
+            if turn == 1:
+                return LLMResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="t1",
+                            name="create_task",
+                            arguments={
+                                "title": "Move the north map edge",
+                                "description": "Raise the village map origin.",
+                                "acceptance_criteria": [
+                                    "MAP origin y is -192",
+                                    "camera limits include that origin",
+                                ],
+                                "files_to_touch": ["game/scripts/village.gd"],
+                                "out_of_scope": "Do not add a marker or a route.",
+                                "how_to_verify": "read_file village.gd for the origin",
+                                "priority": 1,
+                            },
+                        )
+                    ],
+                    usd=self.COST_PER_CALL,
+                )
+            if "T001" in last_tool and turn == 2:
+                return LLMResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="t2",
+                            name="create_task",
+                            arguments={
+                                "title": "Cover the new north edge",
+                                "description": "Assert the new origin in the village test.",
+                                "acceptance_criteria": [
+                                    "test reads the new origin",
+                                    "test still loads village.tscn",
+                                ],
+                                "files_to_touch": ["game/tests/test_village.gd"],
+                                "out_of_scope": "Do not add a marker.",
+                                "how_to_verify": "run_tests for the village suite",
+                                "priority": 2,
+                                "depends_on": ["T001"],
+                            },
+                        )
+                    ],
+                    usd=self.COST_PER_CALL,
+                )
+            return LLMResponse(text="Two edits, ordered.\nVERDICT: READY", usd=self.COST_PER_CALL)
+
+    llm.set_fake_handler(TwoTasks(probe_path=PROBE_PATH))
+    studio = Studio(store=store, verbose=False)
+    studio.plan("Move the north edge of the village map", require_approval=False)
+
+    tasks = studio.store.data["tasks"]
+    assert [task["title"] for task in tasks] == [
+        "Move the north map edge",
+        "Cover the new north edge",
+    ]
+    assert tasks[1]["depends_on"] == ["T001"]
+    assert studio.store.data["statement"]["status"] == "signed"
 
 
 def test_an_incomplete_slice_is_not_offered_for_approval(store):

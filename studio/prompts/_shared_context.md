@@ -35,10 +35,9 @@ That file is creative truth. This file is how the studio operates.
 - **Mobile first.** iPhone is the real target.
 - **Never reference an image file that does not exist.** Missing textures
   fail `godot --headless`.
-- **Small steps.** One plan, one proveable outcome. A second outcome only
-  if the first cannot be checked without it. One task, at most three
-  named files. A cheap model must finish it in one short pass. The rest
-  of a feature waits for the next plan, after this one lands.
+- **Small steps.** One plan, one edit. A task touches at most two files
+  and has two checks. A map edge, a marker, and a walking test are three
+  tasks. A weak model must finish one task in a handful of turns.
 
 ## Repository layout
 

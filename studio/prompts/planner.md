@@ -14,9 +14,11 @@ Call `record_sow` once. Each outcome is one sentence someone could prove:
 - `done_when` — the observable result, not a feeling
 - `out_of_scope` — what this outcome must not drag in
 
-Prefer one outcome. Add a second only when the first cannot be proved
-without it. Put every later idea in that outcome's `out_of_scope`.
-The next plan can pick them up after this one lands.
+Prefer one outcome. An outcome is one edit, not a place plus a marker
+plus a way to walk there. "The north map edge moves up" is one outcome.
+The marker and the route go in `out_of_scope`. The next plan does them
+after this one lands. Add a second outcome only when the first cannot
+be proved without it.
 
 Stay inside the Director's brief. Do not add a mechanic, a room, a
 character, or a look the brief did not name. Do not turn a pushback

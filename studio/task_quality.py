@@ -18,8 +18,9 @@ COMPOUND = re.compile(
     re.IGNORECASE,
 )
 
-MAX_FILES = 3
-MAX_CRITERIA = 3
+MAX_FILES = 2
+MAX_CRITERIA = 2
+MAX_TASKS_PER_OUTCOME = 3
 MAX_OUTCOMES = 2
 MAX_TITLE_WORDS = 12
 MAX_DONE_WORDS = 24
@@ -65,6 +66,20 @@ def sow_problems(
                 f"Outcome {index} done_when is a paragraph. One observable sentence."
             )
     return issues
+
+
+def slice_problems(task_count: int, outcome_count: int) -> list[str]:
+    """One outcome may become several tiny tasks. Fewer than one each is incomplete."""
+    if outcome_count < 1:
+        return ["No outcomes to slice."]
+    if task_count < outcome_count:
+        return ["Each outcome needs at least one task."]
+    if task_count > outcome_count * MAX_TASKS_PER_OUTCOME:
+        return [
+            f"At most {MAX_TASKS_PER_OUTCOME} tasks per outcome. "
+            "This slice is still a feature list."
+        ]
+    return []
 
 
 def drifted_paths(before: set[str], after: set[str], allowed: list[str]) -> list[str]:

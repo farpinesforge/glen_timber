@@ -28,7 +28,7 @@ from studio.agents import build_agent
 from studio.budget import ApprovalRequired, BudgetExceeded, BudgetGuard
 from studio.llm import LLMError
 from studio.state import Store
-from studio.task_quality import drifted_paths, qa_report_problems
+from studio.task_quality import drifted_paths, qa_report_problems, slice_problems
 from studio.tools.git import dirty_paths
 from studio.workflows.router import Router
 
@@ -204,12 +204,13 @@ class Studio:
         self.router.send("director", "slicer", "assign", "Slice the signed statement.")
         try:
             sliced = self.agents["slicer"].run(
-                "Cut the signed statement into one create_task per outcome, in order. "
-                "Each task: 2–3 criteria, at most 3 files, out_of_scope, and how_to_verify "
-                "naming run_tests, run_godot_check, or read_file. "
-                "First task priority 1 and no depends_on. Each later task depends_on "
-                "the id returned for the previous one. Do not merge outcomes. "
-                "If one outcome cannot fit, VERDICT: RESPLIT. Do not make it bigger.\n\n"
+                "Cut each outcome into the smallest tasks a weak model can finish. "
+                "One edit per task: exactly 2 criteria, at most 2 files, out_of_scope, "
+                "and how_to_verify naming run_tests, run_godot_check, or read_file. "
+                "A map-edge change, a marker, and a walk check are three tasks, ordered. "
+                "At most 3 tasks per outcome. First task priority 1 and no depends_on. "
+                "Each later task depends_on the previous id. Do not merge outcomes. "
+                "If it still will not fit, VERDICT: RESPLIT.\n\n"
                 + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
             )
         except (LLMError, BudgetExceeded) as exc:
@@ -219,7 +220,9 @@ class Studio:
 
         new_tasks = [t for t in self.store.data["tasks"] if t["id"] not in before_tasks]
         expected = len((self.store.data.get("statement") or {}).get("outcomes") or [])
-        if parse_verdict(sliced.text, default="") == "resplit" or len(new_tasks) != expected:
+        too_wide = bool(slice_problems(len(new_tasks), expected))
+        unfinished = sliced.stopped_reason == "max_turns"
+        if parse_verdict(sliced.text, default="") == "resplit" or too_wide or unfinished:
             drop_ids = {t["id"] for t in new_tasks}
             self.store.data["tasks"] = [t for t in self.store.data["tasks"] if t["id"] not in drop_ids]
             self.store.data["milestones"] = [
@@ -376,6 +379,22 @@ class Studio:
                 if self._block_if_asking(work, outcome, task_id):
                     return outcome
                 self.router.send("programmer", "programming_lead", "report", work.text, task_id)
+
+                if work.stopped_reason == "max_turns":
+                    notes = (
+                        "You used every turn and did not finish. "
+                        "Do the one edit in the brief, run the check, and report. "
+                        "Do not explore."
+                    )
+                    outcome.log.append(f"cycle {cycle}: Programmer used every turn")
+                    self.store.update_task(
+                        task_id, status="needs_revision",
+                        revision_count=task["revision_count"] + cycle,
+                        note="Programmer used every turn without finishing",
+                    )
+                    self.router.send("programming_lead", "programmer", "reject", notes, task_id)
+                    self._log("\nProgrammer did not finish. Not sending an unfinished diff to review.")
+                    continue
 
                 after_paths = dirty_paths()
                 if before_paths is not None and after_paths is not None:

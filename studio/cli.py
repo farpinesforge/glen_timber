@@ -273,7 +273,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     remaining = args.tasks
     for _ in range(4):
         _wait(
-            "One task is going through Lead → Programmer → QA → Manager. "
+            "One task is going through Lead → Programmer → QA. "
             "Watch the lines. Do not type until you see YOUR TURN or the summary."
         )
         batch = studio.run_next(limit=remaining)

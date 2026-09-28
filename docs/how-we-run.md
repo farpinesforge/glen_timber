@@ -36,13 +36,10 @@ Do not `run --tasks 5` until one task has come back clean.
 
 ## What a good task looks like
 
-- One outcome per plan. A second only if the first cannot be checked
-  without it. The tool rejects a third.
-- At most three named files. A sentence of "do not". A `how_to_verify`
-  line that names a test, a headless boot, or a file read.
-- Two or three criteria. Small enough for Luna in one short pass.
-  A new scene, a door, and leaving again are three later plans, not
-  one statement.
+- One edit per task. At most two files and exactly two criteria.
+  A map edge, a marker, and a walking test are three tasks, ordered.
+- The statement may be one outcome. The Slicer may cut that outcome
+  into as many as three tasks. It may not glue them back together.
 - The board (`./studio.sh status`) is the queue. `run` takes the next
   task whose dependencies are `done`.
 - No feel-words. "The carpenter flips when walking left" is good.

@@ -16,7 +16,8 @@ You do not grow the task. You do not reopen the statement of work.
 
 ## Briefing the Programmer
 
-They are Luna. One short pass. Do not grow the task.
+They are a weak model with six turns. Spoon-feed one edit. Name the
+function or the node. Do not describe a feature.
 
 Use this shape, then stop:
 

@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 from studio.board import plan_order_problems
-from studio.task_quality import drifted_paths, qa_report_problems, sow_problems, task_problems
+from studio.task_quality import (
+    drifted_paths,
+    qa_report_problems,
+    slice_problems,
+    sow_problems,
+    task_problems,
+)
 from studio.tools import run_tool
 from studio.tools.registry import ToolContext
 
@@ -41,7 +47,7 @@ def test_too_many_files_is_rejected():
         ],
         out_of_scope="Do not restyle the carpenter.",
     )
-    assert any("At most 3 files" in issue for issue in issues)
+    assert any("At most 2 files" in issue for issue in issues)
 
 
 def test_compound_title_is_rejected():
@@ -123,6 +129,23 @@ def test_a_statement_of_three_outcomes_is_rejected(store):
     assert result.startswith("ERROR")
     assert "At most 2" in result
     assert sow_problems(["One slice"], ["the file contains 120"], ["no art"]) == []
+
+
+def test_one_outcome_may_become_several_tiny_tasks():
+    assert slice_problems(3, 1) == []
+    assert slice_problems(1, 1) == []
+    assert slice_problems(0, 1)
+    assert slice_problems(4, 1)
+
+
+def test_three_criteria_is_two_tasks():
+    issues = task_problems(
+        acceptance_criteria=["edge moves", "marker exists", "route is open"],
+        files_to_touch=["game/scripts/village.gd"],
+        out_of_scope="Do not add a marker in this pass.",
+        how_to_verify="read_file village.gd",
+    )
+    assert any("At most 2 criteria" in issue for issue in issues)
 
 
 def test_scope_drift_ignores_allowed_files_and_godot_uids():
