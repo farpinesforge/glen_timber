@@ -117,6 +117,17 @@ def test_help_prints_the_studio_sh_playbook():
     assert args.func.__name__ == "cmd_help"
 
 
+def test_play_describes_the_task_just_run_even_if_it_stopped(store):
+    done = store.add_task("Forest scene", "d", ["scene exists", "trigger exists"])
+    store.update_task(done["id"], status="done")
+    stopped = store.add_task("South exit", "Wire it", ["gold box at the south edge", "scene changes"])
+    store.update_task(stopped["id"], status="blocked", note="Stopped after 1 attempts.")
+    store.get_task(stopped["id"])["updated_at"] = "2099-01-01T00:00:00+00:00"
+    task = guide.latest_to_play(store)
+    assert task["id"] == stopped["id"]
+    assert "gold box" in guide.look_for(task)
+
+
 def test_a_finished_task_says_what_to_check_before_play(store):
     task = store.add_task(
         "South exit",

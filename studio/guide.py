@@ -22,6 +22,18 @@ class NextStep:
     body: str
 
 
+def latest_to_play(store: Store) -> dict | None:
+    """The task the owner just ran, including one that stopped."""
+    ranked = [
+        task
+        for task in store.data["tasks"]
+        if task["status"] in ("done", "blocked", "needs_revision")
+    ]
+    if not ranked:
+        return None
+    return max(ranked, key=lambda task: task.get("updated_at") or "")
+
+
 def latest_done(store: Store) -> dict | None:
     done = [task for task in store.data["tasks"] if task["status"] == "done"]
     if not done:

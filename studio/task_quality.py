@@ -25,7 +25,7 @@ MAX_OUTCOMES = 2
 MAX_TITLE_WORDS = 12
 MAX_DONE_WORDS = 24
 MAX_CRITERION_WORDS = 18
-VERIFY_HINT = re.compile(r"run_tests|run_godot_check|read_file", re.IGNORECASE)
+VERIFY_HINT = re.compile(r"run_tests|run_godot_check|check_scene|read_file", re.IGNORECASE)
 MET_LINE = re.compile(r"(?<!NOT )MET\b")
 NOT_MET_LINE = re.compile(r"\bNOT MET\b", re.IGNORECASE)
 
@@ -97,12 +97,32 @@ def drifted_paths(before: set[str], after: set[str], allowed: list[str]) -> list
     return sorted(path for path in (after - before) if path not in ok)
 
 
+def _tokens(text: str) -> set[str]:
+    return {word for word in re.findall(r"[a-z0-9]+", text.lower()) if len(word) >= 4}
+
+
+def _line_names_criterion(line: str, criterion: str) -> bool:
+    needed = _tokens(criterion)
+    if not needed:
+        return False
+    return len(needed & _tokens(line)) >= min(3, len(needed))
+
+
 def qa_report_problems(text: str, criteria: list[str]) -> list[str]:
-    """An APPROVE with a missing or failed criterion is not a pass."""
+    """An APPROVE with a missing or failed criterion is not a pass.
+
+    A NOT MET line that does not name one of this task's criteria is ignored.
+    An old failing test is not a new criterion.
+    """
     needed = [c.strip() for c in criteria if str(c).strip()]
     issues: list[str] = []
-    if NOT_MET_LINE.search(text or ""):
-        issues.append("At least one criterion is NOT MET.")
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if not stripped or not NOT_MET_LINE.search(stripped):
+            continue
+        if any(_line_names_criterion(stripped, criterion) for criterion in needed):
+            issues.append(stripped[:200])
+            break
     met = len(MET_LINE.findall(text or ""))
     if met < len(needed):
         issues.append(
@@ -136,7 +156,8 @@ def task_problems(
             issues.append(f"Criterion is too long to check: {criterion!r}")
     if how_to_verify is not None and not VERIFY_HINT.search(how_to_verify):
         issues.append(
-            "how_to_verify must name run_tests, run_godot_check, or read_file."
+            "how_to_verify must name run_tests, run_godot_check, check_scene, "
+            "or read_file."
         )
     files = [f.strip() for f in (files_to_touch or []) if str(f).strip()]
     if not files:

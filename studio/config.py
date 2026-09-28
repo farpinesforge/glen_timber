@@ -53,10 +53,15 @@ WRITE_ALLOWED_DIRS = ["game", "docs"]
 # Never readable by agents, even though they sit inside the repo.
 READ_DENIED_NAMES = {".env", ".env.local", "secrets.json"}
 
-# Agents may read the bible; they may not rewrite the owner's creative brief.
-WRITE_DENIED_NAMES = {"game-bible.md"}
+# Agents may read the bible and the handbook; they may rewrite neither. The
+# creative brief and the build-and-verify rules are the owner's, not theirs.
+WRITE_DENIED_NAMES = {"game-bible.md", "godot-handbook.md"}
 
 BIBLE_PATH = DOCS_DIR / "game-bible.md"
+# How to implement and verify. Only the roles that touch code get it; the
+# planning roles do not write GDScript and would only pay for the tokens.
+HANDBOOK_PATH = DOCS_DIR / "godot-handbook.md"
+HANDBOOK_ROLES = ("programmer.md", "programming_lead.md", "qa_tester.md")
 
 # Product/feel decisions the owner must approve before work proceeds.
 # Technical choices (node types, file layout, tests) are not gated.
@@ -188,6 +193,7 @@ AGENTS: dict[str, AgentSpec] = {
             "edit_file",
             "run_tests",
             "run_godot_check",
+            "check_scene",
             "run_command",
             "git_status",
             "git_diff",
@@ -206,6 +212,7 @@ AGENTS: dict[str, AgentSpec] = {
             "list_files",
             "run_tests",
             "run_godot_check",
+            "check_scene",
             "git_diff",
             "ask_human",
         ],

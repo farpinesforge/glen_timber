@@ -432,9 +432,28 @@ def _godot_captured(extra: list[str]) -> tuple[int, str]:
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 
+def playable_scenes() -> list[str]:
+    """Scenes a player can be in. Reusable pieces are checked through them."""
+    parts = {"player.tscn", "enemy.tscn"}
+    return sorted(
+        f"res://scenes/{path.name}"
+        for path in (config.GAME_DIR / "scenes").glob("*.tscn")
+        if path.name not in parts
+    )
+
+
+def _print_godot_output(output: str) -> None:
+    from studio.tools.godot import BENIGN_PATTERNS
+
+    for line in output.splitlines():
+        if any(benign in line for benign in BENIGN_PATTERNS) or line.strip().startswith("at:"):
+            continue
+        print(line)
+
+
 def cmd_test(args: argparse.Namespace) -> int:
-    """Run the GDScript test suite and print only the parts that matter."""
-    from studio.tools.godot import BENIGN_PATTERNS, real_errors
+    """Run the GDScript tests, then prove every playable scene still works."""
+    from studio.tools.godot import real_errors
 
     _wait("Godot is running the GDScript tests. No API calls. Do not type.")
     if _godot_or_fail() is None:
@@ -442,11 +461,7 @@ def cmd_test(args: argparse.Namespace) -> int:
 
     _godot_captured(["--headless", "--import"])
     code, output = _godot_captured(["--headless", "--script", "res://tests/run_tests.gd"])
-
-    for line in output.splitlines():
-        if any(benign in line for benign in BENIGN_PATTERNS) or line.strip().startswith("at:"):
-            continue
-        print(line)
+    _print_godot_output(output)
 
     problems = real_errors(output)
     if problems:
@@ -455,13 +470,24 @@ def cmd_test(args: argparse.Namespace) -> int:
             print(f"  {problem}")
 
     passed = code == 0 and "TESTS FAILED" not in output and not problems
+
+    scenes = playable_scenes()
+    if scenes:
+        print("\nScene checks (a scene that boots is not a scene that works):")
+        scene_code, scene_output = _godot_captured(
+            ["--headless", "--script", "res://tests/check_scene.gd", "--", *scenes]
+        )
+        _print_godot_output(scene_output)
+        if scene_code != 0 or "SCENE CHECK FAILED" in scene_output:
+            passed = False
+
     return 0 if passed else 1
 
 
 def cmd_play(args: argparse.Namespace) -> int:
     """Open the game in a window. Close the window to stop."""
     store = Store()
-    done = guide.latest_done(store)
+    done = guide.latest_to_play(store)
     if done is not None:
         print(guide.look_for(done))
         print()

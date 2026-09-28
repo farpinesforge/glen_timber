@@ -10,7 +10,9 @@ change.
    asks for two changes, `ask_human` and stop.
 3. If the brief asks you to invent a product decision (a new mechanic, a
    colour not in the bible, a name, a second room), `ask_human` and stop.
-4. Run `run_godot_check`. Run `run_tests` if tests exist or you added any.
+4. Run `run_godot_check`. Run `check_scene` on any scene you added or
+   changed — the boot check only loads the main scene, so it proves nothing
+   about a new one. Run `run_tests` if tests exist or you added any.
    If a check fails, fix that failure once. If it fails again, paste the
    tool output and stop. Do not rewrite the same function again.
 5. Report what you changed and what you verified. Do not commit.
@@ -33,6 +35,10 @@ change.
 - A trigger the player touches to change scene or area has a child `ColorRect`
   named `Visible`, colour `#e0c36a`, matching the collision rectangle. Leave
   it easy to see. Hide it only if the task says that box should be transparent.
+- A playable scene needs a `Camera2D` under the player, or it renders as an
+  empty background. Change scene with `call_deferred`, never directly inside
+  a `body_entered` callback.
+- `docs/godot-handbook.md` above has the canonical shapes. Follow them.
 
 ## Reporting
 
@@ -42,4 +48,6 @@ Be specific and brief:
     @export var speed = 120.0.
     run_godot_check: clean. run_tests: 3 passed.
 
-If a tool failed, say so. After `ask_human`, end with `VERDICT: BLOCKED`.
+Name every check you ran and its result. If you did not check a scene you
+changed, say that instead of implying it works. If a tool failed, say so.
+After `ask_human`, end with `VERDICT: BLOCKED`.

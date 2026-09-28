@@ -32,10 +32,11 @@ class AgentResult:
 
 
 def load_prompt(filename: str) -> str:
-    """Bible, shared studio rules, then the role-specific prompt.
+    """Bible, studio rules, the Godot handbook, then the role-specific prompt.
 
     The bible goes first on purpose: it is the thing agents are most likely
-    to ignore if it is buried under operating instructions.
+    to ignore if it is buried under operating instructions. The handbook goes
+    only to the roles that write or verify code.
     """
     path = PROMPT_DIR / filename
     if not path.exists():
@@ -50,6 +51,8 @@ def load_prompt(filename: str) -> str:
     shared = PROMPT_DIR / "_shared_context.md"
     if shared.exists():
         parts.append(shared.read_text(encoding="utf-8"))
+    if filename in config.HANDBOOK_ROLES and config.HANDBOOK_PATH.exists():
+        parts.append(config.HANDBOOK_PATH.read_text(encoding="utf-8"))
     parts.append(path.read_text(encoding="utf-8"))
     return "\n\n".join(parts)
 

@@ -28,7 +28,7 @@ from studio.agents import build_agent
 from studio.budget import ApprovalRequired, BudgetExceeded, BudgetGuard
 from studio.llm import LLMError
 from studio.state import Store
-from studio.task_quality import drifted_paths, qa_report_problems, slice_problems
+from studio.task_quality import NOT_MET_LINE, drifted_paths, qa_report_problems, slice_problems
 from studio.tools.git import dirty_paths
 from studio.workflows.router import Router
 
@@ -49,6 +49,15 @@ def _first_line(text: str) -> str:
         if stripped and not stripped.upper().startswith("VERDICT"):
             return stripped[:200]
     return "see the task history"
+
+
+def _problem_line(text: str) -> str:
+    """The line that says what failed. A passed check is not the problem."""
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if stripped and NOT_MET_LINE.search(stripped):
+            return stripped[:200]
+    return _first_line(text)
 
 
 @dataclass
@@ -537,11 +546,11 @@ class Studio:
                 contradicted = self._qa_verdict_contradicts(qa.text, task["acceptance_criteria"])
                 if self._qa_code_failed(qa.text, task["acceptance_criteria"]):
                     notes = qa.text
-                    outcome.log.append(f"Attempt {cycle}: QA found a problem — {_first_line(qa.text)}")
+                    outcome.log.append(f"Attempt {cycle}: QA found a problem — {_problem_line(qa.text)}")
                     self.store.update_task(
                         task_id, status="needs_revision",
                         revision_count=task["revision_count"] + cycle,
-                        note=f"Attempt {cycle}: QA found a problem. {_first_line(qa.text)}",
+                        note=f"Attempt {cycle}: QA found a problem. {_problem_line(qa.text)}",
                     )
                     self.router.send("programming_lead", "programmer", "reject", qa.text, task_id)
                     continue
@@ -568,7 +577,7 @@ class Studio:
                 return outcome
 
             # Ran out of attempts.
-            problem = _first_line(notes) if notes else "the last attempt did not pass"
+            problem = _problem_line(notes) if notes else "the last attempt did not pass"
             self.store.update_task(
                 task_id, status="blocked",
                 note=(

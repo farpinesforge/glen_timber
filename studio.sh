@@ -93,7 +93,7 @@
 #   task T001           WAIT. Paid. One named task.
 #   play                YOU. Game window. Close it to stop.
 #   edit                YOU. Godot editor.
-#   test                WAIT. Godot tests. No API calls.
+#   test                WAIT. Godot tests + scene checks. No API calls.
 #   status / show / graph   YOU. Instant. Read-only.
 #   questions           YOU. Instant. Lists parked questions.
 #   answer Q001 "..."   YOU. Instant. Unblocks a task.

@@ -13,6 +13,16 @@ that keeps a long unsupervised run from making a mess.
 A Cursor rule does **not** automatically apply to `studio.sh` agents. If a
 rule should bind them too, put it in `studio/prompts/_shared_context.md`.
 
+## The two documents agents cannot write
+
+`docs/game-bible.md` is what the game is. `docs/godot-handbook.md` is how it
+gets built and proved in Godot: the definition of done, collision layers,
+canonical scene shapes, and what each check can and cannot prove. Both are
+yours. Agents read them and may only propose changes through `ask_human`.
+
+The handbook goes to the Lead, Programmer, and QA. The planning roles do not
+write GDScript, so they do not carry it.
+
 Run `./studio.sh` with no arguments any time. It looks at the board and
 prints the next safe command. It will not start a plan or a paid run.
 
@@ -66,5 +76,9 @@ played, and later plans follow that note. It does not start the run.
 
 A file edited outside the task list is sent back without another review.
 QA cannot close a task unless every criterion has its own MET line.
+`./studio.sh test` runs the GDScript suite and then loads every playable
+scene to prove a camera follows the player, the player starts on screen, and
+triggers can detect them. The boot check only ever loads the main scene, so
+that scene pass is the only thing that covers a new area.
 `./studio.sh withdraw Q002` takes back one answer so the next plan does
 not follow it. Other answers stay.

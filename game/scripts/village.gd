@@ -17,6 +17,7 @@ const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 
 @export var show_collision_paint: bool = false
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -29,8 +30,11 @@ func _ready() -> void:
 
 
 func _on_south_exit_body_entered(body: Node2D) -> void:
-	if body == $Player:
-		get_tree().change_scene_to_file("res://scenes/forest.tscn")
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	# Freeing the player inside body_entered removes a physics body mid-callback.
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/forest.tscn")
 
 
 func camera_limits() -> Rect2:

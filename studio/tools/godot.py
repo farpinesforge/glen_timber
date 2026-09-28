@@ -1,8 +1,12 @@
 """Running Godot from the command line.
 
-Two capabilities agents need:
+Three capabilities agents need:
   - run_godot_check: does the project still boot without script or scene errors?
   - run_tests:       does the GDScript test suite pass?
+  - check_scene:     is one named scene actually playable?
+
+run_godot_check only boots the main scene, so a side scene can be broken and
+still pass it. check_scene is what covers a scene the main scene links to.
 
 Both run headless so they work over SSH, in CI, and while you are doing
 something else. Godot reports many failures on stderr while still exiting 0,
@@ -91,6 +95,50 @@ def run_godot_check(ctx: ToolContext) -> str:
         detail = "Errors found:\n" + "\n".join(f"  {p}" for p in problems[:20])
         return format_result("godot --headless (boot check)", 1, f"{detail}\n\nFull output:\n{output}")
     return format_result("godot --headless (boot check)", code, "Project booted cleanly.")
+
+
+SCENE_CHECKER = "res://tests/check_scene.gd"
+
+
+@tool(
+    "check_scene",
+    "Load one scene headlessly and prove it is playable: a camera follows the "
+    "player, the player starts inside the play area, triggers can detect the "
+    "player, and every scene it loads exists. The boot check only covers the "
+    "main scene, so use this on any scene you added or changed.",
+    obj(
+        {
+            "path": {
+                "type": "string",
+                "description": "Scene to check, e.g. res://scenes/forest.tscn.",
+            }
+        },
+        required=["path"],
+    ),
+)
+def check_scene(ctx: ToolContext, path: str) -> str:
+    if not godot_available():
+        return f"ERROR: Godot not found at {config.GODOT_BIN}. Set GODOT_BIN to its path."
+
+    checker = config.GAME_DIR / "tests" / "check_scene.gd"
+    if not checker.exists():
+        return "ERROR: no scene checker at game/tests/check_scene.gd."
+
+    target = path.strip()
+    if not target.startswith("res://"):
+        target = "res://" + target.removeprefix("game/").lstrip("/")
+    if not target.endswith(".tscn"):
+        return f"ERROR: {target} is not a .tscn scene path."
+
+    _godot(["--import"], timeout=180)
+    code, output = _godot(["--script", SCENE_CHECKER, "--", target], timeout=180)
+
+    signal = "\n".join(
+        line for line in output.splitlines()
+        if not any(benign in line for benign in BENIGN_PATTERNS) and not line.strip().startswith("at:")
+    )
+    passed = code == 0 and "SCENE CHECK FAILED" not in output
+    return format_result(f"godot --script check_scene.gd -- {target}", 0 if passed else 1, signal)
 
 
 @tool(

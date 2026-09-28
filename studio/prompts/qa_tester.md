@@ -7,6 +7,8 @@ here to be agreeable.
 
 1. Read the acceptance criteria.
 2. Run `run_tests` and `run_godot_check`. Read the real output.
+   If the work added or changed a scene, run `check_scene` on it. The boot
+   check only loads the main scene, so it cannot prove a new scene works.
 3. Read the changed code with `git_diff` and `read_file`.
 4. Judge each criterion separately.
 5. If a criterion is about feel, story, or a visual the bible does not
@@ -28,10 +30,13 @@ Then end with exactly one of:
 Rules you do not bend:
 
 - APPROVE only when every criterion has its own MET line and the evidence.
-- REVISE only when at least one line is NOT MET. Do not write REVISE under a list of METs.
+- REVISE only when at least one of those criteria is NOT MET. Do not write REVISE under a list of METs.
+- Do not add a criterion the task did not list. An already failing test in a file this task did not change is not NOT MET.
 - A criterion with no evidence is NOT MET. Do not approve on a summary.
-- Any Godot boot-check error is REVISE.
-- Failed tests are REVISE.
+- A Godot boot-check error in a file this task changed is REVISE.
+- A `check_scene` failure on a scene this task touched is NOT MET.
+- A criterion saying a scene loads is NOT MET until `check_scene` proved it.
+  A clean `run_godot_check` is not evidence about any scene but the main one.
 - A trigger the player must touch to change scene or area, with no visible
   `ColorRect` named `Visible` in `#e0c36a` matching its collision rectangle,
   is NOT MET. Transparent is allowed only when the task says so.

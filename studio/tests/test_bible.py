@@ -35,6 +35,39 @@ def test_every_role_prompt_includes_the_bible():
         assert "ask_human" in text
 
 
+def test_only_the_roles_that_touch_code_carry_the_godot_handbook():
+    """Planning roles do not write GDScript; the handbook is not free."""
+    for filename in ("programmer.md", "programming_lead.md", "qa_tester.md"):
+        text = load_prompt(filename)
+        assert "Godot agent handbook" in text, filename
+        assert "check_scene" in text, filename
+    for filename in ("director.md", "planner.md", "slicer.md"):
+        assert "Godot agent handbook" not in load_prompt(filename), filename
+
+
+def test_the_handbook_tells_agents_what_each_check_cannot_prove():
+    text = config.HANDBOOK_PATH.read_text(encoding="utf-8")
+    assert "loads only the main scene" in text.lower()
+    assert "call_deferred" in text
+    assert "collision_mask = 2" in text
+    # It must not hand a weak model an architecture for undecided scope.
+    assert "ask, do not invent" in text.lower()
+
+
+def test_agents_cannot_rewrite_the_handbook(store):
+    """The build-and-verify rules are the owner's, like the bible."""
+    with pytest.raises(SandboxError, match="owned by the human"):
+        resolve_path("docs/godot-handbook.md", for_write=True)
+
+    result = run_tool(
+        "write_file",
+        ToolContext(store=store, agent="programmer"),
+        {"path": "docs/godot-handbook.md", "content": "We use Unity now."},
+    )
+    assert "ERROR" in result
+    assert "Unity" not in config.HANDBOOK_PATH.read_text(encoding="utf-8")
+
+
 def test_agents_cannot_rewrite_the_bible(store):
     with pytest.raises(SandboxError, match="owned by the human"):
         resolve_path("docs/game-bible.md", for_write=True)

@@ -184,7 +184,7 @@ def record_sow(
             },
             "how_to_verify": {
                 "type": "string",
-                "description": "The check QA must run: run_tests, run_godot_check, or read_file, and what passing looks like.",
+                "description": "The check QA must run: run_tests, run_godot_check, check_scene, or read_file, and what passing looks like.",
             },
             "priority": {
                 "type": "integer",

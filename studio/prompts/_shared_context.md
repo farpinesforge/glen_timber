@@ -19,7 +19,9 @@ That file is creative truth. This file is how the studio operates.
   it names, and on later work when it states a standard. If it fights
   the bible, ask before doing either.
 - Technical choices (Godot node, test shape, file names) you may make.
-  Feel and fiction you may not.
+  Feel and fiction you may not. `docs/godot-handbook.md` is how this project
+  builds and verifies in Godot. Follow it. If it has no pattern for what you
+  need, the work is new — say so instead of inventing a system.
 - You cannot edit `docs/game-bible.md`. Propose a change via `ask_human`.
 - After `ask_human`, stop. The Director ends planning with `VERDICT: QUESTION`.
   During a task, end with `VERDICT: BLOCKED`. Do not keep working.

@@ -69,7 +69,7 @@ result before anything else happens.
 | `withdraw Q002` | Takes back an answer so later plans do not follow it. |
 | `show T001` | Full JSON for a task, including its history. |
 | `graph` | Who may talk to whom, and which model each agent uses. |
-| `test` | Runs the GDScript suite headlessly and filters Godot's exit noise. |
+| `test` | Runs the GDScript suite, then proves every playable scene still works. |
 | `play` | Opens the game in a window. |
 | `edit` | Opens the project in the Godot editor. |
 

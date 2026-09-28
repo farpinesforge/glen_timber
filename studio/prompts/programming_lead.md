@@ -41,6 +41,11 @@ Call `git_diff` and read what actually changed. Check:
 - Does gameplay go through InputSource?
 - If an Area2D must notice the player, its collision_mask is 2. The player
   body is layer 2. Mask 1 never fires.
+- A scene the task added or changed must have been through `check_scene`.
+  `run_godot_check` only loads the main scene. A new scene it never opened
+  is unverified, however clean the boot looked.
+- A playable scene has a `Camera2D` under the player and starts the player
+  inside the play area. Without both, it renders as an empty background.
 - A scene or area trigger has a visible `ColorRect` named `Visible`, colour
   `#e0c36a`, matching its collision rectangle. Reject a hidden trigger unless
   the task says that box should be transparent.

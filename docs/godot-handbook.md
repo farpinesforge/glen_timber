@@ -1,0 +1,229 @@
+# Godot agent handbook
+
+How to build and verify this game in Godot 4.7.2. The **game bible** decides
+what the game is. This file decides how it gets implemented and proved.
+
+When the two disagree, the bible wins and you `ask_human`.
+
+This describes what this project actually has. It is not a Godot tutorial.
+If you need a pattern that is not here, that is a sign the work is new — say
+so rather than inventing a system the project has never used.
+
+## Definition of done
+
+A task is done when all of this is true. Writing code is step 4 of 9.
+
+1. Read the task, then read the files it names before you change them.
+2. Reuse what is there. A second way to do something already solved is a bug.
+3. Make the smallest change that satisfies the acceptance criteria.
+4. Do not touch a file the task did not list.
+5. Run `run_godot_check`. The project must boot.
+6. Run `check_scene` on every scene you added or changed.
+7. Run `run_tests`. Compare failures against the ones that were already there.
+8. Read the console output. A pass with errors printed is not a pass.
+9. Report the files you changed, the checks you ran, and what is still wrong.
+
+Never report success because the edit applied. An edit that applies and a
+game that works are different claims.
+
+## What each check actually proves
+
+This matters more than any other section. These three are not
+interchangeable, and picking the wrong one is how broken work ships.
+
+| Check | Proves | Does not prove |
+| --- | --- | --- |
+| `run_godot_check` | The project boots and the **main scene** loads. | That any other scene works. It never loads them. |
+| `check_scene <path>` | That one scene is playable: a camera follows the player, the player starts inside the play area, triggers can detect the player, and the scenes it links to exist. | That gameplay is fun or that art is right. |
+| `run_tests` | The GDScript suite in `game/tests/` passes. | Anything with no test written for it. |
+
+A scene that is not the main scene is only covered by `check_scene`. Because
+the boot check loads only the main scene, a new area, room, or screen that
+you never passed to `check_scene` is unverified, and you must say so rather
+than claiming it loads.
+
+Some tests were already failing before your task. Run the suite, and if a
+failure is in a file your task did not touch, report it as pre-existing. Do
+not try to fix it; that is another task.
+
+## Project facts
+
+- Godot 4.7.2. Renderer `mobile`. Main scene `res://scenes/village.tscn`.
+- Design size 640×360, stretch `canvas_items`, aspect `expand`. Phones fill
+  the screen and show extra width, so nothing may depend on an exact width.
+- `textures/canvas_textures/default_texture_filter=0` is nearest-neighbour.
+  Pixel art must stay unfiltered. Do not enable smoothing.
+- Autoload `InputSource` (`res://scripts/input_source.gd`). Gameplay reads
+  `InputSource`, never `Input` directly, so touch and keyboard stay equal.
+- Input actions that exist: `move_up`, `move_down`, `move_left`,
+  `move_right`, `attack`. Referring to an action that is not in
+  `project.godot` fails at runtime, not at parse time.
+
+### Collision layers
+
+| Layer | Bit | What is on it |
+| --- | --- | --- |
+| 1 | 1 | World solids: map-edge walls, `CollisionTiles`. |
+| 2 | 2 | The player body. |
+| 3 | 4 | Things a weapon may hit. |
+| 4 | 8 | The weapon hitbox. |
+
+The player is `collision_layer = 2`, `collision_mask = 1`: it lives on layer
+2 and collides with world solids. **An `Area2D` that must notice the player
+sets `collision_mask = 2`.** Mask 1 is the single most repeated bug in this
+project; it parses, boots, and silently never fires.
+
+Visible size is not collision size. A tall tree blocks at its trunk, not its
+canopy. A house blocks at its walls.
+
+### Where files go
+
+```
+game/
+  assets/backgrounds/   painted maps
+  assets/sprites/       character and object art
+  scenes/               .tscn, one per screen or reusable object
+  scripts/              .gd, named to match its scene
+  tests/                test_*.gd, plus the runners
+```
+
+A scene's script is `game/scripts/<same name>.gd`. Do not nest deeper
+without being told to.
+
+## Canonical shapes
+
+### A world scene
+
+Every playable area follows this. The forest shipped without a camera and
+rendered as an empty grey screen, which is why the camera is not optional.
+
+```
+Forest                      Node2D, script res://scripts/forest.gd
+  Player                    instance of res://scenes/player.tscn
+    Camera2D                a camera lives under the player so it follows
+  NorthExitTrigger          Area2D, collision_mask = 2
+    CollisionShape2D        RectangleShape2D
+    Visible                 ColorRect, #e0c36a, same rectangle
+```
+
+The root carries `metadata/area_size` as a `Vector2` so the camera and
+`check_scene` agree on how big the area is.
+
+### Camera
+
+A scene larger than the 640×360 screen needs a camera. A fixed single-screen
+room is already fully visible and does not.
+
+- One `Camera2D`, under the player, so the view follows.
+- Set limits from the area size in `_ready()` and call `make_current()`.
+- `position_smoothing_enabled = true`, speed `8.0`.
+
+```gdscript
+func _ready() -> void:
+	var cam := $Player/Camera2D as Camera2D
+	var size: Vector2 = get_meta("area_size", Vector2(960, 1440))
+	cam.limit_left = 0
+	cam.limit_top = 0
+	cam.limit_right = int(size.x)
+	cam.limit_bottom = int(size.y)
+	cam.make_current()
+```
+
+A scene bigger than one screen with no enabled camera renders as background
+only. The player is still there; you just cannot see anything. `check_scene`
+fails this.
+
+### A trigger the player walks into
+
+```
+SouthExitTrigger            Area2D
+  collision_layer = 0       it is not a solid
+  collision_mask = 2        it watches the player's layer
+  monitoring = true
+  CollisionShape2D          RectangleShape2D
+  Visible                   ColorRect, #e0c36a, matching rectangle, z_index 2
+```
+
+`Visible` is a testing aid the owner asked for. Give the `ColorRect` the same
+rectangle as the collision shape and `mouse_filter = 2`. Make it transparent
+only when the task explicitly says to.
+
+### Changing scene
+
+Connect in `_ready()`, guard against re-entry, and **defer the actual
+change**. Calling `change_scene_to_file` directly inside `body_entered` frees
+a physics body in the middle of a physics callback, which Godot warns about
+and which can misbehave.
+
+```gdscript
+var _leaving: bool = false
+
+func _ready() -> void:
+	$SouthExitTrigger.body_entered.connect(_on_south_exit_body_entered)
+
+func _on_south_exit_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/forest.tscn")
+```
+
+`change_scene_to_file` replaces the whole scene. Nothing carries over. Where
+the player lands is wherever that scene's `Player` node sits. Spawn points
+tied to which entrance was used are **not built**; if a task needs the player
+to arrive somewhere specific, `ask_human` before inventing a system.
+
+## Lifecycle
+
+- `_ready()` runs once, after the node and its children are in the tree.
+- `_process(delta)` runs per drawn frame. Frame rate varies.
+- `_physics_process(delta)` runs at a fixed rate. Movement and collision go
+  here so behaviour does not change with frame rate.
+- `queue_free()` removes a node safely at the end of the frame. `free()` is
+  immediate and unsafe during callbacks.
+- `@onready var x := $Path` resolves when the node enters the tree. A plain
+  `var x := $Path` at class scope runs too early and returns null.
+- Anything that mutates the physics world from inside a physics signal should
+  go through `call_deferred`.
+
+## Reading Godot output
+
+Godot exits 0 in plenty of failing cases, so read the text, not just the code.
+
+| What you see | What it means |
+| --- | --- |
+| `Parse Error` | GDScript will not compile. Nothing ran. |
+| `Invalid get index 'x' on base: 'Nil'` | A node path returned null. Usually a renamed node or `$Path` read before `_ready`. |
+| `Cannot open file` / missing resource | A `res://` path points at a file that does not exist. |
+| `Removing a CollisionObject node during a physics callback` | Something freed a body inside a physics signal. Use `call_deferred`. |
+| `RIDs were leaked` / `ObjectDB instances were leaked` at exit | Shutdown noise in headless runs. Not your bug. |
+
+A scene that boots is not a scene that works. Most failures in this project
+so far printed nothing at all.
+
+## Not decided — ask, do not invent
+
+The bible leaves these open. There is no pattern here to copy because the
+project has deliberately not built one. Adding any of them without being
+asked is inventing scope:
+
+inventory, save and load, tool selection or tool UI, dialogue, NPC
+behaviour, farming, crafting, combat beyond what exists, day/night,
+`AnimatedSprite2D` walk cycles, `TileSet` terrain painting, and menus.
+
+If a task seems to need one, `ask_human` and stop.
+
+Do not redraw `assets/sprites/player_facing.png`. Do not infer collision from
+the colours in a painted background; the owner paints `CollisionTiles`.
+
+## Reference
+
+- Godot 4.7 docs — https://docs.godotengine.org/en/4.7/
+- Class reference — https://docs.godotengine.org/en/4.7/classes/
+- GDScript basics — https://docs.godotengine.org/en/4.7/tutorials/scripting/gdscript/gdscript_basics.html
+- Key concepts, nodes and scenes — https://docs.godotengine.org/en/4.7/getting_started/introduction/key_concepts_overview.html
+- CharacterBody2D movement — https://docs.godotengine.org/en/4.7/tutorials/physics/using_character_body_2d.html
+- Input handling — https://docs.godotengine.org/en/4.7/tutorials/inputs/
+- TileMapLayer — https://docs.godotengine.org/en/4.7/classes/class_tilemaplayer.html
+- Multiple resolutions and pixel art — https://docs.godotengine.org/en/4.7/tutorials/rendering/multiple_resolutions.html
+- Command line and headless — https://docs.godotengine.org/en/4.7/tutorials/editor/command_line_tutorial.html

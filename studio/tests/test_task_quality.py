@@ -166,3 +166,38 @@ def test_qa_cannot_pass_without_one_met_per_criterion():
         "- speed is exported: MET (read_file)\n- speed defaults to 120.0: MET (read_file)\n",
         ["speed is exported", "speed defaults to 120.0"],
     )
+
+
+def test_an_unrelated_failing_test_is_not_a_failed_criterion():
+    criteria = [
+        "village.tscn contains a named south exit trigger",
+        "Entering the south trigger changes the scene to forest.tscn",
+    ]
+    text = (
+        "- village.tscn contains a named south exit trigger: MET (SouthExitTrigger)\n"
+        "- Entering the south trigger changes the scene to forest.tscn: MET "
+        "(change_scene_to_file forest.tscn)\n"
+        "- test suite passes: NOT MET (test_northern_route_is_walkable failed)\n"
+        "VERDICT: REVISE\n"
+    )
+    assert not qa_report_problems(text, criteria)
+
+
+def test_the_owner_facing_problem_is_the_failed_line_not_a_pass():
+    from studio.workflows.pipeline import _problem_line
+
+    text = (
+        "- south exit trigger: MET (the node exists)\n"
+        "- test suite passes: NOT MET (northern route failed)\n"
+        "VERDICT: REVISE\n"
+    )
+    assert "northern route failed" in _problem_line(text)
+
+
+def test_a_named_criterion_that_is_not_met_still_fails():
+    text = "- Entering the south trigger changes the scene to forest.tscn: NOT MET (no call)\n"
+    issues = qa_report_problems(
+        text,
+        ["Entering the south trigger changes the scene to forest.tscn", "trigger is named"],
+    )
+    assert any("NOT MET" in issue for issue in issues)
