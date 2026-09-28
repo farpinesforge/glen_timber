@@ -73,6 +73,7 @@ func _check_scene(path: String) -> void:
 	if player != null:
 		_check_camera(scene, player)
 		_check_player_inside_area(scene, player)
+		_check_player_clear_of_triggers(scene, player)
 	_check_triggers(scene)
 
 	scene.queue_free()
@@ -136,6 +137,41 @@ func _check_player_inside_area(scene: Node, player: Node2D) -> void:
 		"the player starts inside the play area",
 		"player is at %s, outside %s, so it is off screen on load" % [player.position, area]
 	)
+
+
+func _check_player_clear_of_triggers(scene: Node, player: Node2D) -> void:
+	## A player who spawns on an exit is sent straight back out. Two areas
+	## that do this to each other bounce the player between them forever.
+	for node in _walk(scene):
+		if not (node is Area2D) or node.owner != scene:
+			continue
+		if not _looks_like_a_trigger(node.name):
+			continue
+		var shape := _rect_of(node)
+		if shape == Rect2():
+			continue
+		var label := "the player does not start on %s" % node.name
+		if shape.has_point(player.position):
+			_fail(
+				label,
+				"the player spawns inside %s at %s, so entering this scene "
+					% [node.name, player.position]
+				+ "fires the exit immediately"
+			)
+		else:
+			_ok(label)
+
+
+func _rect_of(area: Area2D) -> Rect2:
+	for child in area.get_children():
+		if not (child is CollisionShape2D):
+			continue
+		var box := child.shape as RectangleShape2D
+		if box == null:
+			continue
+		var centre: Vector2 = area.position + child.position
+		return Rect2(centre - box.size * 0.5, box.size)
+	return Rect2()
 
 
 func _check_triggers(scene: Node) -> void:

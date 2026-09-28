@@ -7,12 +7,39 @@ extends RefCounted
 ## and runs them. This file is deliberately not named `test_*` so the runner
 ## does not try to execute the base class itself.
 ##
-## Note: autoloads such as `InputSource` are NOT available under
-## `godot --script`, because that replaces the main loop. Instantiate what you
-## need directly, e.g. `load("res://scripts/input_source.gd").new()`.
+## A test may `await`. Nothing physical happens inside the runner's first
+## call, so a signal such as `body_entered` will not have fired yet. To test
+## real behaviour, add the scene to the tree and let frames run:
+##
+##     func test_walking_south_leaves_the_village() -> void:
+##         var village := await in_tree(load("res://scenes/village.tscn"))
+##         village.get_node("Player").position = Vector2(512, 384)
+##         await physics_frames(2)
+##         assert_true(..., "the exit fired")
+##
+## Autoloads such as `InputSource` ARE available under `godot --script`.
 
 var failures: Array[String] = []
 var assertions: int = 0
+
+
+func tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func physics_frames(count: int = 1) -> void:
+	## Let the physics server tick. Signals fire between frames, not inside
+	## the call that set them up.
+	for _i in count:
+		await tree().physics_frame
+
+
+func in_tree(packed: PackedScene) -> Node:
+	## Instantiate a scene, put it in the tree, and let _ready settle.
+	var scene := packed.instantiate()
+	tree().root.add_child(scene)
+	await physics_frames(1)
+	return scene
 
 
 func assert_true(condition: bool, message: String) -> void:

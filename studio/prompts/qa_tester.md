@@ -33,6 +33,8 @@ Rules you do not bend:
 - REVISE only when at least one of those criteria is NOT MET. Do not write REVISE under a list of METs.
 - Do not add a criterion the task did not list. An already failing test in a file this task did not change is not NOT MET.
 - A criterion with no evidence is NOT MET. Do not approve on a summary.
+- Write the criterion's own words on its line. A line QA invents, or one too
+  short to match any criterion, is not counted.
 - A Godot boot-check error in a file this task changed is REVISE.
 - A `check_scene` failure on a scene this task touched is NOT MET.
 - A criterion saying a scene loads is NOT MET until `check_scene` proved it.

@@ -16,11 +16,15 @@ func _village_scene() -> Node:
 
 
 func _scene_in_tree() -> Node:
+	## Awaits a physics frame on purpose. `test_move` asks the physics server
+	## about a body, and the server does not know the body exists until it has
+	## ticked once. Without this the route check fails unless some earlier test
+	## happened to run a frame first.
 	var scene := _village_scene()
 	if scene == null:
 		return null
-	var tree := Engine.get_main_loop() as SceneTree
-	tree.root.add_child(scene)
+	tree().root.add_child(scene)
+	await physics_frames(1)
 	return scene
 
 
@@ -43,7 +47,7 @@ func test_northern_area_extends_village_bounds() -> void:
 
 
 func test_farmer_home_marker_is_in_northern_area() -> void:
-	var village := _scene_in_tree()
+	var village := await _scene_in_tree()
 	if village == null:
 		return
 	assert_true(village.get_node_or_null("NorthernArea") != null, "NorthernArea is scene-owned")
@@ -54,7 +58,7 @@ func test_farmer_home_marker_is_in_northern_area() -> void:
 
 
 func test_northern_route_is_walkable() -> void:
-	var village := _scene_in_tree()
+	var village := await _scene_in_tree()
 	if village == null:
 		return
 	assert_true(village.northern_route_is_walkable(), "player-sized route crosses north without CollisionTiles blocking it")

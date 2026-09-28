@@ -17,7 +17,15 @@ check are three tasks. They are not one task.
   rectangle. Do not ask for a transparent trigger unless the owner did.
 - Exactly 2 criteria. One sentence each. Both about that same edit.
 - At most 2 files in `files_to_touch`. The file and its test, or one scene.
-- `how_to_verify` names `run_tests`, `run_godot_check`, or `read_file`
+- `how_to_verify` names a check that can actually prove this task:
+  - `check_scene res://scenes/<name>.tscn` for anything about one scene.
+    `run_godot_check` only ever loads the main scene, so do not ask it to
+    prove a different scene loads. It cannot.
+  - `run_tests` for behaviour. A test may walk the player into a trigger
+    and watch it fire, so "entering X does Y" is testable, not just readable.
+  - `run_godot_check` for "the project still boots".
+  - `read_file` only for something visible in the text of a file.
+  Never ask for a check the named tool cannot perform.
 - `out_of_scope` says what the other tasks will do later, so this pass
   does not do them
 - At most 3 tasks for one outcome

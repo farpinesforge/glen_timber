@@ -168,6 +168,28 @@ def test_qa_cannot_pass_without_one_met_per_criterion():
     )
 
 
+def test_the_boot_check_cannot_be_asked_to_prove_a_named_scene():
+    """T007 shipped unverified because its how_to_verify asked the boot check
+    to load forest.tscn, which it never opens."""
+    issues = task_problems(
+        acceptance_criteria=["forest.tscn exists", "it has a north trigger"],
+        files_to_touch=["game/scenes/forest.tscn"],
+        out_of_scope="Do not wire the village.",
+        how_to_verify="run_godot_check: the project parses and loads game/scenes/forest.tscn.",
+    )
+    assert any("check_scene" in issue for issue in issues)
+
+    assert not any(
+        "check_scene" in issue
+        for issue in task_problems(
+            acceptance_criteria=["forest.tscn exists", "it has a north trigger"],
+            files_to_touch=["game/scenes/forest.tscn"],
+            out_of_scope="Do not wire the village.",
+            how_to_verify="check_scene res://scenes/forest.tscn: it is playable.",
+        )
+    )
+
+
 def test_an_unrelated_failing_test_is_not_a_failed_criterion():
     criteria = [
         "village.tscn contains a named south exit trigger",

@@ -84,6 +84,63 @@ def test_a_task_flows_through_the_whole_studio(store, probe_file):
     assert ("programming_lead", "director") not in hops
 
 
+def test_an_unrelated_failing_test_does_not_block_finished_work(store, probe_file):
+    """The T008 failure: QA proved every criterion, then failed the task for a
+    test in a file it never touched. Those MET lines close the task."""
+
+    class NoisyQA(ScriptedStudio):
+        def _qa(self, turn, last_user, last_tool):
+            return LLMResponse(
+                text=(
+                    "- speed is an @export variable: MET (read_file)\n"
+                    "- speed defaults to 120.0: MET (read_file)\n"
+                    "- test suite passes: NOT MET (test_northern_route_is_walkable failed)\n"
+                    "VERDICT: REVISE"
+                ),
+                usd=self.COST_PER_CALL,
+            )
+
+    llm.set_fake_handler(NoisyQA(probe_path=PROBE_PATH))
+
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is an @export variable", "speed defaults to 120.0"],
+    )
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "done", f"a proved task was blocked anyway: {outcome.log}"
+
+
+def test_qa_cannot_hide_a_real_failure_behind_a_short_line(store, probe_file):
+    """The safety net for the test above: a criterion with no MET line fails,
+    however tersely QA worded it."""
+
+    class TerseQA(ScriptedStudio):
+        def _qa(self, turn, last_user, last_tool):
+            return LLMResponse(
+                text=(
+                    "- speed is an @export variable: MET (read_file)\n"
+                    "- defaults: NOT MET (it is still 0.0)\n"
+                    "VERDICT: REVISE"
+                ),
+                usd=self.COST_PER_CALL,
+            )
+
+    llm.set_fake_handler(TerseQA(probe_path=PROBE_PATH))
+
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is an @export variable", "speed defaults to 120.0"],
+    )
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "blocked", "an unproved criterion must not close"
+
+
 def test_qa_rejection_sends_work_back_down(store, probe_file):
     """When QA fails the work it must loop and then block, never quietly pass."""
 

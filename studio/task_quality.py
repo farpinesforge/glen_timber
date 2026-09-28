@@ -132,6 +132,14 @@ def qa_report_problems(text: str, criteria: list[str]) -> list[str]:
     return issues
 
 
+def _asks_the_boot_check_about_a_scene(how_to_verify: str) -> bool:
+    """The check that wasted two tasks: 'run_godot_check: forest.tscn loads'."""
+    text = how_to_verify.lower()
+    if "run_godot_check" not in text or "check_scene" in text:
+        return False
+    return bool(re.search(r"[\w/]+\.tscn", text))
+
+
 def task_problems(
     *,
     acceptance_criteria: list[str],
@@ -158,6 +166,11 @@ def task_problems(
         issues.append(
             "how_to_verify must name run_tests, run_godot_check, check_scene, "
             "or read_file."
+        )
+    if how_to_verify and _asks_the_boot_check_about_a_scene(how_to_verify):
+        issues.append(
+            "run_godot_check only loads the main scene, so it cannot prove "
+            "anything about a named .tscn. Use check_scene for that scene."
         )
     files = [f.strip() for f in (files_to_touch or []) if str(f).strip()]
     if not files:

@@ -35,7 +35,7 @@ interchangeable, and picking the wrong one is how broken work ships.
 | --- | --- | --- |
 | `run_godot_check` | The project boots and the **main scene** loads. | That any other scene works. It never loads them. |
 | `check_scene <path>` | That one scene is playable: a camera follows the player, the player starts inside the play area, triggers can detect the player, and the scenes it links to exist. | That gameplay is fun or that art is right. |
-| `run_tests` | The GDScript suite in `game/tests/` passes. | Anything with no test written for it. |
+| `run_tests` | The GDScript suite in `game/tests/` passes, including tests that walk the player and watch signals fire. | Anything with no test written for it. |
 
 A scene that is not the main scene is only covered by `check_scene`. Because
 the boot check loads only the main scene, a new area, room, or screen that
@@ -172,6 +172,37 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 the player lands is wherever that scene's `Player` node sits. Spawn points
 tied to which entrance was used are **not built**; if a task needs the player
 to arrive somewhere specific, `ask_human` before inventing a system.
+
+Check that the arriving player does not stand on the trigger that sends them
+back. Two areas whose spawns sit inside each other's exits bounce the player
+between them forever, and nothing in the boot check or the tests will notice.
+
+## Writing a test that proves behaviour
+
+Tests live in `game/tests/test_*.gd` and extend `res://tests/case.gd`. Every
+method starting with `test_` runs.
+
+A test **may `await`**, and for anything physical it must. A signal such as
+`body_entered` does not fire during the call that added the node; it fires
+when physics next ticks. `case.gd` gives you `in_tree(packed)` and
+`physics_frames(n)`:
+
+```gdscript
+func test_walking_into_the_south_exit_leaves_the_village() -> void:
+	var village := await in_tree(load("res://scenes/village.tscn"))
+	var trigger := village.get_node("SouthExitTrigger")
+	village.get_node("Player").position = trigger.position
+	await physics_frames(2)
+	assert_true(village._leaving, "walking onto the south trigger starts the exit")
+	village.queue_free()
+```
+
+Without the `await`, the assert runs before physics has done anything and the
+test proves nothing. If you call a helper that awaits, `await` the helper too.
+
+Autoloads such as `InputSource` are available in tests. The suite times out
+after 120 seconds, so an `await` on something that never happens fails loudly
+rather than hanging.
 
 ## Lifecycle
 
