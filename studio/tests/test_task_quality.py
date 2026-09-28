@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from studio.board import plan_order_problems
-from studio.task_quality import task_problems
+from studio.task_quality import drifted_paths, qa_report_problems, sow_problems, task_problems
 from studio.tools import run_tool
 from studio.tools.registry import ToolContext
 
@@ -41,7 +41,7 @@ def test_too_many_files_is_rejected():
         ],
         out_of_scope="Do not restyle the carpenter.",
     )
-    assert any("At most 4 files" in issue for issue in issues)
+    assert any("At most 3 files" in issue for issue in issues)
 
 
 def test_compound_title_is_rejected():
@@ -100,9 +100,46 @@ def test_create_task_tool_accepts_a_tight_brief(store):
             ],
             "files_to_touch": ["game/scripts/_demo_probe.gd"],
             "out_of_scope": "Do not change player.gd.",
+            "how_to_verify": "read_file the probe and confirm the default is 120.0",
         },
     )
     assert result.startswith("Created task")
     task = store.data["tasks"][0]
+    assert task["how_to_verify"].startswith("read_file")
     assert task["files_to_touch"] == ["game/scripts/_demo_probe.gd"]
     assert "player.gd" in task["out_of_scope"]
+
+
+def test_a_statement_of_three_outcomes_is_rejected(store):
+    result = run_tool(
+        "record_sow",
+        _ctx(store),
+        {
+            "titles": ["Open the door", "Show the room", "Walk back out"],
+            "done_when": ["door exists", "room boots", "exit exists"],
+            "out_of_scope": ["no art", "no art", "no art"],
+        },
+    )
+    assert result.startswith("ERROR")
+    assert "At most 2" in result
+    assert sow_problems(["One slice"], ["the file contains 120"], ["no art"]) == []
+
+
+def test_scope_drift_ignores_allowed_files_and_godot_uids():
+    before = {"game/scripts/village.gd"}
+    after = before | {
+        "game/scripts/player.gd",
+        "game/scripts/player.gd.uid",
+        "game/scenes/extra.tscn",
+    }
+    assert drifted_paths(before, after, ["game/scripts/player.gd"]) == ["game/scenes/extra.tscn"]
+
+
+def test_qa_cannot_pass_without_one_met_per_criterion():
+    text = "- speed is exported: MET (read_file)\nVERDICT: APPROVE"
+    issues = qa_report_problems(text, ["speed is exported", "speed defaults to 120.0"])
+    assert issues
+    assert not qa_report_problems(
+        "- speed is exported: MET (read_file)\n- speed defaults to 120.0: MET (read_file)\n",
+        ["speed is exported", "speed defaults to 120.0"],
+    )

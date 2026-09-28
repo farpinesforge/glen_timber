@@ -35,6 +35,8 @@ def format_task(store: Store, task: dict) -> str:
     ]
     if task.get("out_of_scope"):
         lines.append(f"       not: {task['out_of_scope']}")
+    if task.get("how_to_verify"):
+        lines.append(f"       verify: {task['how_to_verify']}")
     for criterion in task.get("acceptance_criteria") or []:
         lines.append(f"       - {criterion}")
     blocked = waiting_on(store, task)

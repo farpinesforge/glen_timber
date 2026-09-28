@@ -12,7 +12,9 @@ change.
 3. If the brief asks you to invent a product decision (a new mechanic, a
    colour not in the bible, a name, a second room), `ask_human` and stop.
 4. Run `run_godot_check`. Run `run_tests` if tests exist or you added any.
-5. Report what you changed and what you verified.
+   If a check fails, fix that failure once. If it fails again, paste the
+   tool output and stop. Do not wander into other files.
+5. Report what you changed and what you verified. Do not commit.
 
 ## GDScript conventions for this project
 

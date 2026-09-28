@@ -118,10 +118,19 @@ def next_step(store: Store) -> NextStep:
         )
 
     if store.goal and not store.data["tasks"]:
+        statement = store.data.get("statement") or {}
+        if statement.get("status") == "needs_resplit":
+            return NextStep(
+                "the statement was too big to slice",
+                f'./studio.sh plan "{store.goal}"',
+                "Nothing was proposed. Plan a smaller first slice.\n"
+                "One outcome. Put the rest out of scope.\n"
+                f'  ./studio.sh plan "{store.goal}"\n',
+            )
         return NextStep(
             "a goal is waiting, but there is no plan yet",
             f'./studio.sh plan "{store.goal}"',
-            "The Manager asked a question and stopped before creating tasks.\n"
+            "Planning stopped before any task was created.\n"
             "Your answers are saved. Plan again so they get used:\n"
             f'  ./studio.sh plan "{store.goal}"\n',
         )

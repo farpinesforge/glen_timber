@@ -36,16 +36,19 @@ Do not `run --tasks 5` until one task has come back clean.
 
 ## What a good task looks like
 
-- One outcome. At most four named files. A sentence of "do not".
-- Two to four criteria a test or headless boot can check.
-- Small enough for Luna in one short pass. A new scene, a door, and
-  leaving again are three tasks, ordered 1 → 2 → 3 with `depends_on`.
+- One outcome per plan. A second only if the first cannot be checked
+  without it. The tool rejects a third.
+- At most three named files. A sentence of "do not". A `how_to_verify`
+  line that names a test, a headless boot, or a file read.
+- Two or three criteria. Small enough for Luna in one short pass.
+  A new scene, a door, and leaving again are three later plans, not
+  one statement.
 - The board (`./studio.sh status`) is the queue. `run` takes the next
   task whose dependencies are `done`.
 - No feel-words. "The carpenter flips when walking left" is good.
   "Walking feels better" is rejected.
 
-If the Manager asks a question, answer it (`./studio.sh questions`) before
+If the Director asks a question, answer it (`./studio.sh questions`) before
 you approve more work. An unanswered product question is how scope creeps.
 
 ## What we do not add yet
@@ -55,6 +58,8 @@ task has succeeded. More hops cost money and hide who decided.
 
 ## When something goes wrong
 
-Revision cap is 3, then the task blocks. That is success: it stopped.
-Read `./studio.sh show T00N`, `git diff`, and the question list. Fix the
-brief or the bible. Do not raise the cap to "let it cook."
+Revision cap is 2, then the task blocks. A file edited outside the task
+list is sent back without another review. QA cannot close a task unless
+every criterion has its own MET line. That stop is success.
+Read `./studio.sh show T00N`, `git diff`, and the question list. Shrink
+the brief. Do not raise the cap to "let it cook."

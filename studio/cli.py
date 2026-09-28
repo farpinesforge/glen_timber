@@ -171,6 +171,7 @@ def cmd_approve_plan(args: argparse.Namespace) -> int:
             out_of_scope=task.get("out_of_scope"),
             title=task.get("title", ""),
             description=task.get("description", ""),
+            how_to_verify=task.get("how_to_verify") or "",
         )
         if issues:
             rejected.append((task, issues))

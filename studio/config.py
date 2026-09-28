@@ -191,7 +191,6 @@ AGENTS: dict[str, AgentSpec] = {
             "run_command",
             "git_status",
             "git_diff",
-            "git_commit",
             "ask_human",
         ],
         max_turns=12,
@@ -249,9 +248,9 @@ class BudgetLimits:
     max_usd_per_task: float = 0.50
     max_usd_per_day: float = 5.00
     max_model_calls_per_task: int = 24
-    # How many times a task may bounce between Programmer and QA before the
-    # studio stops and asks a human what to do.
-    max_revision_cycles: int = 3
+    # Two passes, then stop. A third argument between Lead, Programmer, and QA
+    # spends money without settling the disagreement.
+    max_revision_cycles: int = 2
     # Any single model call projected above this needs explicit human approval.
     escalation_approval_usd: float = 0.25
 
@@ -260,7 +259,7 @@ BUDGET = BudgetLimits(
     max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 0.50)),
     max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
     max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 24)),
-    max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 3)),
+    max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 2)),
     escalation_approval_usd=float(os.environ.get("STUDIO_ESCALATION_USD", 0.25)),
 )
 

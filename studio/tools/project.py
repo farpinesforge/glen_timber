@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from studio.task_quality import COMPOUND, VAGUE, task_problems
+from studio.task_quality import sow_problems, task_problems
 from studio.tools.registry import ToolContext, obj, tool
 
 
@@ -34,6 +34,7 @@ def state_read(ctx: ToolContext) -> str:
                 "acceptance_criteria": t["acceptance_criteria"],
                 "files_to_touch": t.get("files_to_touch", []),
                 "out_of_scope": t.get("out_of_scope", ""),
+                "how_to_verify": t.get("how_to_verify", ""),
                 "depends_on": t.get("depends_on", []),
             }
             for t in data["tasks"]
@@ -70,8 +71,9 @@ def create_milestone(ctx: ToolContext, title: str, acceptance_criteria: list[str
 
 @tool(
     "record_sow",
-    "Record the statement of work. Ordered outcomes only: one title, one done_when, "
-    "one out_of_scope each. No files. No merged features. Replaces any previous statement.",
+    "Record the statement of work. One outcome by default. A second only if the first "
+    "cannot be proven without it. Everything else belongs in out_of_scope. "
+    "No files. Replaces any previous statement.",
     obj(
         {
             "titles": {
@@ -99,24 +101,17 @@ def record_sow(
     done_when: list[str],
     out_of_scope: list[str],
 ) -> str:
-    if not titles or not (len(titles) == len(done_when) == len(out_of_scope)):
-        return "ERROR: titles, done_when, and out_of_scope must be the same non-empty length."
-    if len(titles) > 5:
-        return "ERROR: at most 5 outcomes. This statement is a feature list, not a plan."
-    outcomes: list[dict] = []
-    problems: list[str] = []
-    for index, (title, done, scope) in enumerate(zip(titles, done_when, out_of_scope), start=1):
-        title, done, scope = title.strip(), done.strip(), scope.strip()
-        if not title or not done or not scope:
-            problems.append(f"Outcome {index} is missing a title, done_when, or out_of_scope.")
-            continue
-        if VAGUE.search(done) or VAGUE.search(title):
-            problems.append(f"Outcome {index} is about feel, not evidence: {title!r}")
-        if COMPOUND.search(title):
-            problems.append(f"Outcome {index} is more than one job: {title!r}")
-        outcomes.append({"title": title, "done_when": done, "out_of_scope": scope})
+    problems = sow_problems(titles, done_when, out_of_scope)
     if problems:
         return "ERROR: statement rejected.\n- " + "\n- ".join(problems)
+    outcomes = [
+        {
+            "title": title.strip(),
+            "done_when": done.strip(),
+            "out_of_scope": scope.strip(),
+        }
+        for title, done, scope in zip(titles, done_when, out_of_scope)
+    ]
     ctx.store.set_statement(outcomes, status="draft")
     lines = [f"Recorded {len(outcomes)} outcome(s):"]
     for index, outcome in enumerate(outcomes, start=1):
@@ -127,8 +122,8 @@ def record_sow(
 @tool(
     "create_task",
     "Create one small task a cheap model (Luna) can finish in one short pass. "
-    "Required: 2–4 objective criteria, at most 4 files, and what this pass must not do. "
-    "One outcome only. Split a feature (new scene + door + tests) into separate tasks. "
+    "Required: 2–3 objective criteria, at most 3 files, how_to_verify, and what this pass must not do. "
+    "One outcome only. A scene, a door, and a test are three tasks, not one. "
     "Number them: priority 1 first, later tasks depends_on the earlier id. "
     "Feel-words and compound 'and then' briefs are rejected.",
     obj(
@@ -149,6 +144,10 @@ def record_sow(
                 "type": "string",
                 "description": "What this pass must not do.",
             },
+            "how_to_verify": {
+                "type": "string",
+                "description": "The check QA must run: run_tests, run_godot_check, or read_file, and what passing looks like.",
+            },
             "priority": {
                 "type": "integer",
                 "description": "1 runs first. For a split feature use 1, then 2, then 3.",
@@ -166,6 +165,7 @@ def record_sow(
             "acceptance_criteria",
             "files_to_touch",
             "out_of_scope",
+            "how_to_verify",
         ],
     ),
 )
@@ -176,6 +176,7 @@ def create_task(
     acceptance_criteria: list[str],
     files_to_touch: list[str],
     out_of_scope: str,
+    how_to_verify: str,
     priority: int = 3,
     milestone_id: str | None = None,
     depends_on: list[str] | None = None,
@@ -186,6 +187,7 @@ def create_task(
         out_of_scope=out_of_scope,
         title=title,
         description=description,
+        how_to_verify=how_to_verify,
     )
     if problems:
         return "ERROR: task was rejected. Fix and call create_task again:\n- " + "\n- ".join(
@@ -201,6 +203,7 @@ def create_task(
             files_to_touch=files_to_touch,
             out_of_scope=out_of_scope,
             depends_on=depends_on,
+            how_to_verify=how_to_verify,
         )
     except (KeyError, ValueError) as exc:
         return f"ERROR: task was rejected. {exc}"

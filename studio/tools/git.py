@@ -17,6 +17,22 @@ from studio.tools.registry import ToolContext, obj, tool
 from studio.tools.shell import format_result, run_argv
 
 
+def dirty_paths() -> set[str] | None:
+    """Repo-relative paths that are modified or untracked. None if git failed."""
+    code, output = run_argv(["git", "status", "--porcelain", "--untracked-files=all"])
+    if code != 0:
+        return None
+    paths: set[str] = set()
+    for line in output.splitlines():
+        if len(line) < 4:
+            continue
+        body = line[3:]
+        if " -> " in body:
+            body = body.split(" -> ", 1)[1]
+        paths.add(body.strip().strip('"'))
+    return paths
+
+
 @tool(
     "git_status",
     "Show which files have been added, modified, or deleted in the working tree.",

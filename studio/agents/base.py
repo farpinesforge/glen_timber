@@ -100,6 +100,7 @@ class Agent:
                         "acceptance_criteria": task["acceptance_criteria"],
                         "files_to_touch": task.get("files_to_touch", []),
                         "out_of_scope": task.get("out_of_scope", ""),
+                        "how_to_verify": task.get("how_to_verify", ""),
                         "depends_on": task.get("depends_on", []),
                         "status": task["status"],
                         "revision_count": task["revision_count"],

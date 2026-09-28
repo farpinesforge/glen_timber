@@ -18,8 +18,83 @@ COMPOUND = re.compile(
     re.IGNORECASE,
 )
 
-MAX_FILES = 4
-MAX_CRITERIA = 4
+MAX_FILES = 3
+MAX_CRITERIA = 3
+MAX_OUTCOMES = 2
+MAX_TITLE_WORDS = 12
+MAX_DONE_WORDS = 24
+MAX_CRITERION_WORDS = 18
+VERIFY_HINT = re.compile(r"run_tests|run_godot_check|read_file", re.IGNORECASE)
+MET_LINE = re.compile(r"(?<!NOT )MET\b")
+NOT_MET_LINE = re.compile(r"\bNOT MET\b", re.IGNORECASE)
+
+
+def _words(text: str) -> int:
+    return len(text.split())
+
+
+def sow_problems(
+    titles: list[str],
+    done_when: list[str],
+    out_of_scope: list[str],
+) -> list[str]:
+    """A statement is one proveable slice, or two only if the second cannot wait."""
+    if not titles or not (len(titles) == len(done_when) == len(out_of_scope)):
+        return ["titles, done_when, and out_of_scope must be the same non-empty length."]
+    if len(titles) > MAX_OUTCOMES:
+        return [
+            f"At most {MAX_OUTCOMES} outcomes. Record only the first slice you can prove. "
+            "Put everything else in that outcome's out_of_scope."
+        ]
+    issues: list[str] = []
+    for index, (title, done, scope) in enumerate(zip(titles, done_when, out_of_scope), start=1):
+        title, done, scope = title.strip(), done.strip(), scope.strip()
+        if not title or not done or not scope:
+            issues.append(f"Outcome {index} is missing a title, done_when, or out_of_scope.")
+            continue
+        if VAGUE.search(done) or VAGUE.search(title):
+            issues.append(f"Outcome {index} is about feel, not evidence: {title!r}")
+        if COMPOUND.search(title) or COMPOUND.search(done):
+            issues.append(f"Outcome {index} is more than one job: {title!r}")
+        if _words(title) > MAX_TITLE_WORDS:
+            issues.append(
+                f"Outcome {index} title is {_words(title)} words. Keep it under {MAX_TITLE_WORDS}."
+            )
+        if _words(done) > MAX_DONE_WORDS:
+            issues.append(
+                f"Outcome {index} done_when is a paragraph. One observable sentence."
+            )
+    return issues
+
+
+def drifted_paths(before: set[str], after: set[str], allowed: list[str]) -> list[str]:
+    """Paths that appeared during a pass and were not on the task's file list.
+
+    A sibling .uid is allowed. Godot writes those next to scenes and scripts.
+    """
+    ok: set[str] = set()
+    for path in allowed:
+        path = path.strip()
+        if not path:
+            continue
+        ok.add(path)
+        ok.add(path + ".uid")
+    return sorted(path for path in (after - before) if path not in ok)
+
+
+def qa_report_problems(text: str, criteria: list[str]) -> list[str]:
+    """An APPROVE with a missing or failed criterion is not a pass."""
+    needed = [c.strip() for c in criteria if str(c).strip()]
+    issues: list[str] = []
+    if NOT_MET_LINE.search(text or ""):
+        issues.append("At least one criterion is NOT MET.")
+    met = len(MET_LINE.findall(text or ""))
+    if met < len(needed):
+        issues.append(
+            f"QA marked {met} criterion MET; the task has {len(needed)}. "
+            "Every criterion needs its own MET line and the evidence for it."
+        )
+    return issues
 
 
 def task_problems(
@@ -29,6 +104,7 @@ def task_problems(
     out_of_scope: str | None,
     title: str = "",
     description: str = "",
+    how_to_verify: str | None = None,
 ) -> list[str]:
     issues: list[str] = []
     criteria = [c.strip() for c in acceptance_criteria if str(c).strip()]
@@ -41,6 +117,12 @@ def task_problems(
     for criterion in criteria:
         if VAGUE.search(criterion):
             issues.append(f"Criterion is about feel, not evidence: {criterion!r}")
+        elif _words(criterion) > MAX_CRITERION_WORDS:
+            issues.append(f"Criterion is too long to check: {criterion!r}")
+    if how_to_verify is not None and not VERIFY_HINT.search(how_to_verify):
+        issues.append(
+            "how_to_verify must name run_tests, run_godot_check, or read_file."
+        )
     files = [f.strip() for f in (files_to_touch or []) if str(f).strip()]
     if not files:
         issues.append("Name the files this task may change (files_to_touch).")

@@ -154,6 +154,28 @@ def test_a_runaway_loop_is_stopped_by_the_budget(store, probe_file):
     assert store.spend_for_task(task["id"]) <= config.BUDGET.max_usd_per_task + 0.02
 
 
+def test_qa_approve_without_evidence_does_not_close_the_task(store, probe_file):
+    class BareApprove(ScriptedStudio):
+        def _qa(self, turn, last_user, last_tool):
+            return LLMResponse(text="Looks fine.\nVERDICT: APPROVE", usd=self.COST_PER_CALL)
+
+    llm.set_fake_handler(BareApprove(probe_path=PROBE_PATH))
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is an @export variable", "speed defaults to 120.0"],
+        files_to_touch=[PROBE_PATH],
+        out_of_scope="Do not change any other file.",
+        how_to_verify="read_file the probe",
+    )
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "blocked"
+    assert store.get_task(task["id"])["status"] == "blocked"
+    assert "prove" in (store.get_task(task["id"])["history"][-1].get("note") or "")
+
+
 def test_an_incomplete_slice_is_not_offered_for_approval(store):
     class Resplit(ScriptedStudio):
         def _slicer(self, turn, last_user, last_tool):

@@ -80,6 +80,7 @@ class Store:
                 task.setdefault("files_to_touch", [])
                 task.setdefault("out_of_scope", "")
                 task.setdefault("depends_on", [])
+                task.setdefault("how_to_verify", "")
         else:
             self.data = _empty_state()
             self.save()
@@ -146,6 +147,7 @@ class Store:
         files_to_touch: list[str] | None = None,
         out_of_scope: str = "",
         depends_on: list[str] | None = None,
+        how_to_verify: str = "",
     ) -> dict:
         """Create a task. Acceptance criteria are required and must be concrete."""
         if not acceptance_criteria:
@@ -159,6 +161,7 @@ class Store:
             "acceptance_criteria": acceptance_criteria,
             "files_to_touch": list(files_to_touch or []),
             "out_of_scope": out_of_scope,
+            "how_to_verify": how_to_verify,
             "depends_on": deps,
             "milestone_id": milestone_id,
             "priority": priority,

@@ -120,6 +120,7 @@ class ScriptedStudio:
                             ],
                             "files_to_touch": [self.probe_path],
                             "out_of_scope": "Do not change any file except the probe.",
+                            "how_to_verify": "read_file the probe and confirm speed defaults to 120.0",
                             "priority": 1,
                         },
                     )

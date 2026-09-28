@@ -23,7 +23,7 @@ Use this shape, then stop:
     FILES: (only the task's files_to_touch; add one only if impossible without it)
     MUST: (one outcome)
     MUST NOT:
-    VERIFY: which tests and whether to run run_godot_check
+    VERIFY: copy the task's how_to_verify. Do not add checks.
     NOTES:
 
 If the task is already too big to brief in that shape, do not brief a
@@ -53,6 +53,9 @@ When you reject, say precisely what to change.
 Your VERDICT: APPROVE sends the diff to QA. If QA also approves, the task
 is done. You do not get a second vote after that. If you are unsure, say
 REVISE before QA runs.
+
+If this is the second rejection for the same miss, the task is wrong.
+`ask_human` and `VERDICT: BLOCKED`. Do not invent a third approach.
 
 ## Communication
 

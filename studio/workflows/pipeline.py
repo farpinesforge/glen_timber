@@ -28,6 +28,8 @@ from studio.agents import build_agent
 from studio.budget import ApprovalRequired, BudgetExceeded, BudgetGuard
 from studio.llm import LLMError
 from studio.state import Store
+from studio.task_quality import drifted_paths, qa_report_problems
+from studio.tools.git import dirty_paths
 from studio.workflows.router import Router
 
 VERDICT_RE = re.compile(
@@ -146,8 +148,10 @@ class Studio:
             try:
                 planned = self.agents["planner"].run(
                     "Write a statement of work for this brief. Call record_sow. "
-                    "Outcomes only: no files, no task sizes. If you cannot proceed, "
-                    "end with VERDICT: QUESTION.\n\nBrief:\n" + brief
+                    "One outcome. A second only if the first cannot be proven without it. "
+                    "Everything else goes in out_of_scope, not more outcomes. "
+                    "No files. If you cannot proceed, end with VERDICT: QUESTION.\n\nBrief:\n"
+                    + brief
                     + (f"\n\nDirector's notes:\n{notes}" if notes else "")
                 )
             except LLMError as exc:
@@ -195,9 +199,11 @@ class Studio:
         try:
             sliced = self.agents["slicer"].run(
                 "Cut the signed statement into one create_task per outcome, in order. "
+                "Each task: 2–3 criteria, at most 3 files, out_of_scope, and how_to_verify "
+                "naming run_tests, run_godot_check, or read_file. "
                 "First task priority 1 and no depends_on. Each later task depends_on "
                 "the id returned for the previous one. Do not merge outcomes. "
-                "If one outcome cannot fit in four files, VERDICT: RESPLIT.\n\n"
+                "If one outcome cannot fit, VERDICT: RESPLIT. Do not make it bigger.\n\n"
                 + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
             )
         except LLMError as exc:
@@ -267,6 +273,26 @@ class Studio:
         self._log(f"\n?? Question for you ({ids}). Task parked. ./studio.sh questions")
         return True
 
+    def _qa_needs_another_look(self, text: str, criteria: list[str]) -> bool:
+        """Approve was claimed without a failed criterion and without enough MET lines."""
+        if parse_verdict(text, default="") == "revise":
+            return False
+        problems = qa_report_problems(text, criteria)
+        if not problems:
+            return False
+        return not any("NOT MET" in problem for problem in problems)
+
+    def _qa_code_failed(self, text: str, criteria: list[str]) -> bool:
+        if parse_verdict(text, default="") == "revise":
+            return True
+        return any("NOT MET" in problem for problem in qa_report_problems(text, criteria))
+
+    def _qa_proved(self, text: str, criteria: list[str]) -> bool:
+        return (
+            parse_verdict(text, default="") == "approve"
+            and not qa_report_problems(text, criteria)
+        )
+
     # -- one task through the full cycle -----------------------------------
 
     def run_task(self, task_id: str) -> TaskOutcome:
@@ -314,6 +340,7 @@ class Studio:
                 self.router.send("programming_lead", "programmer", "assign", brief.text, task_id)
 
                 # 2. Programmer implements.
+                before_paths = dirty_paths()
                 work = self.agents["programmer"].run(
                     f"{brief.text}\n\nImplement this now using your tools, then report "
                     "which files you changed and what you verified. If you hit a "
@@ -324,6 +351,29 @@ class Studio:
                 if self._block_if_asking(work, outcome, task_id):
                     return outcome
                 self.router.send("programmer", "programming_lead", "report", work.text, task_id)
+
+                after_paths = dirty_paths()
+                if before_paths is not None and after_paths is not None:
+                    drift = drifted_paths(
+                        before_paths, after_paths, task.get("files_to_touch") or []
+                    )
+                    if drift:
+                        notes = (
+                            "You changed files outside files_to_touch. Revert them. "
+                            "Stay inside the list:\n"
+                            + "\n".join(f"- {path}" for path in drift)
+                        )
+                        outcome.log.append(f"cycle {cycle}: scope drift")
+                        self.store.update_task(
+                            task_id, status="needs_revision",
+                            revision_count=task["revision_count"] + cycle,
+                            note="Changed files outside the task list",
+                        )
+                        self.router.send(
+                            "programming_lead", "programmer", "reject", notes, task_id
+                        )
+                        self._log("\nScope drift. Not sending this to review.")
+                        continue
 
                 # 3. Lead reviews the code.
                 self.store.update_task(task_id, status="in_review", assignee="programming_lead")
@@ -356,10 +406,15 @@ class Studio:
                     f"What the Programmer changed:\n{work.text}",
                     task_id,
                 )
+                verify = task.get("how_to_verify") or "run_tests and run_godot_check"
                 qa = self.agents["qa_tester"].run(
-                    "Verify the task against each acceptance criterion. Run the tests and "
-                    "the Godot boot check. Report each criterion as MET or NOT MET with "
-                    "evidence. End with VERDICT: APPROVE or VERDICT: REVISE.",
+                    "Verify every acceptance criterion. Do this check: "
+                    + verify
+                    + "\n\nWrite one line per criterion, exactly:\n"
+                    "  <criterion>: MET (what you observed)\n"
+                    "  <criterion>: NOT MET (what you observed)\n"
+                    "APPROVE only when every line is MET. "
+                    "Do not suggest a fix. End with VERDICT: APPROVE or VERDICT: REVISE.",
                     task_id,
                 )
                 outcome.usd += qa.usd
@@ -367,7 +422,20 @@ class Studio:
                     return outcome
                 self.router.send("qa_tester", "programming_lead", "report", qa.text, task_id)
 
-                if parse_verdict(qa.text) == "revise":
+                if self._qa_needs_another_look(qa.text, task["acceptance_criteria"]):
+                    qa = self.agents["qa_tester"].run(
+                        "The last report cannot close the task. For each criterion, "
+                        "one line: MET or NOT MET, plus what you observed. "
+                        "APPROVE only if every line is MET. Do not suggest a fix.\n\n"
+                        + criteria,
+                        task_id,
+                    )
+                    outcome.usd += qa.usd
+                    if self._block_if_asking(qa, outcome, task_id):
+                        return outcome
+                    self.router.send("qa_tester", "programming_lead", "report", qa.text, task_id)
+
+                if self._qa_code_failed(qa.text, task["acceptance_criteria"]):
                     notes = qa.text
                     outcome.log.append(f"cycle {cycle}: QA found problems")
                     self.store.update_task(
@@ -377,6 +445,14 @@ class Studio:
                     )
                     self.router.send("programming_lead", "programmer", "reject", qa.text, task_id)
                     continue
+
+                if not self._qa_proved(qa.text, task["acceptance_criteria"]):
+                    note = "QA could not prove every criterion. The code was left as-is."
+                    self.store.update_task(task_id, status="blocked", note=note)
+                    outcome.status = "blocked"
+                    outcome.log.append(note)
+                    self._log(f"\n=== {task_id} BLOCKED — QA did not prove it ===")
+                    return outcome
 
                 # Lead already approved the diff. QA approved the criteria.
                 # That closes the task. A third model call would only wobble.
@@ -388,8 +464,10 @@ class Studio:
                 return outcome
 
             # Ran out of revision cycles.
-            self.store.update_task(task_id, status="blocked",
-                                   note="Exhausted revision cycles; needs a human")
+            self.store.update_task(
+                task_id, status="blocked",
+                note="Stopped after the revision cap. Shrink the task or settle the disagreement. Do not rerun this brief.",
+            )
             outcome.status = "blocked"
             self._log(f"\n=== {task_id} BLOCKED after {outcome.cycles} cycles ===")
             return outcome
