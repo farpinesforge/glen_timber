@@ -99,13 +99,15 @@
 #   answer Q001 "..."   YOU. Instant. Unblocks a task.
 #   withdraw Q002 "..." YOU. Instant. Later plans stop following that answer.
 #   cancel T001         YOU. Instant. Drops a task. Does not undo files.
+#   retry T001          YOU. Instant. One more attempt at a stopped task. Then run.
 #
 # -----------------------------------------------------------------------------
 # How to refuse work
 # -----------------------------------------------------------------------------
 #
 #   Bad plan:  do not run approve-plan.
-#   Task left mid-flight, blocked, or no longer wanted:  ./studio.sh cancel T001
+#   Stopped task, try once more:  ./studio.sh retry T001   then   ./studio.sh run
+#   Stopped task, drop it:        ./studio.sh cancel T001
 #   Answer you want forgotten:  ./studio.sh withdraw Q002
 #   Bad run, no new commit:  git restore -- game/ docs/
 #   Bad run, they committed on the tip:  git log  then  git reset --hard HEAD~1

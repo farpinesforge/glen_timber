@@ -27,8 +27,13 @@ That file is creative truth. This file is how the studio operates.
 - Village art is `assets/backgrounds/village_v1.png` (1024×384). Camera follows.
 - Village solids are the `CollisionTiles` 16×16 layer plus map-edge walls.
   Do not infer collision from pixel colors. Do not invent a second system.
-- The carpenter is `assets/sprites/player_facing.png` (five 32×48 idle poses).
+- The player sheet is `assets/sprites/player_facing.png` (five 32×48 idle poses).
   Flip for left. Do not redraw or restyle that sheet unless the task says so.
+  The player body is collision layer 2. A trigger that must detect the player
+  uses collision_mask 2.
+- A trigger the player touches to change scene or area has a child `ColorRect`
+  named `Visible`, colour `#e0c36a`, the same rectangle as its collision shape.
+  Leave it easy to see. Make it transparent only when the owner asks.
 - 640×360 is the design size. iPhones fill the screen and show extra width.
 - Gameplay reads `InputSource`, never `Input`.
 

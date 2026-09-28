@@ -23,8 +23,14 @@ func _ready() -> void:
 	_lock_camera()
 	_build_bounds()
 	_hide_collision_paint()
+	$SouthExitTrigger.body_entered.connect(_on_south_exit_body_entered)
 	var view := get_viewport().get_visible_rect().size
 	print("Village v1. WASD or stick to walk. View %dx%d (design 640x360)." % [int(view.x), int(view.y)])
+
+
+func _on_south_exit_body_entered(body: Node2D) -> void:
+	if body == $Player:
+		get_tree().change_scene_to_file("res://scenes/forest.tscn")
 
 
 func camera_limits() -> Rect2:

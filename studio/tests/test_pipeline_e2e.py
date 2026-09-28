@@ -155,7 +155,9 @@ def test_a_programmer_who_never_finishes_is_not_reviewed(store, probe_file):
     outcome = studio.run_task(task["id"])
 
     assert outcome.status == "blocked"
-    assert len([call for call in scripted.calls if call.startswith("lead")]) == 2
+    assert len([call for call in scripted.calls if call.startswith("lead")]) == (
+        config.BUDGET.max_revision_cycles
+    )
     assert not any(call.startswith("qa") for call in scripted.calls)
 
 

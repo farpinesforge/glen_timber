@@ -115,6 +115,29 @@ def test_a_new_plan_replaces_only_unapproved_tasks(store):
     assert store.get_task(kept["id"])["status"] == "backlog"
 
 
+def test_retry_reopens_only_a_stopped_task(store):
+    task = store.add_task("Exit", "Wire it", ["trigger exists", "scene changes"])
+    store.update_task(task["id"], status="blocked", note="Stopped after 3 attempts.")
+    store.reopen_task(task["id"])
+    reopened = store.get_task(task["id"])
+    assert reopened["status"] == "needs_revision"
+    assert reopened["one_more_attempt"] is True
+    with pytest.raises(ValueError):
+        store.reopen_task(task["id"])
+
+
+def test_show_history_keeps_notes_and_drops_status_dicts(store):
+    from studio.board import format_history
+
+    task = store.add_task("Exit", "Wire it", ["trigger exists", "scene changes"])
+    store.update_task(task["id"], status="in_progress", assignee="programmer")
+    store.update_task(task["id"], status="blocked", note="Stopped after 3 attempts. Last problem: mask is 1")
+    text = format_history(store.get_task(task["id"]))
+    assert "mask is 1" in text
+    assert "assignee" not in text
+    assert "{" not in text
+
+
 def test_cancel_drops_an_in_flight_task_from_the_queue(store):
     task = store.add_task("House", "Build it", ["room boots", "door works"])
     store.update_task(task["id"], status="in_progress")

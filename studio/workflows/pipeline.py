@@ -43,6 +43,14 @@ def parse_verdict(text: str, default: str = "revise") -> str:
     return match.group(1).lower() if match else default
 
 
+def _first_line(text: str) -> str:
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if stripped and not stripped.upper().startswith("VERDICT"):
+            return stripped[:200]
+    return "see the task history"
+
+
 @dataclass
 class TaskOutcome:
     task_id: str
@@ -345,12 +353,22 @@ class Studio:
         if task["status"] == "blocked":
             outcome.status = "blocked"
             outcome.log.append(
-                "This task is blocked. Cancel it, or plan a smaller one. It will not run again."
+                f"Stopped. One more try: ./studio.sh retry {task_id}. "
+                f"Or drop it: ./studio.sh cancel {task_id}."
             )
-            self._log(f"\n=== {task_id} is blocked. It will not run again. ===")
+            self._log(f"\n=== {task_id} is stopped. retry once, or cancel. ===")
             return outcome
 
+        one_more = bool(task.get("one_more_attempt"))
+        attempts = 1 if one_more else config.BUDGET.max_revision_cycles
+        if one_more:
+            self.store.update_task(task_id, one_more_attempt=False)
+
         self._log(f"\n=== {task_id}: {task['title']} ===")
+        self._log(
+            f"Up to {attempts} attempt(s). "
+            "One attempt is a brief, an edit, and a check."
+        )
         criteria = "\n".join(f"  - {c}" for c in task["acceptance_criteria"])
 
         self.store.update_task(task_id, status="assigned", assignee="programming_lead")
@@ -363,9 +381,12 @@ class Studio:
         notes = ""  # revision notes carried down from the previous cycle
 
         try:
-            for cycle in range(1, config.BUDGET.max_revision_cycles + 1):
+            for cycle in range(1, attempts + 1):
                 outcome.cycles = cycle
-                self._log(f"\n--- cycle {cycle} of {config.BUDGET.max_revision_cycles} ---")
+                self._log(
+                    f"\n--- Attempt {cycle} of {attempts}: "
+                    "Lead writes the brief, Programmer edits, Lead checks ---"
+                )
 
                 # 1. Lead briefs the Programmer.
                 self.store.update_task(task_id, status="in_progress", assignee="programmer")
@@ -403,11 +424,11 @@ class Studio:
                         "Do the one edit in the brief, run the check, and report. "
                         "Do not explore."
                     )
-                    outcome.log.append(f"cycle {cycle}: Programmer used every turn")
+                    outcome.log.append(f"Attempt {cycle}: Programmer used every step and did not finish")
                     self.store.update_task(
                         task_id, status="needs_revision",
                         revision_count=task["revision_count"] + cycle,
-                        note="Programmer used every turn without finishing",
+                        note=f"Attempt {cycle}: Programmer used every step and did not finish.",
                     )
                     self.router.send("programming_lead", "programmer", "reject", notes, task_id)
                     self._log("\nProgrammer did not finish. Not sending an unfinished diff to review.")
@@ -424,11 +445,11 @@ class Studio:
                             "Stay inside the list:\n"
                             + "\n".join(f"- {path}" for path in drift)
                         )
-                        outcome.log.append(f"cycle {cycle}: scope drift")
+                        outcome.log.append(f"Attempt {cycle}: changed a file that was not in the task")
                         self.store.update_task(
                             task_id, status="needs_revision",
                             revision_count=task["revision_count"] + cycle,
-                            note="Changed files outside the task list",
+                            note=f"Attempt {cycle}: changed a file that was not in the task.",
                         )
                         self.router.send(
                             "programming_lead", "programmer", "reject", notes, task_id
@@ -450,11 +471,12 @@ class Studio:
 
                 if parse_verdict(review.text) == "revise":
                     notes = review.text
-                    outcome.log.append(f"cycle {cycle}: Lead rejected the code")
+                    reason = _first_line(review.text)
+                    outcome.log.append(f"Attempt {cycle}: Lead sent it back — {reason}")
                     self.store.update_task(
                         task_id, status="needs_revision",
                         revision_count=task["revision_count"] + cycle,
-                        note="Lead rejected during code review",
+                        note=f"Attempt {cycle}: Lead sent it back. {reason}",
                     )
                     self.router.send("programming_lead", "programmer", "reject", review.text, task_id)
                     continue
@@ -509,17 +531,21 @@ class Studio:
                 contradicted = self._qa_verdict_contradicts(qa.text, task["acceptance_criteria"])
                 if self._qa_code_failed(qa.text, task["acceptance_criteria"]):
                     notes = qa.text
-                    outcome.log.append(f"cycle {cycle}: QA found problems")
+                    outcome.log.append(f"Attempt {cycle}: QA found a problem — {_first_line(qa.text)}")
                     self.store.update_task(
                         task_id, status="needs_revision",
                         revision_count=task["revision_count"] + cycle,
-                        note="QA rejected",
+                        note=f"Attempt {cycle}: QA found a problem. {_first_line(qa.text)}",
                     )
                     self.router.send("programming_lead", "programmer", "reject", qa.text, task_id)
                     continue
 
                 if not contradicted and not self._qa_proved(qa.text, task["acceptance_criteria"]):
-                    note = "QA could not prove every criterion. The code was left as-is."
+                    note = (
+                        "QA could not prove every criterion. The code was left as-is. "
+                        f"One more try: ./studio.sh retry {task_id}. "
+                        f"Or drop it: ./studio.sh cancel {task_id}."
+                    )
                     self.store.update_task(task_id, status="blocked", note=note)
                     outcome.status = "blocked"
                     outcome.log.append(note)
@@ -531,23 +557,40 @@ class Studio:
                 self.store.update_task(task_id, status="done", assignee=None,
                                        note="Lead accepted the diff and QA approved")
                 outcome.status = "done"
-                outcome.log.append(f"cycle {cycle}: approved")
+                outcome.log.append(f"Attempt {cycle}: approved")
                 self._log(f"\n=== {task_id} DONE (${outcome.usd:.4f}) ===")
                 return outcome
 
-            # Ran out of revision cycles.
+            # Ran out of attempts.
+            problem = _first_line(notes) if notes else "the last attempt did not pass"
             self.store.update_task(
                 task_id, status="blocked",
-                note="Stopped after the revision cap. Shrink the task or settle the disagreement. Do not rerun this brief.",
+                note=(
+                    f"Stopped after {outcome.cycles} attempts. Last problem: {problem}"
+                ),
             )
             outcome.status = "blocked"
-            self._log(f"\n=== {task_id} BLOCKED after {outcome.cycles} cycles ===")
+            outcome.log.append(
+                f"Stopped after {outcome.cycles} attempts. Last problem: {problem}"
+            )
+            self._log(
+                f"\n=== {task_id} stopped after {outcome.cycles} attempts. "
+                f"./studio.sh retry {task_id}  or  ./studio.sh cancel {task_id} ==="
+            )
             return outcome
 
         except (BudgetExceeded, ApprovalRequired) as exc:
-            self.store.update_task(task_id, status="blocked", note=str(exc))
+            self.store.update_task(
+                task_id,
+                status="blocked",
+                note=f"Stopped: {exc}",
+            )
             outcome.status = "blocked"
             outcome.log.append(str(exc))
+            outcome.log.append(
+                f"One more try: ./studio.sh retry {task_id}. "
+                f"Or drop it: ./studio.sh cancel {task_id}."
+            )
             self._log(f"\n!! Stopped on budget: {exc}")
             return outcome
         except LLMError as exc:

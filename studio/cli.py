@@ -248,15 +248,44 @@ def cmd_answer(args: argparse.Namespace) -> int:
     return 0
 
 
-def _after_outcomes(outcomes) -> None:
+def _still_unwired(store, outcomes) -> str:
+    """A done task whose follow-up is still waiting will not show up in play."""
+    done_ids = {outcome.task_id for outcome in outcomes if outcome.status == "done"}
+    waiting = [
+        task
+        for task in store.data["tasks"]
+        if task["status"] in ("backlog", "needs_revision", "proposed")
+        and any(dep in done_ids for dep in (task.get("depends_on") or []))
+    ]
+    if not waiting:
+        return ""
+    task = sorted(waiting, key=lambda item: (item["priority"], item["id"]))[0]
+    return f"{task['id']}  {task['title']}"
+
+
+def _after_outcomes(outcomes, store=None) -> None:
     if not outcomes:
         _your_turn("Nothing ran. ./studio.sh   to see why.")
         return
     if any(o.status == "blocked" for o in outcomes):
-        _your_turn("Work is parked. ./studio.sh questions   (or show the blocked task).")
+        blocked = next(outcome for outcome in outcomes if outcome.status == "blocked")
+        reason = next((line for line in reversed(blocked.log) if line), "It hit its limit.")
+        _your_turn(
+            f"{blocked.task_id} will not run again. {reason}\n"
+            f"  ./studio.sh show {blocked.task_id}\n"
+            f"  ./studio.sh cancel {blocked.task_id}"
+        )
         return
     if all(o.status == "done" for o in outcomes):
-        _your_turn("Look at the game.  ./studio.sh play")
+        later = _still_unwired(store, outcomes) if store is not None else ""
+        if later:
+            _your_turn(
+                "This task is saved. Play will look the same until the next one lands.\n"
+                f"  next: {later}\n"
+                "  ./studio.sh run"
+            )
+        else:
+            _your_turn("Look at the game.  ./studio.sh play")
         return
     if any(o.status == "needs_revision" for o in outcomes):
         _your_turn("The task is still ready.  ./studio.sh run   to continue.")
@@ -288,13 +317,29 @@ def cmd_run(args: argparse.Namespace) -> int:
         remaining = 1
     print("\n--- summary ---")
     for outcome in outcomes:
-        print(f"{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
+        print(
+            f"{outcome.task_id}: {outcome.status} after {outcome.cycles} "
+            f"attempt(s), ${outcome.usd:.4f}"
+        )
         for line in outcome.log:
             print(f"    {line}")
     print(studio.guard.report())
     _print_open_questions(studio.store)
-    _after_outcomes(outcomes)
+    _after_outcomes(outcomes, studio.store)
     return 0 if outcomes and all(o.status == "done" for o in outcomes) else 1
+
+
+def cmd_retry(args: argparse.Namespace) -> int:
+    store = Store()
+    try:
+        task = store.reopen_task(args.task_id)
+    except (KeyError, ValueError) as exc:
+        print(exc)
+        return 1
+    print(f"{task['id']} can run once more: {task['title']}")
+    print("This is one attempt, not a new plan. Files on disk stay as they are.")
+    print(f"\nStart it:  ./studio.sh run")
+    return 0
 
 
 def cmd_withdraw(args: argparse.Namespace) -> int:
@@ -343,8 +388,13 @@ def cmd_task(args: argparse.Namespace) -> int:
         if owner.prompt_open_questions(studio.store):
             _wait(f"Resuming {args.task_id} with your answer.")
             outcome = studio.run_task(args.task_id)
-    print(f"\n{outcome.task_id}: {outcome.status} after {outcome.cycles} cycle(s), ${outcome.usd:.4f}")
-    _after_outcomes([outcome])
+    print(
+        f"\n{outcome.task_id}: {outcome.status} after {outcome.cycles} "
+        f"attempt(s), ${outcome.usd:.4f}"
+    )
+    for line in outcome.log:
+        print(f"    {line}")
+    _after_outcomes([outcome], studio.store)
     return 0 if outcome.status == "done" else 1
 
 
@@ -439,10 +489,10 @@ def cmd_show(args: argparse.Namespace) -> int:
         print(exc)
         return 1
     print(board.format_task(store, task))
-    if task.get("history"):
-        print("\nHistory:")
-        for event in task["history"][-8:]:
-            print(f"  {event.get('at', '')}  {event.get('note') or event.get('changes')}")
+    print()
+    print(board.format_history(task))
+    if task["status"] == "blocked":
+        print(board.stopped_help(task))
     return 0
 
 
@@ -488,7 +538,7 @@ def cmd_check(args: argparse.Namespace) -> int:
           f"${config.BUDGET.max_usd_per_day:.2f}/day, "
           f"{config.BUDGET.max_model_calls_per_task} calls/task, "
           f"{config.BUDGET.max_model_calls_per_plan} calls/plan, "
-          f"{config.BUDGET.max_revision_cycles} revision cycles")
+          f"{config.BUDGET.max_revision_cycles} attempts per task")
     print(f"  writable by agents  {', '.join(config.WRITE_ALLOWED_DIRS)}")
 
     print("\nOK" if ok else "\nProblems found above.")
@@ -602,6 +652,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_cancel.add_argument("task_id")
     p_cancel.add_argument("reason", nargs="*", help="Optional note stored on the task.")
     p_cancel.set_defaults(func=cmd_cancel)
+
+    p_retry = sub.add_parser(
+        "retry",
+        help="Give a stopped task one more attempt.",
+    )
+    p_retry.add_argument("task_id")
+    p_retry.set_defaults(func=cmd_retry)
 
     p_withdraw = sub.add_parser(
         "withdraw",

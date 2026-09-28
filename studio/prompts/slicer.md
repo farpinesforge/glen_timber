@@ -12,6 +12,9 @@ check are three tasks. They are not one task.
 `create_task` will reject anything else:
 
 - One edit. If you can say "and" about the work, it is two tasks.
+- A scene or area entrance includes a visible trigger. One criterion must
+  say the `Visible` `ColorRect` is `#e0c36a` and matches the collision
+  rectangle. Do not ask for a transparent trigger unless the owner did.
 - Exactly 2 criteria. One sentence each. Both about that same edit.
 - At most 2 files in `files_to_touch`. The file and its test, or one scene.
 - `how_to_verify` names `run_tests`, `run_godot_check`, or `read_file`

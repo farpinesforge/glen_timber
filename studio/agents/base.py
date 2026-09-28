@@ -124,9 +124,7 @@ class Agent:
         for turn in range(1, self.spec.max_turns + 1):
             # Budget is checked before the call, so an exceeded limit costs nothing.
             self.guard.check(task_id)
-            self._log(
-                f"turn {turn}/{self.spec.max_turns} — calling {self.spec.model}. Sit tight."
-            )
+            self._log(f"step {turn} of {self.spec.max_turns}. Sit tight.")
 
             response = llm.complete(self.spec.model, messages, self.tool_schemas)
             self.guard.record(task_id, response.usd)
@@ -163,10 +161,33 @@ class Agent:
                     {"role": "tool", "tool_call_id": call.id, "content": result}
                 )
 
+        # The last turn already ran its tools. One report, with no tools,
+        # so a finished edit is not thrown away as "did not finish."
+        self._log("last turn used a tool; one report, no more tools")
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "Stop. Do not call any tools. Report what you changed and "
+                    "what you verified. If you did not finish, say what is left."
+                ),
+            }
+        )
+        self.guard.check(task_id)
+        response = llm.complete(self.spec.model, messages, tools=[])
+        self.guard.record(task_id, response.usd)
+        spent += response.usd
+        text = response.text.strip()
+        if text:
+            self._log(f"done after {self.spec.max_turns} turn(s) plus a report, ${spent:.4f}")
+            return AgentResult(
+                self.spec.name, text, self.spec.max_turns, spent, used_tools
+            )
+
         self._log(f"hit its {self.spec.max_turns}-turn limit")
         return AgentResult(
             self.spec.name,
-            "Stopped: reached the maximum number of turns without finishing.",
+            text or "Stopped: reached the maximum number of turns without finishing.",
             self.spec.max_turns,
             spent,
             used_tools,

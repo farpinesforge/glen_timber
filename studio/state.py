@@ -250,6 +250,24 @@ class Store:
         self.save()
         return self.get_task(task_id)
 
+    def reopen_task(self, task_id: str) -> dict:
+        """The owner wants one more attempt at a stopped task."""
+        task = self.get_task(task_id)
+        if task["status"] != "blocked":
+            raise ValueError(
+                f"{task_id} is {task['status']}. "
+                "retry is only for a stopped task. "
+                "cancel drops a task you do not want."
+            )
+        self.update_task(
+            task_id,
+            status="needs_revision",
+            assignee=None,
+            one_more_attempt=True,
+            note="Owner asked for one more attempt.",
+        )
+        return self.get_task(task_id)
+
     def retire_proposed_tasks(self) -> list[str]:
         """A new plan replaces an unapproved board. Approved work stays."""
         ids = [

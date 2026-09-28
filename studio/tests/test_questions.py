@@ -106,7 +106,7 @@ def test_a_blocked_task_is_not_started_again(store):
     studio = Studio(store=store, verbose=False)
     outcome = studio.run_task(task["id"])
     assert outcome.status == "blocked"
-    assert "will not run again" in outcome.log[0]
+    assert "retry" in outcome.log[0]
     assert store.get_task(task["id"])["status"] == "blocked"
 
 

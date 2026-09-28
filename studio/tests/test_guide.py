@@ -6,7 +6,7 @@ from studio import guide, llm
 from studio.agents.base import build_agent
 from studio.budget import BudgetGuard
 from studio.cli import build_parser
-from studio.llm import LLMResponse
+from studio.llm import LLMResponse, ToolCall
 
 
 def test_goal_with_no_tasks_replans_using_saved_answers(store):
@@ -55,11 +55,14 @@ def test_a_mid_flight_task_can_be_cancelled(store):
     assert f"cancel {task['id']}" in step.body
 
 
-def test_a_blocked_task_offers_cancel(store):
+def test_a_blocked_task_offers_one_more_try_or_cancel(store):
     task = store.add_task("House", "Build it", ["room boots", "door works"])
-    store.update_task(task["id"], status="blocked")
+    store.update_task(task["id"], status="blocked", note="Stopped after 3 attempts. Last problem: mask is 1")
     step = guide.next_step(store)
-    assert step.next_command == f"./studio.sh cancel {task['id']}"
+    assert step.next_command == f"./studio.sh retry {task['id']}"
+    assert "./studio.sh run" in step.body
+    assert f"cancel {task['id']}" in step.body
+    assert "mask is 1" in step.body
 
 
 def test_blocked_work_does_not_hide_a_ready_task(store):
@@ -112,13 +115,50 @@ def test_help_prints_the_studio_sh_playbook():
     assert args.func.__name__ == "cmd_help"
 
 
+def test_a_done_task_with_a_follow_up_is_not_ready_to_play(store):
+    from studio.cli import _still_unwired
+    from studio.workflows.pipeline import TaskOutcome
+
+    done = store.add_task("Forest scene", "d", ["scene exists", "trigger exists"])
+    store.update_task(done["id"], status="done")
+    follow = store.add_task(
+        "Wire the exit",
+        "d",
+        ["trigger exists", "scene changes"],
+        depends_on=[done["id"]],
+    )
+    waiting = _still_unwired(store, [TaskOutcome(done["id"], "done", 1, 0.0)])
+    assert follow["id"] in waiting
+
+
+def test_a_tool_call_on_the_last_turn_still_gets_a_report(store):
+    calls = {"n": 0}
+
+    def handler(model, messages, tools):
+        calls["n"] += 1
+        if tools:
+            return LLMResponse(
+                tool_calls=[
+                    ToolCall(id="c", name="read_file", arguments={"path": "game/project.godot"})
+                ]
+            )
+        return LLMResponse(text="Changed the exit. run_godot_check: clean.")
+
+    llm.set_fake_handler(handler)
+    agent = build_agent("programmer", store, BudgetGuard(store), verbose=False)
+    result = agent.run("add the exit")
+    assert result.stopped_reason == "completed"
+    assert "run_godot_check" in result.text
+    assert calls["n"] == 7
+
+
 def test_agent_says_sit_tight_before_calling_the_model(store, capsys):
     llm.set_fake_handler(lambda model, messages, tools: LLMResponse(text="ok", model=model))
     agent = build_agent("programmer", store, BudgetGuard(store), verbose=True)
     agent.run("do nothing")
     out = capsys.readouterr().out
     assert "Sit tight" in out
-    assert "calling" in out
+    assert "step 1 of 6" in out
 
 
 def test_render_includes_the_next_command(store):

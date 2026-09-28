@@ -248,16 +248,16 @@ class BudgetLimits:
     max_usd_per_task: float = 1.00
     max_usd_per_day: float = 5.00
     max_usd_per_plan: float = 1.00
-    # Two revision cycles, each Lead 4 + Programmer 6 + Lead 4 + QA 4,
-    # plus one extra QA look when the report has no evidence: 40.
-    # The cap matches that path so it cannot fire in the middle of a pass
-    # the turn limits already allow. Turn limits are what stop spinning.
-    # Planning: two Planner/Director rounds (24) plus the Slicer (8) is 32.
-    max_model_calls_per_task: int = 40
+    # Three attempts. Each activation may spend its turn cap and then one
+    # tool-free report: Lead 5 + Programmer 7 + Lead 5 + QA 5 = 22.
+    # Three attempts plus one extra QA look (5) is 71. The cap matches that
+    # path so it cannot fire in the middle of a pass the turn limits allow.
+    # Planning stays lower: two Planner/Director rounds plus the Slicer.
+    max_model_calls_per_task: int = 72
     max_model_calls_per_plan: int = 40
-    # Two passes, then stop. A third argument between Lead, Programmer, and QA
-    # spends money without settling the disagreement.
-    max_revision_cycles: int = 2
+    # Three attempts, then stop. One can miss, one can correct, one can
+    # correct again. The owner can ask for a single extra try after that.
+    max_revision_cycles: int = 3
     # Any single model call projected above this needs explicit human approval.
     escalation_approval_usd: float = 0.25
 
@@ -266,9 +266,9 @@ BUDGET = BudgetLimits(
     max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 1.00)),
     max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
     max_usd_per_plan=float(os.environ.get("STUDIO_MAX_USD_PER_PLAN", 1.00)),
-    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 40)),
+    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 72)),
     max_model_calls_per_plan=int(os.environ.get("STUDIO_MAX_CALLS_PER_PLAN", 40)),
-    max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 2)),
+    max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 3)),
     escalation_approval_usd=float(os.environ.get("STUDIO_ESCALATION_USD", 0.25)),
 )
 

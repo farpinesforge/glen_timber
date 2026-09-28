@@ -461,6 +461,13 @@ Village solids are the `CollisionTiles` 16×16 layer, painted by the owner, plus
 map-edge walls. Do not infer collision from pixel colors. Do not invent a second
 collision system.
 
+A trigger the player must touch to change scene or area is **visible while
+testing**. Give that `Area2D` a child `ColorRect` named `Visible`, the accent
+colour `#e0c36a`, the same rectangle as its `CollisionShape2D`. It must be
+easy to see in play and in the Godot editor. Do not hide it, and do not make
+it transparent, unless the owner explicitly asks for that box to be
+transparent. Walls, `CollisionTiles`, and other solids stay invisible.
+
 ---
 
 ## Platforms and controls

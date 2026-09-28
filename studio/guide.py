@@ -90,14 +90,24 @@ def next_step(store: Store) -> NextStep:
     blocked = [t for t in store.data["tasks"] if t["status"] == "blocked"]
     if blocked and store.next_task() is None:
         task = blocked[0]
+        from studio.board import last_note
+
+        last = last_note(task)
+        stale = ("do not rerun", "shrink the task", "settle the disagreement")
+        if any(phrase in last.lower() for phrase in stale):
+            last = ""
+        note = f"  Last problem: {last}\n" if last else ""
         return NextStep(
-            "a task is blocked",
-            f"./studio.sh cancel {task['id']}",
-            "A task hit a wall. It will not run again.\n"
+            "a task is stopped",
+            f"./studio.sh retry {task['id']}",
+            "This task stopped. It will not start on its own.\n"
             f"  {task['id']}  {task['title']}\n"
-            f"  ./studio.sh show {task['id']}\n"
-            f"  ./studio.sh cancel {task['id']}   (drop it; files stay as they are)\n"
-            "Plan a smaller goal if you still want the work.",
+            f"{note}"
+            "To try once more, then start that attempt:\n"
+            f"  ./studio.sh retry {task['id']}\n"
+            "  ./studio.sh run\n"
+            "To drop it and leave the files as they are:\n"
+            f"  ./studio.sh cancel {task['id']}\n",
         )
 
     ready = [t for t in store.data["tasks"] if t["status"] in READY]

@@ -39,6 +39,11 @@ Call `git_diff` and read what actually changed. Check:
 
 - Does it do what the task asked?
 - Does gameplay go through InputSource?
+- If an Area2D must notice the player, its collision_mask is 2. The player
+  body is layer 2. Mask 1 never fires.
+- A scene or area trigger has a visible `ColorRect` named `Visible`, colour
+  `#e0c36a`, matching its collision rectangle. Reject a hidden trigger unless
+  the task says that box should be transparent.
 - Are colours from the bible palette, not invented?
 - Did they add a mechanic, room, or story beat the bible does not allow?
 - Did they claim to run tests? Does the evidence support that?

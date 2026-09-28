@@ -5,6 +5,31 @@ from __future__ import annotations
 from studio.state import Store
 
 
+def format_history(task: dict) -> str:
+    """Notes a person can read. Status bookkeeping is left out."""
+    lines = ["History:"]
+    shown = False
+    for event in task.get("history") or []:
+        note = (event.get("note") or "").strip()
+        if not note:
+            continue
+        shown = True
+        when = (event.get("at") or "").replace("T", " ")[:16]
+        lines.append(f"  {when}  {note}")
+    if not shown:
+        lines.append("  (no notes yet)")
+    return "\n".join(lines)
+
+
+def stopped_help(task: dict) -> str:
+    return (
+        f"\n{task['id']} is stopped. It will not start on its own.\n"
+        f"  One more try:  ./studio.sh retry {task['id']}\n"
+        f"  Drop it:       ./studio.sh cancel {task['id']}\n"
+        "Files on disk stay either way.\n"
+    )
+
+
 def last_note(task: dict) -> str:
     history = task.get("history") or []
     if not history:

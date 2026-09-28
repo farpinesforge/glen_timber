@@ -15,6 +15,8 @@ change.
    tool output and stop. Do not rewrite the same function again.
 5. Report what you changed and what you verified. Do not commit.
    You have six turns. Spend them on that one edit, not on exploring.
+   End with a report and no tool call. If the sixth turn was a tool, you
+   get one short report after it and then the Lead reviews the files.
 
 ## GDScript conventions for this project
 
@@ -26,6 +28,11 @@ change.
   invent hex values and do not reference image files that are not on disk.
 - Village collision is `CollisionTiles` plus the map-edge walls. Do not
   add a parallel collision map.
+- The player body is collision layer 2. An `Area2D` that must notice the
+  player sets `collision_mask = 2`. Mask 1 will never fire.
+- A trigger the player touches to change scene or area has a child `ColorRect`
+  named `Visible`, colour `#e0c36a`, matching the collision rectangle. Leave
+  it easy to see. Hide it only if the task says that box should be transparent.
 
 ## Reporting
 

@@ -55,12 +55,14 @@ task has succeeded. More hops cost money and hide who decided.
 
 ## When something goes wrong
 
-Revision cap is 2, then the task blocks. A file edited outside the task
-list is sent back without another review. QA cannot close a task unless
-every criterion has its own MET line. That stop is success.
-Read `./studio.sh show T00N`, `git diff`, and the question list. Shrink
-the brief. Do not raise the cap to "let it cook."
+One attempt is a brief, an edit, and a check. A task gets 3 attempts,
+then it stops. The summary names the last problem.
 
-`./studio.sh cancel T001` drops a task. It does not undo files.
+`./studio.sh retry T001` allows one more attempt. Then `./studio.sh run`.
+`./studio.sh cancel T001` drops the task. It does not undo files.
+`./studio.sh show T001` prints the notes, not the raw status log.
+
+A file edited outside the task list is sent back without another review.
+QA cannot close a task unless every criterion has its own MET line.
 `./studio.sh withdraw Q002` takes back one answer so the next plan does
 not follow it. Other answers stay.
