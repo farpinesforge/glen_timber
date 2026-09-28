@@ -10,7 +10,18 @@ func _village_scene() -> Node:
 	assert_true(packed != null, "village.tscn loads")
 	if packed == null:
 		return null
-	return packed.instantiate()
+	var scene := packed.instantiate()
+	assert_true(scene != null, "village scene instantiates")
+	return scene
+
+
+func _scene_in_tree() -> Node:
+	var scene := _village_scene()
+	if scene == null:
+		return null
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(scene)
+	return scene
 
 
 func _tiles() -> TileMapLayer:
@@ -25,15 +36,36 @@ func _tiles() -> TileMapLayer:
 	return tiles
 
 
-func test_map_is_the_v1_painting() -> void:
+func test_northern_area_extends_village_bounds() -> void:
 	var village = _village()
-	assert_eq(village.MAP, Vector2(1024, 384), "map matches village_v1.png")
+	assert_eq(village.camera_limits(), Rect2(0, -192, 1024, 576), "camera includes northern area")
+	assert_eq(village.NORTHERN_AREA, Rect2(0, -192, 1024, 192), "northern area is above village")
+
+
+func test_farmer_home_marker_is_in_northern_area() -> void:
+	var village := _scene_in_tree()
+	if village == null:
+		return
+	assert_true(village.get_node_or_null("NorthernArea") != null, "NorthernArea is scene-owned")
+	assert_true(village.get_node_or_null("FarmerHomeMarker") != null, "FarmerHomeMarker is scene-owned")
+	assert_true(village.NORTHERN_AREA.encloses(village.farmer_home_marker()), "farmer home marker is north")
+	assert_eq(village.farmer_home_marker(), Rect2(704, -144, 192, 112), "farmer home marker placement")
+	village.queue_free()
+
+
+func test_northern_route_is_walkable() -> void:
+	var village := _scene_in_tree()
+	if village == null:
+		return
+	assert_true(village.northern_route_is_walkable(), "player-sized route crosses north without CollisionTiles blocking it")
+	village.queue_free()
 
 
 func test_map_is_larger_than_the_phone() -> void:
 	var village = _village()
 	assert_true(village.MAP.x > 640.0, "wider than the 640 viewport")
 	assert_true(village.MAP.y > 360.0, "taller than the 360 viewport")
+	assert_true(village.MAP_ORIGIN.y < 0.0, "map extends north of the old origin")
 
 
 func test_design_resolution_stays_pixel_art_base() -> void:
@@ -51,13 +83,13 @@ func test_desktop_window_uses_iphone_landscape_crop() -> void:
 
 func test_camera_limits_match_the_painting() -> void:
 	var village = _village()
-	assert_eq(village.camera_limits(), Rect2(0, 0, 1024, 384), "camera stays on the map")
+	assert_eq(village.camera_limits(), Rect2(0, -192, 1024, 576), "camera stays on the expanded map")
 
 
 func test_grid_is_sixteen_pixel_cells() -> void:
 	var village = _village()
 	assert_eq(village.TILE, 16, "collision cells match the pixel grid")
-	assert_eq(village.GRID, Vector2i(64, 24), "1024×384 is 64×24 tiles")
+	assert_eq(village.GRID, Vector2i(64, 36), "1024×576 is 64×36 tiles")
 
 
 func test_scripted_walls_are_only_the_map_edge() -> void:

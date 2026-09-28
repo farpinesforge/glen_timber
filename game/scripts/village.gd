@@ -8,10 +8,13 @@ extends Node2D
 ## select CollisionTiles, stamp or right-click-erase the magenta tile, save.
 ## The paint is hidden while playing unless show_collision_paint is on.
 
-const MAP := Vector2(1024, 384)
+const MAP_ORIGIN := Vector2(0, -192)
+const MAP := Vector2(1024, 576)
 const TILE := 16
-const GRID := Vector2i(64, 24)
+const GRID := Vector2i(64, 36)
 const WALL := 16.0
+const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
+const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 
 @export var show_collision_paint: bool = false
 
@@ -25,16 +28,39 @@ func _ready() -> void:
 
 
 func camera_limits() -> Rect2:
-	return Rect2(Vector2.ZERO, MAP)
+	return Rect2(MAP_ORIGIN, MAP)
+
+
+func farmer_home_marker() -> Rect2:
+	return Rect2(704, -144, 192, 112)
+
+
+func northern_route_is_walkable() -> bool:
+	## Check an actual player-sized route against CollisionTiles and edge walls.
+	## This intentionally requires the scene to be in the physics tree.
+	if not is_inside_tree():
+		return false
+	var player := $Player as CharacterBody2D
+	var original_position := player.global_position
+	var x := NORTHERN_ROUTE.position.x + 8.0
+	while x <= NORTHERN_ROUTE.end.x - 8.0:
+		player.global_position = Vector2(x, 160.0)
+		var route_motion := Vector2(0.0, -320.0)
+		if not player.test_move(player.global_transform, route_motion):
+			player.global_position = original_position
+			return true
+		x += TILE
+	player.global_position = original_position
+	return false
 
 
 func collider_rects() -> Array[Rect2]:
 	## Map-edge walls only. Buildings, water, and fences live on CollisionTiles.
 	return [
-		Rect2(-WALL, 0.0, WALL, MAP.y),
-		Rect2(MAP.x, 0.0, WALL, MAP.y),
-		Rect2(0.0, -WALL, MAP.x, WALL),
-		Rect2(0.0, MAP.y, MAP.x, WALL),
+		Rect2(MAP_ORIGIN.x - WALL, MAP_ORIGIN.y, WALL, MAP.y),
+		Rect2(MAP_ORIGIN.x + MAP.x, MAP_ORIGIN.y, WALL, MAP.y),
+		Rect2(MAP_ORIGIN.x, MAP_ORIGIN.y - WALL, MAP.x, WALL),
+		Rect2(MAP_ORIGIN.x, MAP_ORIGIN.y + MAP.y, MAP.x, WALL),
 	]
 
 
