@@ -18,6 +18,37 @@ def test_every_configured_tool_actually_exists():
         assert not missing, f"{name} lists unknown tools: {missing}"
 
 
+def test_state_read_hides_a_milestone_whose_tasks_were_all_cancelled(store):
+    milestone = store.add_milestone("Northern farm", ["a farmer home is visible", "tests pass"])
+    task = store.add_task(
+        "Farm strip",
+        "green rectangle",
+        ["color rect exists", "map taller"],
+        milestone_id=milestone["id"],
+    )
+    store.cancel_task(task["id"])
+    raw = run_tool("state_read", ctx(store), {})
+    assert "Northern farm" not in raw
+    assert "farmer home" not in raw
+
+
+def test_state_read_hides_cancelled_work_and_withdrawn_answers(store):
+    task = store.add_task(
+        "Farm strip",
+        "green rectangle",
+        ["color rect exists", "map taller"],
+    )
+    store.cancel_task(task["id"])
+    question = store.add_question("director", "Which edge?", "why", "scope")
+    store.answer_question(question["id"], "A farmer home.")
+    store.withdraw_answer(question["id"])
+    raw = run_tool("state_read", ctx(store), {})
+    assert "Farm strip" not in raw
+    assert task["id"] in raw
+    assert "farmer home" not in raw
+    assert question["id"] in raw
+
+
 def test_read_file_returns_numbered_lines(store):
     result = run_tool("read_file", ctx(store), {"path": "game/project.godot"})
     assert "config/name" in result

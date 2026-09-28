@@ -244,11 +244,51 @@ class Store:
             self.add_decision("human", f"Cancelled {task_id}: {note}", task_id)
         for question in self.data["questions"]:
             if question.get("task_id") == task_id and question["status"] == "open":
-                question["status"] = "answered"
+                question["status"] = "withdrawn"
                 question["answer"] = "Cancelled with the task."
                 question["answered_at"] = _now()
         self.save()
         return self.get_task(task_id)
+
+    def retire_proposed_tasks(self) -> list[str]:
+        """A new plan replaces an unapproved board. Approved work stays."""
+        ids = [
+            task["id"]
+            for task in self.data["tasks"]
+            if task["status"] == "proposed"
+        ]
+        for task_id in ids:
+            self.update_task(
+                task_id,
+                status="cancelled",
+                assignee=None,
+                note="Replaced by a new plan.",
+            )
+        if ids:
+            self.add_decision(
+                "human",
+                "New plan replaced unapproved tasks: " + ", ".join(ids),
+                None,
+            )
+        return ids
+
+    def withdraw_answer(self, question_id: str, reason: str = "") -> dict:
+        """The owner takes back an answer. Later plans must not follow it."""
+        question = self.get_question(question_id)
+        if question["status"] == "open":
+            raise ValueError(f"{question['id']} is still open. Answer it, or cancel its task.")
+        if question["status"] != "withdrawn":
+            question["status"] = "withdrawn"
+            question["withdrawn_at"] = _now()
+            note = reason.strip() or "Owner withdrew this answer."
+            question["withdraw_reason"] = note
+            self.add_decision(
+                "human",
+                f"Withdrew {question['id']}. Do not follow that answer. {note}",
+                question.get("task_id"),
+            )
+            self.save()
+        return question
 
     # -- record keeping ----------------------------------------------------
 

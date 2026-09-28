@@ -64,6 +64,7 @@ result before anything else happens.
 | `run --tasks N` | Works the next N ready tasks (default 1). |
 | `task T001` | Runs one specific task. |
 | `cancel T001` | Drops a task from the queue. Does not undo files. |
+| `withdraw Q002` | Takes back an answer so later plans do not follow it. |
 | `show T001` | Full JSON for a task, including its history. |
 | `graph` | Who may talk to whom, and which model each agent uses. |
 | `test` | Runs the GDScript suite headlessly and filters Godot's exit noise. |

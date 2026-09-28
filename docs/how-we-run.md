@@ -60,3 +60,7 @@ list is sent back without another review. QA cannot close a task unless
 every criterion has its own MET line. That stop is success.
 Read `./studio.sh show T00N`, `git diff`, and the question list. Shrink
 the brief. Do not raise the cap to "let it cook."
+
+`./studio.sh cancel T001` drops a task. It does not undo files.
+`./studio.sh withdraw Q002` takes back one answer so the next plan does
+not follow it. Other answers stay.

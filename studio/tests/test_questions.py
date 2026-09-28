@@ -100,6 +100,28 @@ def test_pipeline_parks_a_task_when_the_lead_asks(store):
     ], "the Programmer must not be briefed after the Lead asked a question"
 
 
+def test_a_blocked_task_is_not_started_again(store):
+    task = store.add_task("Stuck", "d", ["one check", "two check"])
+    store.update_task(task["id"], status="blocked")
+    studio = Studio(store=store, verbose=False)
+    outcome = studio.run_task(task["id"])
+    assert outcome.status == "blocked"
+    assert "will not run again" in outcome.log[0]
+    assert store.get_task(task["id"])["status"] == "blocked"
+
+
+def test_plan_drops_an_old_unapproved_board(store):
+    old = store.add_task("Old board", "d", ["one check", "two check"])
+    store.update_task(old["id"], status="proposed")
+    kept = store.add_task("Already approved", "d", ["one check", "two check"])
+    llm.set_fake_handler(ScriptedStudio())
+    studio = Studio(store=store, verbose=False)
+    studio.plan("A different goal", require_approval=True)
+    assert store.get_task(old["id"])["status"] == "cancelled"
+    assert store.get_task(kept["id"])["status"] == "backlog"
+    assert store.data["direction"]["status"] == "pending"
+
+
 def test_plan_waits_for_direction_then_proposes_tasks(store):
     llm.set_fake_handler(ScriptedStudio())
     studio = Studio(store=store, verbose=False)

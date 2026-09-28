@@ -27,13 +27,14 @@ def settled_answers(store: Store) -> list[dict]:
 
 
 def settled_block(store: Store) -> str:
-    """Text the Manager must treat as already decided."""
+    """Text every later plan must treat as already decided."""
     answered = settled_answers(store)
     if not answered:
         return ""
     lines = [
         "The owner has already settled these questions. Do not ask them again. "
-        "Follow the answers even if they are not yet copied into the bible."
+        "Follow the answers even if they are not yet copied into the bible. "
+        "Withdrawn answers are not in this list. Do not follow them."
     ]
     for question in answered[-12:]:
         lines.append(f"- {question['id']}: {question['text']} → {question['answer']}")

@@ -12,6 +12,35 @@ from studio.task_quality import sow_problems, task_problems
 from studio.tools.registry import ToolContext, obj, tool
 
 
+def _visible_milestones(data: dict) -> list[dict]:
+    """A milestone whose tasks were all cancelled is history, not the next job."""
+    tasks = data.get("tasks") or []
+    shown = []
+    for milestone in data.get("milestones") or []:
+        linked = [t for t in tasks if t.get("milestone_id") == milestone["id"]]
+        if linked and all(t["status"] == "cancelled" for t in linked):
+            continue
+        shown.append(milestone)
+    return shown
+
+
+def _visible_decisions(data: dict) -> list[dict]:
+    """Hide the text of an answer the owner has taken back."""
+    withdrawn = {
+        q["id"] for q in data.get("questions", []) if q["status"] == "withdrawn"
+    }
+    kept = []
+    for decision in data.get("decisions", []):
+        text = decision.get("text") or ""
+        if text.startswith("Withdrew "):
+            kept.append(decision)
+            continue
+        if any(qid in text for qid in withdrawn):
+            continue
+        kept.append(decision)
+    return kept[-10:]
+
+
 @tool(
     "state_read",
     "Read the current project state: goal, milestones, and all tasks with their status "
@@ -22,7 +51,7 @@ def state_read(ctx: ToolContext) -> str:
     data = ctx.store.data
     view = {
         "goal": data["project"].get("goal", ""),
-        "milestones": data["milestones"],
+        "milestones": _visible_milestones(data),
         "tasks": [
             {
                 "id": t["id"],
@@ -38,13 +67,20 @@ def state_read(ctx: ToolContext) -> str:
                 "depends_on": t.get("depends_on", []),
             }
             for t in data["tasks"]
+            if t["status"] != "cancelled"
         ],
-        "recent_decisions": data["decisions"][-10:],
+        "cancelled_task_ids": [
+            t["id"] for t in data["tasks"] if t["status"] == "cancelled"
+        ],
+        "recent_decisions": _visible_decisions(data),
         "recent_test_results": data["test_results"][-5:],
         "open_questions": [q for q in data.get("questions", []) if q["status"] == "open"],
         "recent_answers": [
             q for q in data.get("questions", []) if q["status"] == "answered"
         ][-5:],
+        "withdrawn_question_ids": [
+            q["id"] for q in data.get("questions", []) if q["status"] == "withdrawn"
+        ],
     }
     return json.dumps(view, indent=2)
 

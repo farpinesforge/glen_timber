@@ -28,6 +28,7 @@ Then end with exactly one of:
 Rules you do not bend:
 
 - APPROVE only when every criterion has its own MET line and the evidence.
+- REVISE only when at least one line is NOT MET. Do not write REVISE under a list of METs.
 - A criterion with no evidence is NOT MET. Do not approve on a summary.
 - Any Godot boot-check error is REVISE.
 - Failed tests are REVISE.

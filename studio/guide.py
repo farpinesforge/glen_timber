@@ -74,19 +74,6 @@ def next_step(store: Store) -> NextStep:
             "\n".join(lines),
         )
 
-    blocked = [t for t in store.data["tasks"] if t["status"] == "blocked"]
-    if blocked:
-        task = blocked[0]
-        return NextStep(
-            "a task is blocked",
-            f"./studio.sh show {task['id']}",
-            "A task hit a wall (budget, revision cap, or a missing answer).\n"
-            f"  {task['id']}  {task['title']}\n"
-            f"  ./studio.sh show {task['id']}\n"
-            "  ./studio.sh status\n"
-            "Fix the brief or the bible. Do not raise the revision cap.",
-        )
-
     flying = [t for t in store.data["tasks"] if t["status"] in IN_FLIGHT]
     if flying:
         task = flying[0]
@@ -100,9 +87,41 @@ def next_step(store: Store) -> NextStep:
             f"  ./studio.sh status",
         )
 
+    blocked = [t for t in store.data["tasks"] if t["status"] == "blocked"]
+    if blocked and store.next_task() is None:
+        task = blocked[0]
+        return NextStep(
+            "a task is blocked",
+            f"./studio.sh cancel {task['id']}",
+            "A task hit a wall. It will not run again.\n"
+            f"  {task['id']}  {task['title']}\n"
+            f"  ./studio.sh show {task['id']}\n"
+            f"  ./studio.sh cancel {task['id']}   (drop it; files stay as they are)\n"
+            "Plan a smaller goal if you still want the work.",
+        )
+
     ready = [t for t in store.data["tasks"] if t["status"] in READY]
     if ready:
-        task = store.next_task() or ready[0]
+        task = store.next_task()
+        if task is None:
+            waiting = ready[0]
+            dead = []
+            for dep_id in waiting.get("depends_on") or []:
+                try:
+                    dep = store.get_task(dep_id)
+                except KeyError:
+                    dead.append(dep_id)
+                    continue
+                if dep["status"] == "cancelled":
+                    dead.append(dep_id)
+            if dead:
+                return NextStep(
+                    "a task is waiting on cancelled work",
+                    f"./studio.sh cancel {waiting['id']}",
+                    f"{waiting['id']} cannot run. It waits on cancelled {', '.join(dead)}.\n"
+                    f"  ./studio.sh cancel {waiting['id']}\n",
+                )
+            task = waiting
         return NextStep(
             "work is approved and waiting",
             "./studio.sh run",

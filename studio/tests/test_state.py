@@ -81,6 +81,40 @@ def test_next_task_picks_up_revisions(store):
     assert store.next_task()["id"] == task["id"]
 
 
+def test_withdraw_stops_an_answer_from_being_followed(store):
+    from studio.owner import settled_block
+
+    question = store.add_question("director", "Which edge?", "bible is open", "scope")
+    store.answer_question(question["id"], "North, with a farm.")
+    assert "farm" in settled_block(store)
+    store.withdraw_answer(question["id"], "Not a farming sim.")
+    assert "farm" not in settled_block(store)
+    assert store.get_question(question["id"])["status"] == "withdrawn"
+    with pytest.raises(ValueError):
+        store.withdraw_answer(
+            store.add_question("director", "Still open?", "why", "scope")["id"]
+        )
+
+
+def test_cancel_does_not_turn_its_question_into_a_settled_answer(store):
+    from studio.owner import settled_block
+
+    task = store.add_task("House", "Build it", ["room boots", "door works"])
+    store.add_question("programmer", "Which door?", "bible is open", "scope", task_id=task["id"])
+    store.cancel_task(task["id"])
+    assert "Which door" not in settled_block(store)
+
+
+def test_a_new_plan_replaces_only_unapproved_tasks(store):
+    old = store.add_task("Old board", "d", ["one check", "two check"])
+    store.update_task(old["id"], status="proposed")
+    kept = store.add_task("Already approved", "d", ["one check", "two check"])
+    replaced = store.retire_proposed_tasks()
+    assert replaced == [old["id"]]
+    assert store.get_task(old["id"])["status"] == "cancelled"
+    assert store.get_task(kept["id"])["status"] == "backlog"
+
+
 def test_cancel_drops_an_in_flight_task_from_the_queue(store):
     task = store.add_task("House", "Build it", ["room boots", "door works"])
     store.update_task(task["id"], status="in_progress")

@@ -97,13 +97,16 @@
 #   status / show / graph   YOU. Instant. Read-only.
 #   questions           YOU. Instant. Lists parked questions.
 #   answer Q001 "..."   YOU. Instant. Unblocks a task.
+#   withdraw Q002 "..." YOU. Instant. Later plans stop following that answer.
+#   cancel T001         YOU. Instant. Drops a task. Does not undo files.
 #
 # -----------------------------------------------------------------------------
 # How to refuse work
 # -----------------------------------------------------------------------------
 #
 #   Bad plan:  do not run approve-plan.
-#   Task left mid-flight:  ./studio.sh cancel T001
+#   Task left mid-flight, blocked, or no longer wanted:  ./studio.sh cancel T001
+#   Answer you want forgotten:  ./studio.sh withdraw Q002
 #   Bad run, no new commit:  git restore -- game/ docs/
 #   Bad run, they committed on the tip:  git log  then  git reset --hard HEAD~1
 #   Before plan/run: be on a commit you like with a clean  git status
@@ -115,7 +118,7 @@
 # -----------------------------------------------------------------------------
 #
 #   OPENAI_API_KEY lives in .env (gitignored). You do not export it.
-#   Programmer and QA use Luna. Manager and Lead use Terra.
+#   Programmer, QA, and Slicer use Luna. Director, Planner, and Lead use Terra.
 #
 # =============================================================================
 

@@ -82,6 +82,7 @@ class Studio:
             require_approval = config.GATES.get("milestone", True)
 
         self.guard.begin_plan()
+        self.store.retire_proposed_tasks()
         self.store.set_goal(goal)
         self.router.send("human", "director", "assign", goal)
         from studio.owner import settled_block
@@ -304,10 +305,18 @@ class Studio:
             return False
         return not any("NOT MET" in problem for problem in problems)
 
+    def _qa_verdict_contradicts(self, text: str, criteria: list[str]) -> bool:
+        """Every criterion is MET, but the verdict says REVISE. The lines win."""
+        return (
+            parse_verdict(text, default="") == "revise"
+            and not qa_report_problems(text, criteria)
+        )
+
     def _qa_code_failed(self, text: str, criteria: list[str]) -> bool:
-        if parse_verdict(text, default="") == "revise":
+        problems = qa_report_problems(text, criteria)
+        if any("NOT MET" in problem for problem in problems):
             return True
-        return any("NOT MET" in problem for problem in qa_report_problems(text, criteria))
+        return parse_verdict(text, default="") == "revise" and bool(problems)
 
     def _qa_proved(self, text: str, criteria: list[str]) -> bool:
         return (
@@ -331,6 +340,14 @@ class Studio:
             outcome.status = "cancelled"
             outcome.log.append("This task was cancelled. It will not run.")
             self._log(f"\n=== {task_id} was cancelled. It will not run. ===")
+            return outcome
+
+        if task["status"] == "blocked":
+            outcome.status = "blocked"
+            outcome.log.append(
+                "This task is blocked. Cancel it, or plan a smaller one. It will not run again."
+            )
+            self._log(f"\n=== {task_id} is blocked. It will not run again. ===")
             return outcome
 
         self._log(f"\n=== {task_id}: {task['title']} ===")
@@ -466,19 +483,30 @@ class Studio:
                     return outcome
                 self.router.send("qa_tester", "programming_lead", "report", qa.text, task_id)
 
-                if self._qa_needs_another_look(qa.text, task["acceptance_criteria"]):
-                    qa = self.agents["qa_tester"].run(
+                followup = ""
+                if self._qa_verdict_contradicts(qa.text, task["acceptance_criteria"]):
+                    followup = (
+                        "Every criterion is already marked MET, and the verdict says REVISE. "
+                        "Those cannot both be true. If a test or the boot check failed, "
+                        "add a NOT MET line naming it. If the criteria are met, "
+                        "end with VERDICT: APPROVE. Do not suggest a fix.\n\n"
+                        + criteria
+                    )
+                elif self._qa_needs_another_look(qa.text, task["acceptance_criteria"]):
+                    followup = (
                         "The last report cannot close the task. For each criterion, "
                         "one line: MET or NOT MET, plus what you observed. "
                         "APPROVE only if every line is MET. Do not suggest a fix.\n\n"
-                        + criteria,
-                        task_id,
+                        + criteria
                     )
+                if followup:
+                    qa = self.agents["qa_tester"].run(followup, task_id)
                     outcome.usd += qa.usd
                     if self._block_if_asking(qa, outcome, task_id):
                         return outcome
                     self.router.send("qa_tester", "programming_lead", "report", qa.text, task_id)
 
+                contradicted = self._qa_verdict_contradicts(qa.text, task["acceptance_criteria"])
                 if self._qa_code_failed(qa.text, task["acceptance_criteria"]):
                     notes = qa.text
                     outcome.log.append(f"cycle {cycle}: QA found problems")
@@ -490,7 +518,7 @@ class Studio:
                     self.router.send("programming_lead", "programmer", "reject", qa.text, task_id)
                     continue
 
-                if not self._qa_proved(qa.text, task["acceptance_criteria"]):
+                if not contradicted and not self._qa_proved(qa.text, task["acceptance_criteria"]):
                     note = "QA could not prove every criterion. The code was left as-is."
                     self.store.update_task(task_id, status="blocked", note=note)
                     outcome.status = "blocked"

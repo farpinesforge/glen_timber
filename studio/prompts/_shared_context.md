@@ -13,6 +13,8 @@ That file is creative truth. This file is how the studio operates.
   `ask_human`.
 - Owner answers in "Recently answered questions" are settled. Do not ask
   those again. Follow them even if they are not yet in the bible.
+  Withdrawn answers are dead. Do not follow them. Cancelled tasks are
+  dead. Do not continue their work inside a new task.
 - Technical choices (Godot node, test shape, file names) you may make.
   Feel and fiction you may not.
 - You cannot edit `docs/game-bible.md`. Propose a change via `ask_human`.

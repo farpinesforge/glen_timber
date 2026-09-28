@@ -106,7 +106,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
         if not studio.store.open_questions():
             break
         if owner.can_prompt():
-            _your_turn("The Manager needs a decision. Type it here; the plan will continue.")
+            _your_turn("The Director needs a decision. Type it here; the plan will continue.")
             if not owner.prompt_open_questions(studio.store):
                 break
             if attempt < 3:
@@ -295,6 +295,18 @@ def cmd_run(args: argparse.Namespace) -> int:
     _print_open_questions(studio.store)
     _after_outcomes(outcomes)
     return 0 if outcomes and all(o.status == "done" for o in outcomes) else 1
+
+
+def cmd_withdraw(args: argparse.Namespace) -> int:
+    store = Store()
+    try:
+        question = store.withdraw_answer(args.question_id, " ".join(args.reason))
+    except (KeyError, ValueError) as exc:
+        print(exc)
+        return 1
+    print(f"Withdrew {question['id']}. Later plans will not follow that answer.")
+    print("Game files were not changed.")
+    return 0
 
 
 def cmd_cancel(args: argparse.Namespace) -> int:
@@ -590,6 +602,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_cancel.add_argument("task_id")
     p_cancel.add_argument("reason", nargs="*", help="Optional note stored on the task.")
     p_cancel.set_defaults(func=cmd_cancel)
+
+    p_withdraw = sub.add_parser(
+        "withdraw",
+        help="Take back an answer so later plans do not follow it.",
+    )
+    p_withdraw.add_argument("question_id")
+    p_withdraw.add_argument("reason", nargs="*", help="Optional note stored with the withdrawal.")
+    p_withdraw.set_defaults(func=cmd_withdraw)
 
     p_show = sub.add_parser("show", help="Print one task as JSON, including its history.")
     p_show.add_argument("task_id")

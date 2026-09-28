@@ -203,6 +203,46 @@ def test_qa_approve_without_evidence_does_not_close_the_task(store, probe_file):
     assert "prove" in (store.get_task(task["id"])["history"][-1].get("note") or "")
 
 
+def test_qa_revise_with_every_line_met_does_not_burn_another_cycle(store, probe_file):
+    class ContradictsThenApproves(ScriptedStudio):
+        def _qa(self, turn, last_user, last_tool):
+            if "cannot both be true" in last_user:
+                return LLMResponse(
+                    text="- speed is exported: MET (read_file)\n"
+                    "- speed defaults to 120.0: MET (read_file)\n"
+                    "VERDICT: APPROVE",
+                    usd=self.COST_PER_CALL,
+                )
+            if turn == 1:
+                return LLMResponse(
+                    tool_calls=[
+                        ToolCall(id="q", name="read_file", arguments={"path": self.probe_path})
+                    ],
+                    usd=self.COST_PER_CALL,
+                )
+            return LLMResponse(
+                text="- speed is exported: MET (read_file)\n"
+                "- speed defaults to 120.0: MET (read_file)\n"
+                "VERDICT: REVISE",
+                usd=self.COST_PER_CALL,
+            )
+
+    llm.set_fake_handler(ContradictsThenApproves(probe_path=PROBE_PATH))
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is exported", "speed defaults to 120.0"],
+        files_to_touch=[PROBE_PATH],
+        out_of_scope="Do not change any other file.",
+        how_to_verify="read_file the probe",
+    )
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "done"
+    assert outcome.cycles == 1
+
+
 def test_one_outcome_can_be_cut_into_ordered_tasks(store):
     class TwoTasks(ScriptedStudio):
         def _slicer(self, turn, last_user, last_tool):

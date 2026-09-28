@@ -55,6 +55,35 @@ def test_a_mid_flight_task_can_be_cancelled(store):
     assert f"cancel {task['id']}" in step.body
 
 
+def test_a_blocked_task_offers_cancel(store):
+    task = store.add_task("House", "Build it", ["room boots", "door works"])
+    store.update_task(task["id"], status="blocked")
+    step = guide.next_step(store)
+    assert step.next_command == f"./studio.sh cancel {task['id']}"
+
+
+def test_blocked_work_does_not_hide_a_ready_task(store):
+    blocked = store.add_task("Old", "d", ["one check", "two check"], priority=1)
+    store.update_task(blocked["id"], status="blocked")
+    ready = store.add_task("New", "d", ["one check", "two check"], priority=2)
+    step = guide.next_step(store)
+    assert step.next_command == "./studio.sh run"
+    assert ready["id"] in step.body
+
+
+def test_a_task_waiting_on_cancelled_work_is_not_run(store):
+    first = store.add_task("Map edge", "d", ["one check", "two check"])
+    second = store.add_task(
+        "Marker",
+        "d",
+        ["one check", "two check"],
+        depends_on=[first["id"]],
+    )
+    store.cancel_task(first["id"])
+    step = guide.next_step(store)
+    assert step.next_command == f"./studio.sh cancel {second['id']}"
+
+
 def test_ready_work_runs_one_task(store):
     store.add_task(
         "Edge walls",
