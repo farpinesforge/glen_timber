@@ -81,6 +81,20 @@ def test_next_task_picks_up_revisions(store):
     assert store.next_task()["id"] == task["id"]
 
 
+def test_cancel_drops_an_in_flight_task_from_the_queue(store):
+    task = store.add_task("House", "Build it", ["room boots", "door works"])
+    store.update_task(task["id"], status="in_progress")
+    store.add_question("programmer", "Which door?", "bible is open", "scope", task_id=task["id"])
+    store.cancel_task(task["id"], "Do not want this interior.")
+    assert store.get_task(task["id"])["status"] == "cancelled"
+    assert store.next_task() is None
+    assert store.open_questions() == []
+    finished = store.add_task("Fence", "Repair it", ["fence is whole", "tests pass"])
+    store.update_task(finished["id"], status="done")
+    with pytest.raises(ValueError):
+        store.cancel_task(finished["id"])
+
+
 def test_spend_accumulates_per_task_and_per_day(store):
     store.record_spend("T001", 0.01)
     store.record_spend("T001", 0.02)

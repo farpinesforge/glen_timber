@@ -42,6 +42,19 @@ def test_proposed_plan_waits_for_approval(store):
     assert "village.gd" in step.body
 
 
+def test_a_mid_flight_task_can_be_cancelled(store):
+    task = store.add_task(
+        "House interior",
+        "Build it",
+        ["room boots", "door works"],
+        files_to_touch=["game/scenes/house_interior.tscn"],
+        out_of_scope="Do not restyle the carpenter.",
+    )
+    store.update_task(task["id"], status="in_progress")
+    step = guide.next_step(store)
+    assert f"cancel {task['id']}" in step.body
+
+
 def test_ready_work_runs_one_task(store):
     store.add_task(
         "Edge walls",

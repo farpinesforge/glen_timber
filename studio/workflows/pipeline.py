@@ -305,6 +305,12 @@ class Studio:
             self._log(f"\n=== {task_id} is still a proposal. Approve the plan first. ===")
             return outcome
 
+        if task["status"] == "cancelled":
+            outcome.status = "cancelled"
+            outcome.log.append("This task was cancelled. It will not run.")
+            self._log(f"\n=== {task_id} was cancelled. It will not run. ===")
+            return outcome
+
         self._log(f"\n=== {task_id}: {task['title']} ===")
         criteria = "\n".join(f"  - {c}" for c in task["acceptance_criteria"])
 

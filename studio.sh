@@ -103,6 +103,7 @@
 # -----------------------------------------------------------------------------
 #
 #   Bad plan:  do not run approve-plan.
+#   Task left mid-flight:  ./studio.sh cancel T001
 #   Bad run, no new commit:  git restore -- game/ docs/
 #   Bad run, they committed on the tip:  git log  then  git reset --hard HEAD~1
 #   Before plan/run: be on a commit you like with a clean  git status

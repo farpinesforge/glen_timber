@@ -95,8 +95,9 @@ def next_step(store: Store) -> NextStep:
             f"./studio.sh task {task['id']}",
             "This is unusual — a previous run probably died mid-cycle.\n"
             f"  {task['id']}  {task['title']}  ({task['status']})\n"
-            f"  ./studio.sh status\n"
-            f"  ./studio.sh task {task['id']}",
+            f"  ./studio.sh task {task['id']}     (resume)\n"
+            f"  ./studio.sh cancel {task['id']}   (drop it; files stay as they are)\n"
+            f"  ./studio.sh status",
         )
 
     ready = [t for t in store.data["tasks"] if t["status"] in READY]

@@ -32,6 +32,7 @@ TASK_STATUSES = (
     "needs_revision", # sent back down for another pass
     "blocked",        # needs a human
     "done",           # all acceptance criteria met
+    "cancelled",      # owner dropped it; run will not pick it up
 )
 
 
@@ -231,6 +232,23 @@ class Store:
         if not ready:
             return None
         return sorted(ready, key=lambda t: (t["priority"], t["created_at"]))[0]
+
+    def cancel_task(self, task_id: str, reason: str = "") -> dict:
+        """Drop a task from the queue. Does not touch files on disk."""
+        task = self.get_task(task_id)
+        if task["status"] == "done":
+            raise ValueError(f"{task_id} is already done. Leave it.")
+        note = reason.strip() or "Owner cancelled this task."
+        if task["status"] != "cancelled":
+            self.update_task(task_id, status="cancelled", assignee=None, note=note)
+            self.add_decision("human", f"Cancelled {task_id}: {note}", task_id)
+        for question in self.data["questions"]:
+            if question.get("task_id") == task_id and question["status"] == "open":
+                question["status"] = "answered"
+                question["answer"] = "Cancelled with the task."
+                question["answered_at"] = _now()
+        self.save()
+        return self.get_task(task_id)
 
     # -- record keeping ----------------------------------------------------
 

@@ -297,6 +297,28 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if outcomes and all(o.status == "done" for o in outcomes) else 1
 
 
+def cmd_cancel(args: argparse.Namespace) -> int:
+    studio = Studio(approve_expensive=args.approve, verbose=False)
+    try:
+        task = studio.store.cancel_task(args.task_id, " ".join(args.reason))
+    except KeyError as exc:
+        print(exc)
+        return 1
+    except ValueError as exc:
+        print(exc)
+        return 1
+    print(f"Cancelled {task['id']}: {task['title']}")
+    print("The game files were left as they are. git restore undoes code you do not want.")
+    waiting = [
+        other["id"]
+        for other in studio.store.data["tasks"]
+        if args.task_id in (other.get("depends_on") or []) and other["status"] not in ("done", "cancelled")
+    ]
+    if waiting:
+        print("Still waiting on it: " + ", ".join(waiting))
+    return 0
+
+
 def cmd_task(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
     _wait(
@@ -558,6 +580,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_task = sub.add_parser("task", help="Run one specific task by id.")
     p_task.add_argument("task_id")
     p_task.set_defaults(func=cmd_task)
+
+    p_cancel = sub.add_parser(
+        "cancel",
+        help="Drop a task from the queue. Does not undo files.",
+    )
+    p_cancel.add_argument("task_id")
+    p_cancel.add_argument("reason", nargs="*", help="Optional note stored on the task.")
+    p_cancel.set_defaults(func=cmd_cancel)
 
     p_show = sub.add_parser("show", help="Print one task as JSON, including its history.")
     p_show.add_argument("task_id")

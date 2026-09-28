@@ -63,6 +63,7 @@ result before anything else happens.
 | `status` | Goal, every task and its status, open questions, spend today. |
 | `run --tasks N` | Works the next N ready tasks (default 1). |
 | `task T001` | Runs one specific task. |
+| `cancel T001` | Drops a task from the queue. Does not undo files. |
 | `show T001` | Full JSON for a task, including its history. |
 | `graph` | Who may talk to whom, and which model each agent uses. |
 | `test` | Runs the GDScript suite headlessly and filters Godot's exit noise. |
