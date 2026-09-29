@@ -71,10 +71,15 @@ then it stops. The summary names the last problem.
 `./studio.sh retry T001` allows one more attempt. Then `./studio.sh run`.
 `./studio.sh feedback T001 "what you saw"` does the same after you have
 played, and later plans follow that note. It does not start the run.
+If the Lead sees your note is about a file that task never touched, it
+says so and the task goes back the way it was; the coach tells you which
+task to give the note to instead. Nothing is edited on a misrouted note.
 `./studio.sh cancel T001` drops the task. It does not undo files.
 `./studio.sh show T001` prints the notes, not the raw status log.
 
 A file edited outside the task list is sent back without another review.
+A brief that describes a feature instead of one edit is sent back to the
+Lead once before the Programmer sees it.
 QA cannot close a task unless every criterion has its own MET line.
 `./studio.sh test` runs the GDScript suite and then loads every playable
 scene to prove a camera follows the player, the player starts on screen, and

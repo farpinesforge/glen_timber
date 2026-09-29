@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from studio.board import plan_order_problems
 from studio.task_quality import (
+    brief_problems,
     drifted_paths,
     qa_report_problems,
     slice_problems,
@@ -223,3 +224,43 @@ def test_a_named_criterion_that_is_not_met_still_fails():
         ["Entering the south trigger changes the scene to forest.tscn", "trigger is named"],
     )
     assert any("NOT MET" in issue for issue in issues)
+
+
+def test_a_one_edit_brief_passes():
+    brief = (
+        "FILES: game/scenes/village.tscn\n"
+        "MUST: set SouthExitTrigger collision_mask to 2.\n"
+        "MUST NOT: move any node.\n"
+        "VERIFY: check_scene game/scenes/village.tscn.\n"
+        "NOTES: the player is on layer 2."
+    )
+    assert brief_problems(brief, ["game/scenes/village.tscn"]) == []
+
+
+def test_a_feature_brief_is_caught():
+    must = " ".join(["add a node and wire it"] * 25)
+    brief = f"FILES: game/scenes/village.tscn\nMUST: {must}\nMUST NOT: x\nVERIFY: y\nNOTES: z"
+    problems = brief_problems(brief, ["game/scenes/village.tscn"])
+    assert any("feature" in p for p in problems)
+
+
+def test_a_chained_brief_is_caught():
+    brief = (
+        "FILES: game/scenes/village.tscn\n"
+        "MUST: add the trigger and then write the handler.\n"
+        "MUST NOT: x\nVERIFY: y\nNOTES: z"
+    )
+    assert any("One edit" in p for p in brief_problems(brief, ["game/scenes/village.tscn"]))
+
+
+def test_a_brief_naming_a_stranger_file_is_caught():
+    brief = (
+        "FILES: game/scenes/village.tscn, game/scripts/forest.gd\n"
+        "MUST: set the mask to 2.\nMUST NOT: x\nVERIFY: y\nNOTES: z"
+    )
+    problems = brief_problems(brief, ["game/scenes/village.tscn"])
+    assert any("game/scripts/forest.gd" in p for p in problems)
+
+
+def test_a_brief_with_no_must_is_caught():
+    assert brief_problems("Edit the file and make it work.", ["game/x.gd"])

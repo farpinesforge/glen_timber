@@ -116,7 +116,10 @@ AGENTS: dict[str, AgentSpec] = {
     "director": AgentSpec(
         name="director",
         title="Director",
-        # Vision and the only planning voice to the owner. Terra.
+        # Vision, the only planning voice to the owner, and after the owner
+        # approves the brief, the statement of work too. A separate Planner
+        # used to restate the brief and the Director signed the restatement.
+        # Terra.
         model=STRONG_MODEL,
         prompt_file="director.md",
         tools=[
@@ -124,32 +127,20 @@ AGENTS: dict[str, AgentSpec] = {
             "search_files",
             "list_files",
             "state_read",
-            "record_decision",
-            "ask_human",
-        ],
-        max_turns=6,
-    ),
-    "planner": AgentSpec(
-        name="planner",
-        title="Planner",
-        # Statement of work. No task slicing. Terra.
-        model=STRONG_MODEL,
-        prompt_file="planner.md",
-        tools=[
-            "read_file",
-            "search_files",
-            "list_files",
-            "state_read",
             "record_sow",
             "record_decision",
+            "ask_human",
         ],
         max_turns=6,
     ),
     "slicer": AgentSpec(
         name="slicer",
         title="Slicer",
-        # Cuts a signed statement into Luna-sized tasks. Luna.
-        model=CHEAP_MODEL,
+        # Cuts a signed statement into Luna-sized tasks. This role decides the
+        # shape of every task and how each one gets verified, and it runs about
+        # twice per plan. On the cheap model it twice asked the boot check to
+        # prove a scene the boot check never loads. Terra, cheaply.
+        model=STRONG_MODEL,
         prompt_file="slicer.md",
         tools=[
             "read_file",
@@ -182,7 +173,9 @@ AGENTS: dict[str, AgentSpec] = {
         name="programmer",
         title="Programmer",
         # High-volume edits. Luna. Do not point this at Terra.
-        # 6 is read, one edit, test, one fix, report. A 7th turn means the task is too big.
+        # A task may touch two files. Read both, edit both, check, fix once,
+        # check again, report: eight. Six had no margin, and the first real
+        # two-file task ran out of turns doing exactly what its brief said.
         model=CHEAP_MODEL,
         prompt_file="programmer.md",
         tools=[
@@ -199,7 +192,7 @@ AGENTS: dict[str, AgentSpec] = {
             "git_diff",
             "ask_human",
         ],
-        max_turns=6,
+        max_turns=8,
     ),
     "qa_tester": AgentSpec(
         name="qa_tester",
@@ -230,8 +223,6 @@ AGENTS: dict[str, AgentSpec] = {
 ALLOWED_EDGES: list[tuple[str, str]] = [
     ("human", "director"),
     ("director", "human"),
-    ("director", "planner"),
-    ("planner", "director"),
     ("director", "slicer"),
     ("slicer", "programming_lead"),
     ("programming_lead", "programmer"),
@@ -256,11 +247,12 @@ class BudgetLimits:
     max_usd_per_day: float = 5.00
     max_usd_per_plan: float = 1.00
     # Three attempts. Each activation may spend its turn cap and then one
-    # tool-free report: Lead 5 + Programmer 7 + Lead 5 + QA 5 = 22.
-    # Three attempts plus one extra QA look (5) is 71. The cap matches that
-    # path so it cannot fire in the middle of a pass the turn limits allow.
+    # tool-free report: Lead 5 + Programmer 9 + Lead 5 + QA 5 = 24. One
+    # re-brief if the Lead's first brief was too big adds 5. Three attempts
+    # plus one extra QA look (5) is 82. The cap sits above that path so it
+    # cannot fire in the middle of a pass the turn limits allow.
     # Planning stays lower: two Planner/Director rounds plus the Slicer.
-    max_model_calls_per_task: int = 72
+    max_model_calls_per_task: int = 84
     max_model_calls_per_plan: int = 40
     # Three attempts, then stop. One can miss, one can correct, one can
     # correct again. The owner can ask for a single extra try after that.
@@ -273,7 +265,7 @@ BUDGET = BudgetLimits(
     max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 1.00)),
     max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
     max_usd_per_plan=float(os.environ.get("STUDIO_MAX_USD_PER_PLAN", 1.00)),
-    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 72)),
+    max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 84)),
     max_model_calls_per_plan=int(os.environ.get("STUDIO_MAX_CALLS_PER_PLAN", 40)),
     max_revision_cycles=int(os.environ.get("STUDIO_MAX_REVISION_CYCLES", 3)),
     escalation_approval_usd=float(os.environ.get("STUDIO_ESCALATION_USD", 0.25)),

@@ -294,6 +294,8 @@ class Store:
                 status="needs_revision",
                 assignee=None,
                 one_more_attempt=True,
+                # So a misrouted note can put the task back exactly as it was.
+                status_before_feedback=task.get("status_before_feedback") or task["status"],
                 note=note,
             )
         else:

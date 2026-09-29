@@ -267,6 +267,18 @@ def _after_outcomes(outcomes, store=None) -> None:
     if not outcomes:
         _your_turn("Nothing ran. ./studio.sh   to see why.")
         return
+    misrouted = next((o for o in outcomes if o.misrouted), None)
+    if misrouted is not None:
+        _your_turn(
+            f"Your feedback on {misrouted.task_id} is about something that task did not build.\n"
+            f"  The Lead says: {misrouted.misrouted}\n"
+            f"  {misrouted.task_id} is back to {misrouted.status}. No files changed.\n"
+            "  Give the feedback to the task that owns that file:\n"
+            '    ./studio.sh feedback T00N "what you saw"\n'
+            "  Or, if no task owns it, plan one:\n"
+            '    ./studio.sh plan "one sentence, one outcome"'
+        )
+        return
     if any(o.status == "blocked" for o in outcomes):
         blocked = next(outcome for outcome in outcomes if outcome.status == "blocked")
         reason = next((line for line in reversed(blocked.log) if line), "It hit its limit.")

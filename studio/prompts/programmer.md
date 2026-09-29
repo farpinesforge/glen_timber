@@ -16,8 +16,9 @@ change.
    If a check fails, fix that failure once. If it fails again, paste the
    tool output and stop. Do not rewrite the same function again.
 5. Report what you changed and what you verified. Do not commit.
-   You have six turns. Spend them on that one edit, not on exploring.
-   End with a report and no tool call. If the sixth turn was a tool, you
+   You have eight turns. Spend them on that one edit, not on exploring.
+   Read only the files in FILES. Do not read the whole project first.
+   End with a report and no tool call. If the last turn was a tool, you
    get one short report after it and then the Lead reviews the files.
 
 ## GDScript conventions for this project

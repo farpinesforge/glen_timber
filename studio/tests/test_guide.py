@@ -175,7 +175,7 @@ def test_a_tool_call_on_the_last_turn_still_gets_a_report(store):
     result = agent.run("add the exit")
     assert result.stopped_reason == "completed"
     assert "run_godot_check" in result.text
-    assert calls["n"] == 7
+    assert calls["n"] == agent.spec.max_turns + 1
 
 
 def test_agent_says_sit_tight_before_calling_the_model(store, capsys):
@@ -184,7 +184,7 @@ def test_agent_says_sit_tight_before_calling_the_model(store, capsys):
     agent.run("do nothing")
     out = capsys.readouterr().out
     assert "Sit tight" in out
-    assert "step 1 of 6" in out
+    assert f"step 1 of {agent.spec.max_turns}" in out
 
 
 def test_render_includes_the_next_command(store):

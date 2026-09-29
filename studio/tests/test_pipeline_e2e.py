@@ -302,6 +302,92 @@ def test_qa_revise_with_every_line_met_does_not_burn_another_cycle(store, probe_
     assert outcome.cycles == 1
 
 
+def test_a_feature_sized_brief_is_sent_back_once(store, probe_file):
+    """T008 attempt 1: the Slicer sized the task right, then the Lead briefed
+    five edits for a Programmer with six turns. The brief is now checked."""
+
+    big = (
+        f"FILES: {PROBE_PATH}\n"
+        "MUST: add an Area2D named SouthExitTrigger under the root and give it a "
+        "CollisionShape2D with a RectangleShape2D sized to the gap, then connect "
+        "body_entered to a new handler in the script that changes scene to the "
+        "forest, and then shrink the south wall so the player can reach the gap, "
+        "and also export the speed and set it to 120.0 as well as leaving the "
+        "camera limits where they are so nothing else moves in the village scene "
+        "while the exit is being added, and then run the boot check to confirm.\n"
+        "MUST NOT: touch the forest.\nVERIFY: run_godot_check.\nNOTES: none."
+    )
+
+    class BigBrief(ScriptedStudio):
+        def _lead(self, turn, last_user, last_tool):
+            if "Review" in last_user:
+                return super()._lead(turn, last_user, last_tool)
+            if "will not fit" in last_user:
+                return super()._lead(turn, last_user, last_tool)
+            return LLMResponse(text=big, usd=self.COST_PER_CALL)
+
+    scripted = BigBrief(probe_path=PROBE_PATH)
+    llm.set_fake_handler(scripted)
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is an @export variable", "speed defaults to 120.0"],
+        files_to_touch=[PROBE_PATH],
+        out_of_scope="Do not change any other file.",
+        how_to_verify="read_file the probe",
+    )
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.status == "done", outcome.log
+    assert outcome.cycles == 1
+    briefs = [
+        m for m in store.data["messages"] if m["kind"] == "assign" and m["to"] == "programmer"
+    ]
+    assert len(briefs) == 1, "only the shrunk brief reaches the Programmer"
+    assert "MUST: change the exported speed default" in briefs[0]["body"]
+
+
+def test_feedback_about_another_task_is_bounced_not_built(store, probe_file):
+    """T008 attempt 4: the owner's forest feedback was pinned to the village
+    task. The Lead said 'out of scope' and the pipeline ran the Programmer and
+    QA anyway. Now the Lead can send it back, and the task keeps its status."""
+
+    class Bounces(ScriptedStudio):
+        def _lead(self, turn, last_user, last_tool):
+            if "Previous feedback" in last_user:
+                return LLMResponse(
+                    text="That grey screen is game/scenes/forest.tscn, which this task "
+                    "never touched. It belongs to the forest task.\nVERDICT: MISROUTED",
+                    usd=self.COST_PER_CALL,
+                )
+            return super()._lead(turn, last_user, last_tool)
+
+    scripted = Bounces(probe_path=PROBE_PATH)
+    llm.set_fake_handler(scripted)
+    studio = Studio(store=store, verbose=False)
+    task = store.add_task(
+        "Probe speed",
+        "Set it",
+        ["speed is an @export variable", "speed defaults to 120.0"],
+        files_to_touch=[PROBE_PATH],
+        out_of_scope="Do not change any other file.",
+        how_to_verify="read_file the probe",
+    )
+    store.update_task(task["id"], status="done")
+    store.add_feedback(task["id"], "The next scene is a blank grey screen.")
+    assert store.get_task(task["id"])["status"] == "needs_revision"
+
+    outcome = studio.run_task(task["id"])
+
+    assert outcome.misrouted.startswith("That grey screen is game/scenes/forest.tscn")
+    assert outcome.status == "done"
+    assert store.get_task(task["id"])["status"] == "done"
+    assert not store.get_task(task["id"]).get("one_more_attempt")
+    assert not any(c.startswith(("prog", "qa")) for c in scripted.calls), scripted.calls
+    assert probe_file.read_text(encoding="utf-8") == PROBE_BEFORE
+
+
 def test_one_outcome_can_be_cut_into_ordered_tasks(store):
     class TwoTasks(ScriptedStudio):
         def _slicer(self, turn, last_user, last_tool):

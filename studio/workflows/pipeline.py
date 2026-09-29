@@ -1,10 +1,10 @@
 """The work cycle: how a task travels through the studio and comes back.
 
-    Director -> Planner -> Slicer -> Programming Lead -> Programmer
-                                      |                      |
-                                      |<------- report ------+
-                                      |
-                                      +--review--> QA -> report --> Lead
+    Director -> Slicer -> Programming Lead -> Programmer
+                           |                      |
+                           |<------- report ------+
+                           |
+                           +--review--> QA -> report --> Lead
 
 Agents signal their judgement by ending a reply with a verdict line:
 
@@ -28,12 +28,18 @@ from studio.agents import build_agent
 from studio.budget import ApprovalRequired, BudgetExceeded, BudgetGuard
 from studio.llm import LLMError
 from studio.state import Store
-from studio.task_quality import NOT_MET_LINE, drifted_paths, qa_report_problems, slice_problems
+from studio.task_quality import (
+    NOT_MET_LINE,
+    brief_problems,
+    drifted_paths,
+    qa_report_problems,
+    slice_problems,
+)
 from studio.tools.git import dirty_paths
 from studio.workflows.router import Router
 
 VERDICT_RE = re.compile(
-    r"VERDICT:\s*(APPROVE|REVISE|BLOCKED|READY|PUSHBACK|QUESTION|RESPLIT)",
+    r"VERDICT:\s*(APPROVE|REVISE|BLOCKED|READY|PUSHBACK|QUESTION|RESPLIT|MISROUTED)",
     re.IGNORECASE,
 )
 
@@ -67,6 +73,8 @@ class TaskOutcome:
     cycles: int
     usd: float
     log: list[str] = field(default_factory=list)
+    # Set when the Lead says the owner's feedback belongs to another task.
+    misrouted: str = ""
 
 
 class Studio:
@@ -90,7 +98,7 @@ class Studio:
     # -- planning ----------------------------------------------------------
 
     def plan(self, goal: str, require_approval: bool | None = None) -> str:
-        """Director reviews a goal. The Planner does not run until the owner agrees.
+        """Director reviews a goal. No statement is written until the owner agrees.
 
         Tests pass require_approval=False so the rest of the pipeline can run
         in one call. The real CLI stops and waits for approve-direction.
@@ -114,8 +122,9 @@ class Studio:
         try:
             result = self.agents["director"].run(
                 "Review this goal. Cite the bible. If it is unclear or it fights "
-                "the game, PUSHBACK or ask_human. If it fits, write a BRIEF the "
-                "Planner can follow and end with VERDICT: READY. Do not create tasks.\n\n"
+                "the game, PUSHBACK or ask_human. If it fits, write a BRIEF for the "
+                "smallest next win and end with VERDICT: READY. Do not record a "
+                "statement or create tasks yet; the owner approves the brief first.\n\n"
                 "Goal: " + goal + extra
             )
         except (LLMError, BudgetExceeded) as exc:
@@ -154,7 +163,7 @@ class Studio:
         if status == "pushed_back":
             self.store.add_decision(
                 "human",
-                "Owner overrode the Director and sent the goal to the Planner.",
+                "Owner overrode the Director's pushback and approved the goal.",
                 None,
             )
         else:
@@ -163,64 +172,51 @@ class Studio:
         return self.develop(require_approval=True)
 
     def develop(self, require_approval: bool = True) -> str:
-        """Planner writes the statement, Director signs it, Slicer cuts tasks."""
+        """Director records the statement of work, then the Slicer cuts tasks.
+
+        One role, one pass. A separate Planner used to restate the Director's
+        brief as a sentence and the Director then signed its own restatement:
+        two Terra calls agreeing with each other and a question loop between
+        them, for 30% of all spend. `record_sow` still rejects a statement
+        that is vague or wider than two outcomes, so the guard is in code.
+        """
         self.guard.begin_plan()
         direction = self.store.data.get("direction") or {}
         brief = direction.get("brief") or self.store.goal
         notes = ""
-        signed = False
         for attempt in range(1, 3):
             try:
-                planned = self.agents["planner"].run(
-                    "Write a statement of work for this brief. Call record_sow. "
-                    "One outcome. A second only if the first cannot be proven without it. "
-                    "Everything else goes in out_of_scope, not more outcomes. "
-                    "No files. If you cannot proceed, end with VERDICT: QUESTION.\n\nBrief:\n"
+                planned = self.agents["director"].run(
+                    "Your brief was approved. Record the statement of work for it "
+                    "by calling record_sow once. One outcome. A second only if the "
+                    "first cannot be proven without it. Everything else goes in "
+                    "out_of_scope, not more outcomes. No files. Stay inside the "
+                    "brief. If the bible does not settle something you need, "
+                    "ask_human and stop instead of guessing. When it is recorded, "
+                    "end with VERDICT: READY.\n\nBrief:\n"
                     + brief
-                    + (f"\n\nDirector's notes:\n{notes}" if notes else "")
+                    + (f"\n\n{notes}" if notes else "")
                 )
             except (LLMError, BudgetExceeded) as exc:
                 self._log(f"\n!! Planning stopped: {exc}")
                 return f"Planning stopped. {exc}"
-            self.router.send("planner", "director", "report", planned.text)
-            if parse_verdict(planned.text, default="") == "question" or not self.store.data.get("statement", {}).get("outcomes"):
-                question = planned.text or "The Planner could not write a statement."
-                try:
-                    self.agents["director"].run(
-                        "The Planner is blocked. Either answer from the bible in your reply, "
-                        "or call ask_human and stop. Do not invent the missing decision.\n\n"
-                        + question
-                    )
-                except (LLMError, BudgetExceeded) as exc:
-                    self._log(f"\n!! Planning stopped: {exc}")
-                    return f"Planning stopped. {exc}"
-                if self.store.open_questions():
-                    self._log("\nThe Director is asking you. Answer, then approve-direction again.")
-                    return planned.text
-                notes = "State the outcomes again, using the Director's last reply."
-                continue
-
-            try:
-                review = self.agents["director"].run(
-                    "Sign this statement of work, or send it back. Do not add outcomes. "
-                    "End with VERDICT: APPROVE or VERDICT: REVISE.\n\n"
-                    + json.dumps(self.store.data["statement"]["outcomes"], indent=2)
-                )
-            except (LLMError, BudgetExceeded) as exc:
-                self._log(f"\n!! Planning stopped: {exc}")
-                return f"Planning stopped. {exc}"
-            self.router.send("director", "planner", "review", review.text)
-            if parse_verdict(review.text, default="revise") == "approve":
+            self.router.send("director", "human", "report", planned.text)
+            asked = "ask_human" in planned.tool_calls or self.store.open_questions()
+            if asked or parse_verdict(planned.text, default="") == "question":
+                self._log("\nThe Director is asking you. Answer, then approve-direction again.")
+                return planned.text
+            if self.store.data.get("statement", {}).get("outcomes"):
                 self.store.data["statement"]["status"] = "signed"
                 self.store.save()
-                signed = True
                 break
-            notes = review.text
-            self._log(f"\nDirector sent the statement back (pass {attempt} of 2).")
-
-        if not signed:
-            self._log("\nThe statement was not signed. It will not be sliced.")
-            return "Statement was not signed."
+            notes = (
+                "You did not record a statement. Call record_sow now with the "
+                "outcome from your brief, or ask_human if something is missing."
+            )
+            self._log(f"\nNo statement was recorded (pass {attempt} of 2).")
+        else:
+            self._log("\nThe statement was not recorded. It will not be sliced.")
+            return "Statement was not recorded."
 
         before_tasks = {t["id"] for t in self.store.data["tasks"]}
         before_milestones = {m["id"] for m in self.store.data["milestones"]}
@@ -229,7 +225,9 @@ class Studio:
             sliced = self.agents["slicer"].run(
                 "Cut each outcome into the smallest tasks a weak model can finish. "
                 "One edit per task: exactly 2 criteria, at most 2 files, out_of_scope, "
-                "and how_to_verify naming run_tests, run_godot_check, or read_file. "
+                "and how_to_verify naming a check that can prove it: check_scene for a "
+                "scene, run_tests for behaviour, run_godot_check only for 'still boots', "
+                "read_file for text. "
                 "A map-edge change, a marker, and a walk check are three tasks, ordered. "
                 "At most 3 tasks per outcome. First task priority 1 and no depends_on. "
                 "Each later task depends_on the previous id. Do not merge outcomes. "
@@ -302,6 +300,27 @@ class Studio:
                     status="proposed",
                     note="Slicing stopped. Read this before you approve it.",
                 )
+
+    def _misrouted(self, task: dict, outcome: TaskOutcome, lead_text: str) -> TaskOutcome:
+        """The owner's feedback belongs to a different task. Put this one back
+        the way it was and do not spend on a Programmer and QA it cannot help."""
+        task_id = task["id"]
+        restore = task.get("status_before_feedback") or "done"
+        where = _first_line(lead_text)
+        self.store.update_task(
+            task_id,
+            status=restore,
+            assignee=None,
+            one_more_attempt=False,
+            status_before_feedback=None,
+            note=f"Feedback belongs elsewhere: {where}",
+        )
+        self.store.add_decision("programming_lead", f"Feedback on {task_id} misrouted: {where}", task_id)
+        outcome.status = restore
+        outcome.misrouted = where
+        outcome.log.append(f"Feedback belongs elsewhere: {where}")
+        self._log(f"\n=== {task_id}: that feedback is about something else. Nothing was changed. ===")
+        return outcome
 
     def _block_if_asking(self, result, outcome: TaskOutcome, task_id: str) -> bool:
         """If the agent asked the owner something, park the task and stop."""
@@ -405,19 +424,53 @@ class Studio:
 
                 # 1. Lead briefs the Programmer.
                 self.store.update_task(task_id, status="in_progress", assignee="programmer")
+                programmer_turns = self.agents["programmer"].spec.max_turns
                 brief = self.agents["programming_lead"].run(
                     "Brief the Programmer using exactly this shape:\n"
                     "FILES:\nMUST:\nMUST NOT:\nVERIFY:\nNOTES:\n"
+                    f"The Programmer has {programmer_turns} turns. Reading each file "
+                    "is a turn, each edit is a turn, each check is a turn, and the "
+                    "report is a turn. Size MUST so that fits with room for one fix. "
                     "Stay inside the task's files_to_touch and out_of_scope. "
                     "Do not grow the job. If it is too big for Luna, ask_human to split it. "
                     "If the brief would invent a product decision the bible leaves "
                     "open, ask_human instead."
-                    + (f"\n\nThis is a revision. Previous feedback:\n{notes}" if notes else ""),
+                    + (
+                        f"\n\nThis is a revision. Previous feedback:\n{notes}\n\n"
+                        "If that feedback describes a file or behaviour outside this "
+                        "task's files_to_touch, do not brief. Name the file or task it "
+                        "belongs to and end with VERDICT: MISROUTED."
+                        if notes
+                        else ""
+                    ),
                     task_id,
                 )
                 outcome.usd += brief.usd
                 if self._block_if_asking(brief, outcome, task_id):
                     return outcome
+                if notes and parse_verdict(brief.text, default="") == "misrouted":
+                    return self._misrouted(task, outcome, brief.text)
+
+                too_big = brief_problems(brief.text, task.get("files_to_touch") or [])
+                if too_big:
+                    self._log("\nThe brief is bigger than one edit. Asking the Lead to shrink it.")
+                    brief = self.agents["programming_lead"].run(
+                        "Your brief will not fit the Programmer's turns. Rewrite it with "
+                        "the same FILES/MUST/MUST NOT/VERIFY/NOTES shape and fix only "
+                        "this:\n"
+                        + "\n".join(f"- {issue}" for issue in too_big)
+                        + "\n\nIf the task truly needs more than one edit, ask_human to "
+                        "split it instead.\n\nYour brief was:\n"
+                        + brief.text,
+                        task_id,
+                    )
+                    outcome.usd += brief.usd
+                    if self._block_if_asking(brief, outcome, task_id):
+                        return outcome
+                    still = brief_problems(brief.text, task.get("files_to_touch") or [])
+                    if still:
+                        outcome.log.append(f"Attempt {cycle}: the brief is still bigger than one edit")
+                        self._log("The brief is still too big. Sending it anyway; watch this attempt.")
                 self.router.send("programming_lead", "programmer", "assign", brief.text, task_id)
 
                 # 2. Programmer implements.

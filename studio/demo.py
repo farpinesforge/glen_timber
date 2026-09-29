@@ -140,8 +140,13 @@ class ScriptedStudio:
                 usd=self.COST_PER_CALL,
             )
         return LLMResponse(
-            text=f"Edit {self.probe_path}: change the exported speed default to 120.0. "
-                 "Leave everything else alone.",
+            text=(
+                f"FILES: {self.probe_path}\n"
+                "MUST: change the exported speed default to 120.0.\n"
+                "MUST NOT: touch any other line.\n"
+                "VERIFY: read_file and confirm the new default.\n"
+                "NOTES: none."
+            ),
             usd=self.COST_PER_CALL,
         )
 

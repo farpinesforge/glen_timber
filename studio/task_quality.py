@@ -132,6 +132,56 @@ def qa_report_problems(text: str, criteria: list[str]) -> list[str]:
     return issues
 
 
+MAX_BRIEF_MUST_WORDS = 90
+
+
+def _section(text: str, name: str, until: tuple[str, ...]) -> str:
+    """The body of one heading in a FILES/MUST/MUST NOT/VERIFY/NOTES brief."""
+    pattern = re.compile(
+        rf"^\s*\**{name}\**:\s*(.*?)(?=^\s*\**(?:{'|'.join(until)})\**:|\Z)",
+        re.IGNORECASE | re.DOTALL | re.MULTILINE,
+    )
+    match = pattern.search(text or "")
+    return match.group(1).strip() if match else ""
+
+
+def brief_problems(brief: str, files_to_touch: list[str]) -> list[str]:
+    """A brief the weak model can finish in its turns, or nothing.
+
+    Task size is enforced when the Slicer creates a task. Nothing enforced the
+    Lead's brief, and the first real two-file task died there: the brief named
+    five edits for a Programmer with six turns.
+    """
+    issues: list[str] = []
+    must = _section(brief, "MUST", ("MUST NOT", "VERIFY", "NOTES"))
+    if not must:
+        issues.append("The brief has no MUST section. Say the one edit.")
+        return issues
+    if _words(must) > MAX_BRIEF_MUST_WORDS:
+        issues.append(
+            f"MUST is {_words(must)} words. That is a feature, not an edit. "
+            "Say the one change, and put everything else in NOTES or leave it "
+            "for the next task."
+        )
+    if COMPOUND.search(must):
+        issues.append(
+            "MUST chains jobs together ('and then', 'as well as'). "
+            "One edit per brief."
+        )
+    allowed = {f.strip() for f in files_to_touch if str(f).strip()}
+    named = set(re.findall(r"game/[\w./-]+\.\w+", brief or ""))
+    strangers = sorted(path for path in named if path not in allowed)
+    if strangers:
+        issues.append(
+            "The brief names files outside the task: "
+            + ", ".join(strangers)
+            + ". The Programmer may only touch "
+            + ", ".join(sorted(allowed))
+            + "."
+        )
+    return issues
+
+
 def _asks_the_boot_check_about_a_scene(how_to_verify: str) -> bool:
     """The check that wasted two tasks: 'run_godot_check: forest.tscn loads'."""
     text = how_to_verify.lower()
