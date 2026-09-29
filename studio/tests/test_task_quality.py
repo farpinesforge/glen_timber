@@ -264,3 +264,65 @@ def test_a_brief_naming_a_stranger_file_is_caught():
 
 def test_a_brief_with_no_must_is_caught():
     assert brief_problems("Edit the file and make it work.", ["game/x.gd"])
+
+
+def test_an_invented_ground_colour_is_rejected():
+    problems = task_problems(
+        acceptance_criteria=[
+            "forest.tscn has a ColorRect ground in colour #123456",
+            "the player node keeps its camera",
+        ],
+        files_to_touch=["game/scenes/forest.tscn"],
+        out_of_scope="Do not add props.",
+        how_to_verify="check_scene res://scenes/forest.tscn",
+    )
+    assert any("#123456" in problem for problem in problems)
+
+
+def test_the_trigger_colour_from_the_handbook_is_allowed():
+    problems = task_problems(
+        acceptance_criteria=[
+            "Visible is #e0c36a",
+            "the rectangle matches the collision shape",
+        ],
+        files_to_touch=["game/scenes/forest.tscn"],
+        out_of_scope="Do not add props.",
+        how_to_verify="check_scene res://scenes/forest.tscn",
+    )
+    assert problems == []
+
+
+def test_a_second_task_cannot_take_an_open_tasks_files(store):
+    first = run_tool(
+        "create_task",
+        _ctx(store),
+        {
+            "title": "Wire the forest north return",
+            "description": "Connect the north trigger.",
+            "acceptance_criteria": [
+                "the north trigger defers a scene change",
+                "Visible stays #e0c36a",
+            ],
+            "files_to_touch": ["game/scenes/forest.tscn", "game/scripts/forest.gd"],
+            "out_of_scope": "Do not add a ground.",
+            "how_to_verify": "check_scene res://scenes/forest.tscn",
+        },
+    )
+    assert first.startswith("Created task")
+    second = run_tool(
+        "create_task",
+        _ctx(store),
+        {
+            "title": "Wire the forest north return again",
+            "description": "Connect the north trigger.",
+            "acceptance_criteria": [
+                "the north trigger defers a scene change",
+                "Visible stays #e0c36a",
+            ],
+            "files_to_touch": ["game/scripts/forest.gd", "game/scenes/forest.tscn"],
+            "out_of_scope": "Do not add a ground.",
+            "how_to_verify": "check_scene res://scenes/forest.tscn",
+        },
+    )
+    assert second.startswith("ERROR")
+    assert len(store.data["tasks"]) == 1

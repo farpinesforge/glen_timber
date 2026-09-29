@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from studio import config
+
 VAGUE = re.compile(
     r"\b(feel(?:s|ing)?|fun|polish(?:ed)?|nice|juicy|awesome|better)\b",
     re.IGNORECASE,
@@ -182,6 +184,51 @@ def brief_problems(brief: str, files_to_touch: list[str]) -> list[str]:
     return issues
 
 
+_HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def _allowed_colours() -> set[str]:
+    """Colours the owner or the handbook already named. Anything else is invented."""
+    blobs: list[str] = []
+    for path in (
+        config.BIBLE_PATH,
+        config.HANDBOOK_PATH,
+        config.REPO_ROOT / "studio" / "prompts" / "_shared_context.md",
+    ):
+        if path.exists():
+            blobs.append(path.read_text(encoding="utf-8"))
+    return {colour.lower() for colour in _HEX_COLOUR.findall("\n".join(blobs))}
+
+
+def unknown_colours(*parts: str) -> list[str]:
+    allowed = _allowed_colours()
+    found: list[str] = []
+    for part in parts:
+        for colour in _HEX_COLOUR.findall(part or ""):
+            lowered = colour.lower()
+            if lowered not in allowed and lowered not in found:
+                found.append(lowered)
+    return found
+
+
+def same_files_as_open_task(tasks: list[dict], files_to_touch: list[str]) -> str:
+    """An open task that already owns this exact file list, or ""."""
+    wanted = {path.strip() for path in files_to_touch if str(path).strip()}
+    if not wanted:
+        return ""
+    for task in tasks:
+        if task.get("status") in ("done", "cancelled"):
+            continue
+        existing = {
+            path.strip()
+            for path in (task.get("files_to_touch") or [])
+            if str(path).strip()
+        }
+        if existing == wanted:
+            return str(task.get("id") or "")
+    return ""
+
+
 def _asks_the_boot_check_about_a_scene(how_to_verify: str) -> bool:
     """The check that wasted two tasks: 'run_godot_check: forest.tscn loads'."""
     text = how_to_verify.lower()
@@ -221,6 +268,14 @@ def task_problems(
         issues.append(
             "run_godot_check only loads the main scene, so it cannot prove "
             "anything about a named .tscn. Use check_scene for that scene."
+        )
+    invented = unknown_colours(title, description, " ".join(criteria), how_to_verify or "")
+    if invented:
+        issues.append(
+            "Colour "
+            + ", ".join(invented)
+            + " is not in the bible or the handbook. Do not invent a ground "
+            "colour. An unpainted scene stays unpainted."
         )
     files = [f.strip() for f in (files_to_touch or []) if str(f).strip()]
     if not files:

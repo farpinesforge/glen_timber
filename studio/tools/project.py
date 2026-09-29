@@ -1,6 +1,6 @@
 """Tools for reading and updating persistent studio state.
 
-These are how the Planner and Slicer turn a goal into tracked work, and how any
+These are how the Director and Slicer turn a goal into tracked work, and how any
 agent records a conclusion worth remembering after the process exits.
 """
 
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from studio.task_quality import sow_problems, task_problems
+from studio.task_quality import same_files_as_open_task, sow_problems, task_problems
 from studio.tools.registry import ToolContext, obj, tool
 
 
@@ -230,6 +230,12 @@ def create_task(
     if problems:
         return "ERROR: task was rejected. Fix and call create_task again:\n- " + "\n- ".join(
             problems
+        )
+    duplicate = same_files_as_open_task(ctx.store.data["tasks"], files_to_touch)
+    if duplicate:
+        return (
+            f"ERROR: task was rejected. {duplicate} already owns these files and is "
+            "not done. Do not create a second task for the same edit."
         )
     try:
         task = ctx.store.add_task(

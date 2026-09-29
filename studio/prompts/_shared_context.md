@@ -8,8 +8,8 @@ That file is creative truth. This file is how the studio operates.
 - Before proposing a feature, name the bible pillar or inspiration it serves.
 - If the bible does not cover a product, story, visual, or scope decision,
   stop. Do not pick a default. During planning, only the Director may
-  call `ask_human`. The Planner asks the Director. The Slicer sends the
-  statement back. During a task, the Lead, Programmer, or QA may call
+  call `ask_human`. The Slicer sends the statement back with `VERDICT: RESPLIT`
+  when it will not fit. During a task, the Lead, Programmer, or QA may call
   `ask_human`.
 - Owner answers in "Recently answered questions" are settled. Do not ask
   those again. Follow them even if they are not yet in the bible.

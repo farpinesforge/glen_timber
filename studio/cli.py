@@ -121,13 +121,13 @@ def cmd_plan(args: argparse.Namespace) -> int:
         and owner.can_prompt()
         and not studio.store.data["tasks"]
     ):
-        _your_turn("Type yes to send this direction to the Planner. Anything else stops here.")
+        _your_turn("Type yes to turn this direction into tasks. Anything else stops here.")
         try:
             reply = input("> ").strip().lower()
         except EOFError:
             reply = ""
         if reply == "yes":
-            _wait("The Planner is writing the statement, then the Slicer cuts tasks.")
+            _wait("The Director is recording the statement, then the Slicer cuts tasks.")
             print(studio.approve_direction())
             print()
     if not args.commit:
@@ -145,7 +145,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 def cmd_approve_direction(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
-    _wait("The Planner, Director, and Slicer are working from the approved direction.")
+    _wait("The Director is recording the statement, then the Slicer cuts tasks.")
     print(studio.approve_direction())
     print()
     _print_proposed_tasks(studio.store)
@@ -686,7 +686,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser(
         "approve-direction",
-        help="Send the Director's brief to the Planner. Overrides a pushback if you mean to.",
+        help="Turn the approved brief into tasks. Overrides a pushback if you mean to.",
     ).set_defaults(func=cmd_approve_direction)
     sub.add_parser("approve-plan", help="Turn proposed tasks into ready work.").set_defaults(
         func=cmd_approve_plan

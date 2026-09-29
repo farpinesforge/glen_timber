@@ -75,11 +75,23 @@ class ScriptedStudio:
     # -- roles -------------------------------------------------------------
 
     def _director(self, turn: int, last_user: str, last_tool: str) -> LLMResponse:
-        if "Sign this statement" in last_user:
+        if "record_sow" in last_user and "record_sow" not in last_tool:
             return LLMResponse(
-                text="The outcome matches the brief.\nVERDICT: APPROVE",
+                tool_calls=[
+                    ToolCall(
+                        id="call_sow",
+                        name="record_sow",
+                        arguments={
+                            "titles": ["Give the probe a usable movement speed"],
+                            "done_when": ["speed defaults to 120.0"],
+                            "out_of_scope": ["Do not change any file except the probe."],
+                        },
+                    )
+                ],
                 usd=self.COST_PER_CALL,
             )
+        if "record_sow" in last_user:
+            return LLMResponse(text="Statement recorded.\nVERDICT: READY", usd=self.COST_PER_CALL)
         return LLMResponse(
             text="BIBLE: you are the carpenter.\nCONFLICT: none\n"
                  "BRIEF: Give the probe a usable movement speed.\nVERDICT: READY",
@@ -211,7 +223,7 @@ def run_demo() -> int:
     studio = Studio(store=Store(demo_state), verbose=True)
 
     try:
-        print("\n--- Director, Planner, and Slicer plan the goal ---")
+        print("\n--- Director and Slicer plan the goal ---")
         studio.plan("Give the demo probe script a usable movement speed", require_approval=False)
 
         task_id = studio.store.data["tasks"][0]["id"]

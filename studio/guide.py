@@ -68,7 +68,7 @@ def next_step(store: Store) -> NextStep:
             where = "the Director pushed back"
         else:
             body = (
-                "The Director is ready. The Planner has not run.\n"
+                "The Director is ready. No tasks yet.\n"
                 f"  {command}"
             )
             where = "a direction is waiting for you"

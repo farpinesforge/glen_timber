@@ -56,7 +56,7 @@ result before anything else happens.
 | `check` | Verifies Godot, git, API keys, models, and budget. Run this first. |
 | `demo` | Full pipeline with a fake model. Free. |
 | `plan "<goal>"` | Director reviews a goal. Does not start work. |
-| `approve-direction` | Sends that brief to the Planner and Slicer. |
+| `approve-direction` | Turns that brief into tasks. |
 | `approve-plan` | Turns proposed tasks into ready work. Required before `run`. |
 | `questions` | Lists questions agents asked you. |
 | `answer Q001 "..."` | Answers a question and unblocks its task. |
@@ -81,9 +81,7 @@ threshold. Without it, an expensive call stops the run instead of spending.
 ## The team
 
 ```
-You <-> Director            vision, pushback, your approval
-          |
-        Planner             statement of work, no file lists
+You <-> Director            vision, pushback, the statement of work
           |
         Slicer              tiny ordered tasks
           |
@@ -100,7 +98,7 @@ The graph lives in `studio/config.py` as a list of pairs:
 
 ```python
 ALLOWED_EDGES = [
-    ("director", "planner"),
+    ("director", "slicer"),
     ("slicer", "programming_lead"),
     ("programming_lead", "programmer"),
     ...
@@ -116,8 +114,8 @@ appending rows and writing a prompt file. No other code changes.
 
 1. You give the **Director** a goal. They check it against the bible and
    may push back or ask you a question. Nothing is planned yet.
-2. You run `approve-direction`. The **Planner** writes a short statement of
-   work. The Director signs it or sends it back (twice at most).
+2. You run `approve-direction`. The **Director** records a short statement
+   of work.
 3. The **Slicer** cuts that statement into tiny ordered tasks. You read the
    board and `approve-plan`. Luna does not start until you do.
 4. `run` hands the next unblocked task to the **Programming Lead**.

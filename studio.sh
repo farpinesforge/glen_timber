@@ -46,7 +46,7 @@
 #        YOUR TURN.
 #        If it is right:   ./studio.sh approve-direction
 #        If they pushed back and you still want it: same command (that is the override).
-#        Then SIT TIGHT while the Planner and Slicer write the board.
+#        Then SIT TIGHT while the Director and Slicer write the board.
 #
 #   5. Read the proposed tasks (order, files, "not", criteria).
 #        YOUR TURN.
@@ -122,7 +122,7 @@
 # -----------------------------------------------------------------------------
 #
 #   OPENAI_API_KEY lives in .env (gitignored). You do not export it.
-#   Programmer, QA, and Slicer use Luna. Director, Planner, and Lead use Terra.
+#   Programmer and QA use Luna. Director, Slicer, and Lead use Terra.
 #
 # =============================================================================
 

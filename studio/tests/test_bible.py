@@ -22,7 +22,6 @@ def test_shared_context_describes_the_game_that_exists():
 def test_every_role_prompt_includes_the_bible():
     for filename in (
         "director.md",
-        "planner.md",
         "slicer.md",
         "programming_lead.md",
         "programmer.md",
@@ -41,8 +40,18 @@ def test_only_the_roles_that_touch_code_carry_the_godot_handbook():
         text = load_prompt(filename)
         assert "Godot agent handbook" in text, filename
         assert "check_scene" in text, filename
-    for filename in ("director.md", "planner.md", "slicer.md"):
+    for filename in ("director.md", "slicer.md"):
         assert "Godot agent handbook" not in load_prompt(filename), filename
+
+
+def test_a_new_place_is_planned_as_a_scene_change_with_a_way_back():
+    director = load_prompt("director.md")
+    slicer = load_prompt("slicer.md")
+    assert "record_sow" in director
+    assert "Planner" not in director
+    assert "separate scene" in director
+    assert "Do not leave the return unwired" in slicer
+    assert "check_scene" in slicer
 
 
 def test_the_handbook_tells_agents_what_each_check_cannot_prove():

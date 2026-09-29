@@ -251,7 +251,7 @@ class BudgetLimits:
     # re-brief if the Lead's first brief was too big adds 5. Three attempts
     # plus one extra QA look (5) is 82. The cap sits above that path so it
     # cannot fire in the middle of a pass the turn limits allow.
-    # Planning stays lower: two Planner/Director rounds plus the Slicer.
+    # Planning stays lower: the Director's brief and statement, plus the Slicer.
     max_model_calls_per_task: int = 84
     max_model_calls_per_plan: int = 40
     # Three attempts, then stop. One can miss, one can correct, one can
