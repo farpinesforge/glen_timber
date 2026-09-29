@@ -82,6 +82,67 @@ func test_walking_into_the_north_exit_returns_to_the_village() -> void:
 	forest.queue_free()
 
 
+func test_the_upper_left_fork_enters_the_cabin() -> void:
+	var forest := await in_tree(load("res://scenes/forest.tscn"))
+	if forest == null:
+		assert_true(false, "forest scene loaded")
+		return
+
+	var player := forest.get_node_or_null("Player")
+	var trigger := forest.get_node_or_null("CabinExitTrigger")
+	assert_true(player != null, "the forest has a Player")
+	assert_true(trigger != null, "the upper-left fork has a CabinExitTrigger")
+	if player == null or trigger == null:
+		forest.queue_free()
+		return
+
+	player.position = trigger.position
+	await physics_frames(2)
+
+	assert_true(forest._leaving, "walking onto the upper-left fork starts the cabin exit")
+	forest.queue_free()
+
+
+func test_the_cabin_is_one_fixed_screen_and_the_right_side_returns() -> void:
+	var packed: PackedScene = load("res://scenes/cabin.tscn")
+	var cabin := packed.instantiate()
+	assert_eq(cabin.get_meta("area_size"), Vector2(640, 360), "the cabin is one design screen")
+	assert_true(cabin.find_child("Camera2D", true, false) == null, "the cabin does not scroll")
+	var start: Vector2 = cabin.get_node("Player").position
+	assert_true(start.x < 560.0, "the player does not start on the right-hand exit")
+	cabin.free()
+
+	var live := await in_tree(load("res://scenes/cabin.tscn"))
+	if live == null:
+		assert_true(false, "cabin scene loaded")
+		return
+
+	var player := live.get_node_or_null("Player")
+	var trigger := live.get_node_or_null("RightExitTrigger")
+	assert_true(player != null, "the cabin has a Player")
+	assert_true(trigger != null, "the cabin has a RightExitTrigger")
+	if player == null or trigger == null:
+		live.queue_free()
+		return
+
+	player.position = trigger.position
+	await physics_frames(2)
+
+	assert_true(live._leaving, "walking off the right side starts the return")
+	var forest_script: Script = load("res://scripts/forest.gd")
+	assert_eq(forest_script.return_spawn, forest_script.CABIN_RETURN, "the return lands on the upper-left fork")
+	live.queue_free()
+
+	var forest := await in_tree(load("res://scenes/forest.tscn"))
+	if forest == null:
+		assert_true(false, "forest scene loaded for the return")
+		return
+	var back: Vector2 = forest.get_node("Player").position
+	assert_eq(back, forest_script.CABIN_RETURN, "the forest drops the player on the fork they left")
+	assert_true(back.distance_to(forest.get_node("CabinExitTrigger").position) > 40.0, "the return does not stand on the cabin door")
+	forest.queue_free()
+
+
 func test_the_south_exit_ignores_everything_that_is_not_the_player() -> void:
 	var village := await in_tree(load("res://scenes/village.tscn"))
 	if village == null:
@@ -112,7 +173,7 @@ func test_the_south_exit_ignores_everything_that_is_not_the_player() -> void:
 func test_every_exit_trigger_can_actually_detect_the_player() -> void:
 	## collision_mask 1 parses, boots, and never fires. This is the check
 	## that would have caught it.
-	for path in ["res://scenes/village.tscn", "res://scenes/forest.tscn"]:
+	for path in ["res://scenes/village.tscn", "res://scenes/forest.tscn", "res://scenes/cabin.tscn"]:
 		var packed: PackedScene = load(path)
 		assert_true(packed != null, "%s loads" % path)
 		if packed == null:

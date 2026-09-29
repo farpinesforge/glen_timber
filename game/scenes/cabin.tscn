@@ -1,0 +1,100 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/cabin.gd" id="1_cabin"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="WallLeftShape"]
+size = Vector2(24, 360)
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(640, 24)
+
+[sub_resource type="RectangleShape2D" id="WallBottomShape"]
+size = Vector2(640, 24)
+
+[sub_resource type="RectangleShape2D" id="TableShape"]
+size = Vector2(80, 40)
+
+[sub_resource type="RectangleShape2D" id="RightExitShape"]
+size = Vector2(32, 312)
+
+[node name="Cabin" type="Node2D"]
+script = ExtResource("1_cabin")
+metadata/area_size = Vector2(640, 360)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -2
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Floor" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 640.0
+offset_bottom = 336.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
+position = Vector2(12, 180)
+shape = SubResource("WallLeftShape")
+
+[node name="WallTop" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop"]
+position = Vector2(320, 12)
+shape = SubResource("WallTopShape")
+
+[node name="WallBottom" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottom"]
+position = Vector2(320, 348)
+shape = SubResource("WallBottomShape")
+
+[node name="Table" type="StaticBody2D" parent="."]
+position = Vector2(64, 150)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Table"]
+position = Vector2(40, 20)
+shape = SubResource("TableShape")
+
+[node name="Visible" type="ColorRect" parent="Table"]
+offset_right = 80.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+z_index = 1
+position = Vector2(400, 180)
+
+[node name="RightExitTrigger" type="Area2D" parent="."]
+position = Vector2(624, 180)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightExitTrigger"]
+shape = SubResource("RightExitShape")
+
+[node name="Visible" type="ColorRect" parent="RightExitTrigger"]
+z_index = 2
+offset_left = -16.0
+offset_top = -156.0
+offset_right = 16.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
