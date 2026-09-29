@@ -180,10 +180,16 @@ class Store:
         return task
 
     def get_task(self, task_id: str) -> dict:
+        from studio.owner import normalize_task_id
+
+        wanted = normalize_task_id(task_id)
         for task in self.data["tasks"]:
-            if task["id"] == task_id:
+            if task["id"] == task_id or task["id"] == wanted:
                 return task
-        raise KeyError(f"No such task: {task_id}")
+        known = ", ".join(task["id"] for task in self.data["tasks"]) or "none"
+        raise KeyError(
+            f"No such task: {task_id}. Ids use a digit zero, like T009. Known: {known}"
+        )
 
     def update_task(self, task_id: str, **changes: Any) -> dict:
         task = self.get_task(task_id)
@@ -276,6 +282,7 @@ class Store:
         Does not start a model run. The owner starts the attempt with run.
         """
         task = self.get_task(task_id)
+        task_id = task["id"]
         if task["status"] == "cancelled":
             raise ValueError(
                 f"{task_id} is cancelled. Plan a new task if you still want the work."

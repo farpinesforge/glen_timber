@@ -105,6 +105,11 @@ def test_a_leftover_task_says_the_earlier_one_is_already_done(store):
     assert "already finished" in step.body
     assert "Do not plan this again" in step.body
     assert "Play only after" in step.body
+    store.update_task(follow["id"], status="done")
+    store.add_feedback(follow["id"], "The forest was a blank gray screen.")
+    again = guide.next_step(store)
+    assert "Your note: The forest was a blank gray screen." in again.body
+    assert "going back once" in again.body
     board_text = format_task(store, follow)
     assert "already done" in board_text
     assert "after:" not in board_text

@@ -94,7 +94,7 @@ def _print_proposed_tasks(store: Store) -> None:
 def cmd_plan(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
     goal = args.goal
-    for attempt in range(1, 4):
+    for attempt in range(1, 6):
         _wait(
             "The Director is reviewing the goal (Terra). This can take a minute. "
             "Lines like >> you --assign--> Director are status, not a prompt. "
@@ -109,9 +109,13 @@ def cmd_plan(args: argparse.Namespace) -> int:
             _your_turn("The Director needs a decision. Type it here; the plan will continue.")
             if not owner.prompt_open_questions(studio.store):
                 break
-            if attempt < 3:
-                _wait("Re-planning with your answers.")
-                continue
+            if attempt == 5:
+                _your_turn(
+                    "That answer is saved. The Director has not seen it yet.\n"
+                    "  ./studio.sh plan \"the same goal\"   to continue."
+                )
+                break
+            _wait("Re-planning with your answers.")
         else:
             _your_turn("Answer, then plan again:  ./studio.sh answer   then   ./studio.sh")
             break
@@ -119,6 +123,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
         not args.commit
         and (studio.store.data.get("direction") or {}).get("status") == "pending"
         and owner.can_prompt()
+        and not studio.store.open_questions()
         and not studio.store.data["tasks"]
     ):
         _your_turn("Type yes to turn this direction into tasks. Anything else stops here.")
@@ -364,6 +369,7 @@ def cmd_retry(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as exc:
         print(exc)
         return 1
+    _note_task_typo(args.task_id, task)
     print(f"{task['id']} can run once more: {task['title']}")
     print("This is one attempt, not a new plan. Files on disk stay as they are.")
     print(f"\nStart it:  ./studio.sh run")
@@ -392,12 +398,13 @@ def cmd_cancel(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(exc)
         return 1
+    _note_task_typo(args.task_id, task)
     print(f"Cancelled {task['id']}: {task['title']}")
     print("The game files were left as they are. git restore undoes code you do not want.")
     waiting = [
         other["id"]
         for other in studio.store.data["tasks"]
-        if args.task_id in (other.get("depends_on") or []) and other["status"] not in ("done", "cancelled")
+        if task["id"] in (other.get("depends_on") or []) and other["status"] not in ("done", "cancelled")
     ]
     if waiting:
         print("Still waiting on it: " + ", ".join(waiting))
@@ -406,11 +413,17 @@ def cmd_cancel(args: argparse.Namespace) -> int:
 
 def cmd_task(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
+    try:
+        task = studio.store.get_task(args.task_id)
+    except KeyError as exc:
+        print(exc)
+        return 1
+    _note_task_typo(args.task_id, task)
     _wait(
-        f"Running {args.task_id} through the studio. Watch the lines. "
+        f"Running {task['id']} through the studio. Watch the lines. "
         "Do not type until you see YOUR TURN or it finishes."
     )
-    outcome = studio.run_task(args.task_id)
+    outcome = studio.run_task(task["id"])
     if outcome.status == "blocked" and studio.store.open_questions() and owner.can_prompt():
         _your_turn("This task is parked on a question. Type the answer here; it will resume.")
         if owner.prompt_open_questions(studio.store):
@@ -519,6 +532,13 @@ def cmd_play(args: argparse.Namespace) -> int:
     return _godot_interactive([])
 
 
+def _note_task_typo(typed: str, task: dict) -> None:
+    from studio.owner import normalize_task_id
+
+    if typed.strip() != task["id"] and normalize_task_id(typed) == task["id"]:
+        print(f"{typed.strip()} is {task['id']}. That id is the digit zero, not the letter O.")
+
+
 def cmd_feedback(args: argparse.Namespace) -> int:
     text = " ".join(args.text).strip()
     if not text:
@@ -530,6 +550,7 @@ def cmd_feedback(args: argparse.Namespace) -> int:
     except (KeyError, ValueError) as exc:
         print(exc)
         return 1
+    _note_task_typo(args.task_id, task)
     print(f"Saved. Later work will follow this on {task['id']}.")
     if task.get("one_more_attempt"):
         print("This task will be tried once more with that note. Files stay as they are.")
@@ -567,6 +588,7 @@ def cmd_show(args: argparse.Namespace) -> int:
     except KeyError as exc:
         print(exc)
         return 1
+    _note_task_typo(args.task_id, task)
     print(board.format_task(store, task))
     print()
     print(board.format_history(task))

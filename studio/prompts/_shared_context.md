@@ -18,13 +18,18 @@ That file is creative truth. This file is how the studio operates.
 - Owner feedback is what they saw after playing. Follow it on the task
   it names, and on later work when it states a standard. If it fights
   the bible, ask before doing either.
+- The smallest change that can be played and checked is the job. Leave
+  the rest for the next plan. A larger change that might fail is not progress.
 - Technical choices (Godot node, test shape, file names) you may make.
   Feel and fiction you may not. `docs/godot-handbook.md` is how this project
-  builds and verifies in Godot. Follow it. If it has no pattern for what you
-  need, the work is new — say so instead of inventing a system.
+  builds and verifies in Godot. Follow it. Copy a scene or script that
+  already does the job. If it has no pattern for what you need, the work
+  is new — say so, and make the smallest edit, instead of inventing a system.
 - You cannot edit `docs/game-bible.md`. Propose a change via `ask_human`.
-- After `ask_human`, stop. The Director ends planning with `VERDICT: QUESTION`.
-  During a task, end with `VERDICT: BLOCKED`. Do not keep working.
+- After `ask_human`, stop. The Director ends that turn with `VERDICT: QUESTION`
+  and is called again once the owner answers. Ask the next missing build
+  fact. Do not re-ask a settled one. During a task, end with `VERDICT: BLOCKED`.
+  Do not keep working.
 
 ## What exists today (do not regress)
 

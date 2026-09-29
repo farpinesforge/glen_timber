@@ -122,9 +122,11 @@ class Studio:
         try:
             result = self.agents["director"].run(
                 "Review this goal. Cite the bible. If it is unclear or it fights "
-                "the game, PUSHBACK or ask_human. If it fits, write a BRIEF for the "
-                "smallest next win and end with VERDICT: READY. Do not record a "
-                "statement or create tasks yet; the owner approves the brief first.\n\n"
+                "the game, PUSHBACK or ask_human. A vague sentence still gets one "
+                "question or one small brief, not a feature. If it fits, write a "
+                "BRIEF for the smallest playable slice and name what you left for "
+                "later. End with VERDICT: READY. Do not record a statement or "
+                "create tasks yet; the owner approves the brief first.\n\n"
                 "Goal: " + goal + extra
             )
         except (LLMError, BudgetExceeded) as exc:

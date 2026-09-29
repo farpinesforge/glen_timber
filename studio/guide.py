@@ -43,10 +43,18 @@ def latest_done(store: Store) -> dict | None:
 
 def _ready_to_run(store: Store, task: dict) -> str:
     """What ./studio.sh prints when a task can start. Play comes after, not before."""
+    if task.get("status") == "needs_revision":
+        opening = "This task is going back once, with your note. Do not plan a new one."
+    else:
+        opening = "One task is approved and has not started. Do not plan this again."
     lines = [
-        "One task is approved and has not started. Do not plan this again.",
+        opening,
         f"  {task['id']}  {task['title']}",
     ]
+    heard = store.latest_feedback(task["id"])
+    if heard:
+        shown = heard if len(heard) <= 800 else heard[:800].rstrip() + "…"
+        lines.append(f"  Your note: {shown}")
     description = (task.get("description") or "").strip()
     if description:
         lines.append(f"  {description}")

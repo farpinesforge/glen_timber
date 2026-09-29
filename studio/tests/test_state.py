@@ -24,6 +24,21 @@ def test_a_task_requires_acceptance_criteria(store):
         store.add_task("Vague task", "Make it good", [])
 
 
+def test_a_letter_o_in_the_task_id_is_the_digit_zero(store):
+    task = store.add_task("Return", "Walk back", ["the scene changes"])
+    assert store.get_task("TO01")["id"] == task["id"]
+    assert store.get_task("t1")["id"] == task["id"]
+    store.add_feedback("TO01", "The forest was gray.")
+    assert store.latest_feedback(task["id"]) == "The forest was gray."
+
+
+def test_an_unknown_task_names_the_ids_that_exist(store):
+    store.add_task("Return", "Walk back", ["the scene changes"])
+    with pytest.raises(KeyError, match="digit zero") as caught:
+        store.get_task("nope")
+    assert "T001" in str(caught.value)
+
+
 def test_task_ids_increment(store):
     first = store.add_task("A", "d", ["c"])
     second = store.add_task("B", "d", ["c"])

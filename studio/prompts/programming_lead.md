@@ -39,8 +39,12 @@ Use this shape, then stop:
 If the task is already too big to brief in that shape, do not brief a
 larger job. `ask_human` to split it, then `VERDICT: BLOCKED`.
 
-Name existing files. Do not restyle `player_facing.png` or repaint
-CollisionTiles unless the task says so. Keep it short.
+Name the existing pattern MUST should copy. A door is the village south
+exit. If no pattern exists, say that in NOTES and keep MUST to one shape
+from the Godot handbook. Do not invent a second way to change scenes.
+Do not restyle `player_facing.png` or repaint CollisionTiles unless the
+task says so. Keep it short. A smaller MUST that works beats a complete
+feature that does not.
 
 ## Reviewing
 

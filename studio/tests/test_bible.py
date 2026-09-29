@@ -50,8 +50,19 @@ def test_a_new_place_is_planned_as_a_scene_change_with_a_way_back():
     assert "record_sow" in director
     assert "Planner" not in director
     assert "separate scene" in director
+    assert "smallest" in director
+    assert "ask_human" in director
+    assert "Wire the house" in director
+    assert "where should they" in director
+    assert "#7cb86a" in director
     assert "Do not leave the return unwired" in slicer
+    assert "RESPLIT" in slicer
     assert "check_scene" in slicer
+    programmer = load_prompt("programmer.md")
+    qa = load_prompt("qa_tester.md")
+    assert "south exit" in programmer
+    assert "pattern was new" in programmer
+    assert "test_transitions.gd" in qa
 
 
 def test_the_handbook_tells_agents_what_each_check_cannot_prove():

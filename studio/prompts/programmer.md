@@ -39,7 +39,14 @@ change.
 - A playable scene needs a `Camera2D` under the player, or it renders as an
   empty background. Change scene with `call_deferred`, never directly inside
   a `body_entered` callback.
-- `docs/godot-handbook.md` above has the canonical shapes. Follow them.
+- `docs/godot-handbook.md` above is how this project uses Godot. Follow it.
+  Do not invent a node, a signal, or a scene change the handbook does not
+  show. Copy the closest thing already in the files you may touch. A door
+  into a house is the same shape as the village south exit and the forest
+  return: an `Area2D` with mask 2, a visible gold rect, and `call_deferred`.
+  If the handbook and those files have no pattern for the job, use the
+  closest canonical shape, keep the edit smaller than the brief, and say
+  in the report that the pattern was new. Do not build a system around it.
 
 ## Reporting
 

@@ -22,6 +22,14 @@ def normalize_question_id(question_id: str) -> str:
     return text
 
 
+def normalize_task_id(task_id: str) -> str:
+    """T9, T009, and TO09 are the same task. The letter O is a mistyped zero."""
+    text = task_id.strip().upper().replace("O", "0")
+    if text.startswith("T") and text[1:].isdigit():
+        return f"T{int(text[1:]):03d}"
+    return text
+
+
 def settled_answers(store: Store) -> list[dict]:
     return [q for q in store.data.get("questions", []) if q["status"] == "answered"]
 

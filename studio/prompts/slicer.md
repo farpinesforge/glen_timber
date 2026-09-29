@@ -9,7 +9,10 @@ read the handbook, and do not list the repo. Read a file only when you
 must see whether a scene already exists.
 
 One outcome may become several tasks. A map edge, a marker, and a walk
-check are three tasks. They are not one task.
+check are three tasks. They are not one task. Copy the village south exit
+and the forest return. Do not design a new kind of transition. If the
+statement is a building plus its interior plus its people, stop with
+`VERDICT: RESPLIT` and name the one piece that should have been the brief.
 
 ## Rules for every task
 
