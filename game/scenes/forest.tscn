@@ -4,14 +4,381 @@
 [ext_resource type="Script" path="res://scripts/forest.gd" id="2_forest"]
 
 [sub_resource type="RectangleShape2D" id="NorthExitShape"]
-size = Vector2(960, 32)
+size = Vector2(112, 32)
 
 [node name="Forest" type="Node2D"]
 script = ExtResource("2_forest")
-metadata/area_size = Vector2(960, 1440)
+metadata/area_size = Vector2(960, 1080)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -2
+offset_right = 960.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.486275, 0.721569, 0.415686, 1)
+
+[node name="Paths" type="Node2D" parent="."]
+
+[node name="MainNorth" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 432.0
+offset_top = 0.0
+offset_right = 544.0
+offset_bottom = 150.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainBendWest" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 360.0
+offset_top = 110.0
+offset_right = 500.0
+offset_bottom = 150.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainWestRun" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 340.0
+offset_top = 130.0
+offset_right = 440.0
+offset_bottom = 300.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainCrossEast" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 400.0
+offset_top = 270.0
+offset_right = 580.0
+offset_bottom = 306.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainEastRun" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 500.0
+offset_top = 280.0
+offset_right = 610.0
+offset_bottom = 440.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainCrossCenter" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 420.0
+offset_top = 410.0
+offset_right = 580.0
+offset_bottom = 450.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainNarrow" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 400.0
+offset_top = 430.0
+offset_right = 496.0
+offset_bottom = 610.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainCrossSouth" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 430.0
+offset_top = 580.0
+offset_right = 570.0
+offset_bottom = 616.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainSouthEast" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 480.0
+offset_top = 600.0
+offset_right = 580.0
+offset_bottom = 760.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainSouthCross" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 400.0
+offset_top = 730.0
+offset_right = 550.0
+offset_bottom = 770.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainSouthWest" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 360.0
+offset_top = 750.0
+offset_right = 470.0
+offset_bottom = 840.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainSouthJog" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 300.0
+offset_top = 820.0
+offset_right = 420.0
+offset_bottom = 860.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="MainSouthEnd" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 320.0
+offset_top = 850.0
+offset_right = 410.0
+offset_bottom = 960.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="LeftForkA1" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 180.0
+offset_top = 190.0
+offset_right = 360.0
+offset_bottom = 254.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="LeftForkA2" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 100.0
+offset_top = 160.0
+offset_right = 200.0
+offset_bottom = 240.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="LeftForkA3" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 60.0
+offset_top = 210.0
+offset_right = 130.0
+offset_bottom = 310.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="LeftForkB1" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 160.0
+offset_top = 800.0
+offset_right = 380.0
+offset_bottom = 856.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="LeftForkB2" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 140.0
+offset_top = 840.0
+offset_right = 220.0
+offset_bottom = 930.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="LeftForkB3" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 80.0
+offset_top = 780.0
+offset_right = 170.0
+offset_bottom = 850.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="RightFork1" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 580.0
+offset_top = 340.0
+offset_right = 780.0
+offset_bottom = 400.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="RightFork2" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 740.0
+offset_top = 300.0
+offset_right = 830.0
+offset_bottom = 390.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="RightFork3" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 800.0
+offset_top = 360.0
+offset_right = 880.0
+offset_bottom = 460.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="Trees" type="Node2D" parent="."]
+
+[node name="TreeA" type="Node2D" parent="Trees"]
+position = Vector2(210, 120)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeA"]
+offset_left = -24.0
+offset_top = -40.0
+offset_right = 24.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeA"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="TreeB" type="Node2D" parent="Trees"]
+position = Vector2(240, 500)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeB"]
+offset_left = -32.0
+offset_top = -44.0
+offset_right = 32.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeB"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="TreeC" type="Node2D" parent="Trees"]
+position = Vector2(230, 680)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeC"]
+offset_left = -28.0
+offset_top = -48.0
+offset_right = 28.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeC"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="TreeD" type="Node2D" parent="Trees"]
+position = Vector2(700, 220)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeD"]
+offset_left = -28.0
+offset_top = -48.0
+offset_right = 28.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeD"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="TreeE" type="Node2D" parent="Trees"]
+position = Vector2(780, 560)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeE"]
+offset_left = -24.0
+offset_top = -40.0
+offset_right = 24.0
+offset_bottom = -10.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeE"]
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="TreeF" type="Node2D" parent="Trees"]
+position = Vector2(190, 1000)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeF"]
+offset_left = -28.0
+offset_top = -48.0
+offset_right = 28.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeF"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="TreeG" type="Node2D" parent="Trees"]
+position = Vector2(620, 880)
+
+[node name="Canopy" type="ColorRect" parent="Trees/TreeG"]
+offset_left = -32.0
+offset_top = -44.0
+offset_right = 32.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Trunk" type="ColorRect" parent="Trees/TreeG"]
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="BushA" type="ColorRect" parent="Trees"]
+offset_left = 300.0
+offset_top = 48.0
+offset_right = 348.0
+offset_bottom = 72.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="BushB" type="ColorRect" parent="Trees"]
+offset_left = 860.0
+offset_top = 500.0
+offset_right = 916.0
+offset_bottom = 528.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="BushC" type="ColorRect" parent="Trees"]
+offset_left = 236.0
+offset_top = 900.0
+offset_right = 292.0
+offset_bottom = 924.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(480, 1360)
+z_index = 1
+position = Vector2(488, 80)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(0, -24)
@@ -19,18 +386,19 @@ position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
 [node name="NorthExitTrigger" type="Area2D" parent="."]
-position = Vector2(480, 16)
+position = Vector2(488, 16)
 collision_layer = 0
 collision_mask = 2
+monitoring = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NorthExitTrigger"]
 shape = SubResource("NorthExitShape")
 
 [node name="Visible" type="ColorRect" parent="NorthExitTrigger"]
 z_index = 2
-offset_left = -480.0
+offset_left = -56.0
 offset_top = -16.0
-offset_right = 480.0
+offset_right = 56.0
 offset_bottom = 16.0
 mouse_filter = 2
 color = Color(0.878431, 0.764706, 0.415686, 1)

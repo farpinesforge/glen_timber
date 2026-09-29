@@ -121,7 +121,7 @@ room is already fully visible and does not.
 ```gdscript
 func _ready() -> void:
 	var cam := $Player/Camera2D as Camera2D
-	var size: Vector2 = get_meta("area_size", Vector2(960, 1440))
+	var size: Vector2 = get_meta("area_size", Vector2(960, 1080))
 	cam.limit_left = 0
 	cam.limit_top = 0
 	cam.limit_right = int(size.x)

@@ -28,6 +28,60 @@ func test_walking_into_the_south_exit_leaves_the_village() -> void:
 	village.queue_free()
 
 
+func test_the_forest_is_a_tall_path_and_starts_by_the_way_back() -> void:
+	var packed: PackedScene = load("res://scenes/forest.tscn")
+	var forest := packed.instantiate()
+	var size: Vector2 = forest.get_meta("area_size")
+	var player: Node2D = forest.get_node("Player")
+	assert_eq(size, Vector2(960, 1080), "the forest is 1.5 by 3 design screens")
+	assert_true(player.position.y < 200.0, "the player starts near the north edge, by the way back")
+	assert_true(player.position.x > 432.0 and player.position.x < 544.0, "the player starts on the path")
+	var rects: Array[Rect2] = forest.path_rects()
+	var min_x := 9999.0
+	var max_x := 0.0
+	var left_high := false
+	var left_low := false
+	var spine_xs: Array[float] = []
+	for rect in rects:
+		min_x = minf(min_x, rect.position.x)
+		max_x = maxf(max_x, rect.end.x)
+		if rect.position.x < 150.0 and rect.position.y < 400.0:
+			left_high = true
+		if rect.position.x < 150.0 and rect.position.y > 700.0:
+			left_low = true
+		if rect.position.x > 300.0 and rect.end.x < 620.0 and rect.size.y > 80.0:
+			spine_xs.append(rect.position.x)
+	assert_true(left_high and left_low, "two separate forks leave the path to the left")
+	assert_true(max_x > 800.0, "one fork leaves the path to the right")
+	assert_true(min_x < 120.0, "the left forks reach into the woods")
+	var spine_spread := 0.0
+	if spine_xs.size() >= 2:
+		spine_spread = spine_xs.max() - spine_xs.min()
+	assert_true(spine_spread > 80.0, "the main path is not one straight line")
+	forest.free()
+
+
+func test_walking_into_the_north_exit_returns_to_the_village() -> void:
+	var forest := await in_tree(load("res://scenes/forest.tscn"))
+	if forest == null:
+		assert_true(false, "forest scene loaded")
+		return
+
+	var player := forest.get_node_or_null("Player")
+	var trigger := forest.get_node_or_null("NorthExitTrigger")
+	assert_true(player != null, "the forest has a Player")
+	assert_true(trigger != null, "the forest has a NorthExitTrigger")
+	if player == null or trigger == null:
+		forest.queue_free()
+		return
+
+	player.position = trigger.position
+	await physics_frames(2)
+
+	assert_true(forest._leaving, "walking onto the north trigger starts the return")
+	forest.queue_free()
+
+
 func test_the_south_exit_ignores_everything_that_is_not_the_player() -> void:
 	var village := await in_tree(load("res://scenes/village.tscn"))
 	if village == null:
