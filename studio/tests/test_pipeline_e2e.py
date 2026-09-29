@@ -451,6 +451,49 @@ def test_one_outcome_can_be_cut_into_ordered_tasks(store):
     assert studio.store.data["statement"]["status"] == "signed"
 
 
+def test_a_slicer_that_runs_out_of_turns_keeps_a_legal_board(store):
+    """The last real plan used every slicer turn on reading. An empty final
+    report must not throw away tasks that were already created."""
+
+    class CreatesThenSpins(ScriptedStudio):
+        def _slicer(self, turn, last_user, last_tool):
+            if turn == 1:
+                return LLMResponse(
+                    tool_calls=[
+                        ToolCall(
+                            id="call_task",
+                            name="create_task",
+                            arguments={
+                                "title": "Give the probe a usable movement speed",
+                                "description": f"Set the exported speed in {self.probe_path}.",
+                                "acceptance_criteria": [
+                                    "speed is an @export variable",
+                                    "speed defaults to 120.0",
+                                ],
+                                "files_to_touch": [self.probe_path],
+                                "out_of_scope": "Do not change any file except the probe.",
+                                "how_to_verify": "read_file the probe and confirm speed defaults to 120.0",
+                                "priority": 1,
+                            },
+                        )
+                    ],
+                    usd=self.COST_PER_CALL,
+                )
+            return LLMResponse(
+                tool_calls=[
+                    ToolCall(id="c", name="read_file", arguments={"path": self.probe_path})
+                ],
+                usd=self.COST_PER_CALL,
+            )
+
+    llm.set_fake_handler(CreatesThenSpins(probe_path=PROBE_PATH))
+    studio = Studio(store=store, verbose=False)
+    studio.plan("Give the probe a usable movement speed", require_approval=False)
+
+    assert len(store.data["tasks"]) == 1
+    assert store.data["statement"]["status"] == "signed"
+
+
 def test_an_incomplete_slice_is_not_offered_for_approval(store):
     class Resplit(ScriptedStudio):
         def _slicer(self, turn, last_user, last_tool):

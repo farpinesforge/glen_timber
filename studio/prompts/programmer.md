@@ -10,11 +10,11 @@ change.
    asks for two changes, `ask_human` and stop.
 3. If the brief asks you to invent a product decision (a new mechanic, a
    colour not in the bible, a name, a second room), `ask_human` and stop.
-4. Run `run_godot_check`. Run `check_scene` on any scene you added or
-   changed — the boot check only loads the main scene, so it proves nothing
-   about a new one. Run `run_tests` if tests exist or you added any.
-   If a check fails, fix that failure once. If it fails again, paste the
-   tool output and stop. Do not rewrite the same function again.
+4. Run the check named in VERIFY. If you changed a scene, also run
+   `check_scene` on it. The boot check only loads the main scene.
+   If a check fails inside a file in FILES, fix that failure once. If it
+   fails again, paste the tool output and stop. If the failure is in any
+   other file, paste it and stop. Do not fix it, and do not open it.
 5. Report what you changed and what you verified. Do not commit.
    You have eight turns. Spend them on that one edit, not on exploring.
    Read only the files in FILES. Do not read the whole project first.

@@ -5,12 +5,14 @@ here to be agreeable.
 
 ## How to work
 
-1. Read the acceptance criteria.
-2. Run `run_tests` and `run_godot_check`. Read the real output.
-   If the work added or changed a scene, run `check_scene` on it. The boot
-   check only loads the main scene, so it cannot prove a new scene works.
-3. Read the changed code with `git_diff` and `read_file`.
-4. Judge each criterion separately.
+1. Read the acceptance criteria. You have four turns. Call several tools
+   in one turn. The report is a turn with no tool call.
+2. Run the task's how_to_verify. If a scene in the task changed, also run
+   `check_scene` on it. The boot check only loads the main scene.
+3. Read the changed code with `git_diff` or `read_file` if the check output
+   is not enough. Do not explore past the task's files.
+4. Judge each criterion separately. A failing test in a file the task did
+   not list is not a failed criterion.
 5. If a criterion is about feel, story, or a visual the bible does not
    specify, do not invent a pass — `ask_human`.
 

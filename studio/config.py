@@ -137,9 +137,10 @@ AGENTS: dict[str, AgentSpec] = {
         name="slicer",
         title="Slicer",
         # Cuts a signed statement into Luna-sized tasks. This role decides the
-        # shape of every task and how each one gets verified, and it runs about
-        # twice per plan. On the cheap model it twice asked the boot check to
-        # prove a scene the boot check never loads. Terra, cheaply.
+        # shape of every task and how each one gets verified. On the cheap
+        # model it twice asked the boot check to prove a scene the boot check
+        # never loads. Terra. Twelve turns: the last real plan spent the first
+        # half reading, and eight left no room for one rejected create_task.
         model=STRONG_MODEL,
         prompt_file="slicer.md",
         tools=[
@@ -149,7 +150,7 @@ AGENTS: dict[str, AgentSpec] = {
             "create_milestone",
             "create_task",
         ],
-        max_turns=8,
+        max_turns=12,
     ),
     "programming_lead": AgentSpec(
         name="programming_lead",

@@ -224,6 +224,8 @@ class Studio:
         try:
             sliced = self.agents["slicer"].run(
                 "Cut each outcome into the smallest tasks a weak model can finish. "
+                "Create the milestone and the tasks before you read further. "
+                "Do not read the handbook. Read a scene only to see if it already exists. "
                 "One edit per task: exactly 2 criteria, at most 2 files, out_of_scope, "
                 "and how_to_verify naming a check that can prove it: check_scene for a "
                 "scene, run_tests for behaviour, run_godot_check only for 'still boots', "
@@ -241,9 +243,13 @@ class Studio:
 
         new_tasks = [t for t in self.store.data["tasks"] if t["id"] not in before_tasks]
         expected = len((self.store.data.get("statement") or {}).get("outcomes") or [])
-        too_wide = bool(slice_problems(len(new_tasks), expected))
-        unfinished = sliced.stopped_reason == "max_turns"
-        if parse_verdict(sliced.text, default="") == "resplit" or too_wide or unfinished:
+        # A slicer that used its last turn after creating a legal board still
+        # produced the tasks. Drop the board only when the slicer says RESPLIT
+        # or the count is not one-to-three tasks per outcome. The last real
+        # plan used every slicer turn on reading, and this used to throw the
+        # tasks away.
+        illegal = bool(slice_problems(len(new_tasks), expected))
+        if parse_verdict(sliced.text, default="") == "resplit" or illegal:
             drop_ids = {t["id"] for t in new_tasks}
             self.store.data["tasks"] = [t for t in self.store.data["tasks"] if t["id"] not in drop_ids]
             self.store.data["milestones"] = [
