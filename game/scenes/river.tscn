@@ -1,0 +1,209 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/river.gd" id="1_river"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="FallShape"]
+size = Vector2(176, 110)
+
+[sub_resource type="RectangleShape2D" id="RiverAboveShape"]
+size = Vector2(96, 46)
+
+[sub_resource type="RectangleShape2D" id="RiverBelowShape"]
+size = Vector2(96, 132)
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(960, 16)
+
+[sub_resource type="RectangleShape2D" id="WallBottomShape"]
+size = Vector2(960, 16)
+
+[sub_resource type="RectangleShape2D" id="WallRightShape"]
+size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="WallLeftUpperShape"]
+size = Vector2(16, 160)
+
+[sub_resource type="RectangleShape2D" id="WallLeftLowerShape"]
+size = Vector2(16, 128)
+
+[sub_resource type="RectangleShape2D" id="LeftExitShape"]
+size = Vector2(32, 72)
+
+[node name="River" type="Node2D"]
+script = ExtResource("1_river")
+metadata/area_size = Vector2(960, 360)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -3
+offset_right = 960.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.486275, 0.721569, 0.415686, 1)
+
+[node name="PathLeft" type="ColorRect" parent="."]
+z_index = -2
+offset_top = 164.0
+offset_right = 420.0
+offset_bottom = 228.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="PathRight" type="ColorRect" parent="."]
+z_index = -2
+offset_left = 490.0
+offset_top = 176.0
+offset_right = 960.0
+offset_bottom = 236.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="Waterfall" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 368.0
+offset_right = 544.0
+offset_bottom = 110.0
+mouse_filter = 2
+color = Color(0.415686, 0.619608, 0.780392, 1)
+
+[node name="Channel" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 408.0
+offset_right = 504.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.415686, 0.619608, 0.780392, 1)
+
+[node name="Flow" type="Node2D" parent="."]
+z_index = -1
+
+[node name="FallA" type="ColorRect" parent="Flow"]
+offset_left = 392.0
+offset_top = 8.0
+offset_right = 428.0
+offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.952941, 0.917647, 0.831373, 1)
+
+[node name="FallB" type="ColorRect" parent="Flow"]
+offset_left = 470.0
+offset_top = 48.0
+offset_right = 512.0
+offset_bottom = 68.0
+mouse_filter = 2
+color = Color(0.952941, 0.917647, 0.831373, 1)
+
+[node name="StreakA" type="ColorRect" parent="Flow"]
+offset_left = 424.0
+offset_top = 120.0
+offset_right = 434.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(0.952941, 0.917647, 0.831373, 1)
+
+[node name="StreakB" type="ColorRect" parent="Flow"]
+offset_left = 452.0
+offset_top = 210.0
+offset_right = 462.0
+offset_bottom = 250.0
+mouse_filter = 2
+color = Color(0.952941, 0.917647, 0.831373, 1)
+
+[node name="StreakC" type="ColorRect" parent="Flow"]
+offset_left = 478.0
+offset_top = 300.0
+offset_right = 488.0
+offset_bottom = 340.0
+mouse_filter = 2
+color = Color(0.952941, 0.917647, 0.831373, 1)
+
+[node name="Bridge" type="ColorRect" parent="."]
+offset_left = 384.0
+offset_top = 152.0
+offset_right = 528.0
+offset_bottom = 232.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Water" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Fall" type="CollisionShape2D" parent="Water"]
+position = Vector2(456, 55)
+shape = SubResource("FallShape")
+
+[node name="Above" type="CollisionShape2D" parent="Water"]
+position = Vector2(456, 133)
+shape = SubResource("RiverAboveShape")
+
+[node name="Below" type="CollisionShape2D" parent="Water"]
+position = Vector2(456, 294)
+shape = SubResource("RiverBelowShape")
+
+[node name="WallTop" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop"]
+position = Vector2(480, 8)
+shape = SubResource("WallTopShape")
+
+[node name="WallBottom" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottom"]
+position = Vector2(480, 352)
+shape = SubResource("WallBottomShape")
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
+position = Vector2(952, 180)
+shape = SubResource("WallRightShape")
+
+[node name="WallLeftUpper" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeftUpper"]
+position = Vector2(8, 80)
+shape = SubResource("WallLeftUpperShape")
+
+[node name="WallLeftLower" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeftLower"]
+position = Vector2(8, 296)
+shape = SubResource("WallLeftLowerShape")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+z_index = 1
+position = Vector2(96, 196)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -24)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="LeftExitTrigger" type="Area2D" parent="."]
+position = Vector2(16, 196)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftExitTrigger"]
+shape = SubResource("LeftExitShape")
+
+[node name="Visible" type="ColorRect" parent="LeftExitTrigger"]
+z_index = 2
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
