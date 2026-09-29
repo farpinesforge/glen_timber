@@ -41,6 +41,41 @@ def latest_done(store: Store) -> dict | None:
     return max(done, key=lambda task: task.get("updated_at") or "")
 
 
+def _ready_to_run(store: Store, task: dict) -> str:
+    """What ./studio.sh prints when a task can start. Play comes after, not before."""
+    lines = [
+        "One task is approved and has not started. Do not plan this again.",
+        f"  {task['id']}  {task['title']}",
+    ]
+    description = (task.get("description") or "").strip()
+    if description:
+        lines.append(f"  {description}")
+    finished = []
+    for dep_id in task.get("depends_on") or []:
+        try:
+            dep = store.get_task(dep_id)
+        except KeyError:
+            continue
+        if dep["status"] == "done":
+            finished.append(dep_id)
+    if finished:
+        lines.append(
+            f"  {', '.join(finished)} already finished. This is the piece still left."
+        )
+    files = ", ".join(task.get("files_to_touch") or [])
+    if files:
+        lines.append(f"  files: {files}")
+    criteria = task.get("acceptance_criteria") or []
+    if criteria:
+        lines.append("  This run is finished when:")
+        for criterion in criteria[:2]:
+            lines.append(f"    - {criterion}")
+    lines.append("  ./studio.sh run")
+    lines.append("Play only after that run tells you the task is done.")
+    lines.append("Do not pass --tasks 5 until this one came back clean.")
+    return "\n".join(lines)
+
+
 def look_for(task: dict) -> str:
     """What the owner should check in play, and how to send it back."""
     lines = [f"Check {task['id']}: {task['title']}"]
@@ -60,17 +95,27 @@ def next_step(store: Store) -> NextStep:
     if direction.get("status") in ("pending", "pushed_back") and not store.open_questions():
         command = "./studio.sh approve-direction"
         if direction["status"] == "pushed_back":
+            brief = (direction.get("brief") or "").strip()
+            shown = brief if len(brief) <= 1200 else brief[:1200].rstrip() + "\n…"
             body = (
-                "The Director pushed back on the goal.\n"
-                "  Change the goal and plan again, or override:\n"
+                "The Director pushed back. Nothing was built.\n"
+                "Change the goal and plan again, or override with the same command:\n"
                 f"  {command}"
             )
+            if shown:
+                body += "\n\n" + shown
             where = "the Director pushed back"
         else:
+            brief = (direction.get("brief") or "").strip()
+            shown = brief if len(brief) <= 1200 else brief[:1200].rstrip() + "\n…"
             body = (
-                "The Director is ready. No tasks yet.\n"
-                f"  {command}"
+                "The Director wrote a brief. Nothing is built yet.\n"
+                "If this is the one change you want:\n"
+                f"  {command}\n"
+                "If it is the wrong change, do not approve. Plan a smaller goal.\n"
             )
+            if shown:
+                body += "\n" + shown
             where = "a direction is waiting for you"
         return NextStep(where, command, body)
 
@@ -171,16 +216,7 @@ def next_step(store: Store) -> NextStep:
         return NextStep(
             "work is approved and waiting",
             "./studio.sh run",
-            "One task at a time. Watch it, then play the game.\n"
-            f"  next: {task['id']}  {task['title']}\n"
-            + (
-                f"       after: {', '.join(task.get('depends_on') or [])}\n"
-                if task.get("depends_on")
-                else ""
-            )
-            + "  ./studio.sh run\n"
-            "  ./studio.sh play\n"
-            "Do not pass --tasks 5 until this one came back clean.",
+            _ready_to_run(store, task),
         )
 
     if store.goal and not store.data["tasks"]:

@@ -283,10 +283,16 @@ def _after_outcomes(outcomes, store=None) -> None:
         blocked = next(outcome for outcome in outcomes if outcome.status == "blocked")
         reason = next((line for line in reversed(blocked.log) if line), "It hit its limit.")
         _your_turn(
-            f"{blocked.task_id} stopped. {reason}\n"
-            f"  ./studio.sh retry {blocked.task_id}\n"
-            f"  ./studio.sh feedback {blocked.task_id} \"what you saw\"\n"
-            f"  ./studio.sh cancel {blocked.task_id}"
+            f"{blocked.task_id} stopped. The game files stay as they are.\n"
+            f"  Why: {reason}\n"
+            "  Try once more, then run:\n"
+            f"    ./studio.sh retry {blocked.task_id}\n"
+            "    ./studio.sh run\n"
+            "  Or say what you saw, then run:\n"
+            f"    ./studio.sh feedback {blocked.task_id} \"what you saw\"\n"
+            "    ./studio.sh run\n"
+            "  Or drop it:\n"
+            f"    ./studio.sh cancel {blocked.task_id}"
         )
         return
     if all(o.status == "done" for o in outcomes):
@@ -316,6 +322,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
     outcomes = []
     remaining = args.tasks
+    upcoming = studio.store.next_task()
+    if upcoming is not None:
+        print(f"Running {upcoming['id']}: {upcoming['title']}")
+        for criterion in (upcoming.get("acceptance_criteria") or [])[:2]:
+            print(f"  - {criterion}")
+        print("When this finishes, YOUR TURN will say whether to play or what stopped.\n")
     for _ in range(4):
         _wait(
             "One task is going through Lead → Programmer → QA. "

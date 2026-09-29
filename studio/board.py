@@ -52,21 +52,27 @@ def waiting_on(store: Store, task: dict) -> list[str]:
 
 def format_task(store: Store, task: dict) -> str:
     files = ", ".join(task.get("files_to_touch") or ["(no files)"])
-    deps = ", ".join(task.get("depends_on") or ["(none)"])
     lines = [
         f"{task['id']}  {task['status']:<15} pri {task['priority']}  {task['title']}",
-        f"       after: {deps}",
         f"       files: {files}",
     ]
+    deps = task.get("depends_on") or []
+    blocked = waiting_on(store, task)
+    finished = [
+        dep_id
+        for dep_id in deps
+        if not any(item.startswith(dep_id) for item in blocked)
+    ]
+    if finished:
+        lines.append(f"       follows: {', '.join(finished)} (already done)")
+    if blocked:
+        lines.append(f"       waiting: {', '.join(blocked)} — this one cannot start yet")
     if task.get("out_of_scope"):
         lines.append(f"       not: {task['out_of_scope']}")
     if task.get("how_to_verify"):
         lines.append(f"       verify: {task['how_to_verify']}")
     for criterion in task.get("acceptance_criteria") or []:
         lines.append(f"       - {criterion}")
-    blocked = waiting_on(store, task)
-    if blocked:
-        lines.append(f"       waiting: {', '.join(blocked)}")
     note = last_note(task)
     if note:
         lines.append(f"       last: {note}")

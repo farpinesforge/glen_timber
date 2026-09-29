@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from studio import guide, llm
+from studio.board import format_task
 from studio.agents.base import build_agent
 from studio.budget import BudgetGuard
 from studio.cli import build_parser
@@ -86,6 +87,27 @@ def test_a_task_waiting_on_cancelled_work_is_not_run(store):
     store.cancel_task(first["id"])
     step = guide.next_step(store)
     assert step.next_command == f"./studio.sh cancel {second['id']}"
+
+
+def test_a_leftover_task_says_the_earlier_one_is_already_done(store):
+    done = store.add_task("Forest scene", "Build the destination.", ["scene exists", "camera follows"])
+    store.update_task(done["id"], status="done")
+    follow = store.add_task(
+        "Wire the return",
+        "Walking north in the forest loads the village.",
+        ["the return starts", "the scene change is deferred"],
+        files_to_touch=["game/scripts/forest.gd"],
+        depends_on=[done["id"]],
+    )
+    step = guide.next_step(store)
+    assert step.next_command == "./studio.sh run"
+    assert follow["id"] in step.body
+    assert "already finished" in step.body
+    assert "Do not plan this again" in step.body
+    assert "Play only after" in step.body
+    board_text = format_task(store, follow)
+    assert "already done" in board_text
+    assert "after:" not in board_text
 
 
 def test_ready_work_runs_one_task(store):
