@@ -158,7 +158,7 @@ def record_sow(
 
 @tool(
     "create_task",
-    "Create one tiny task a weak model can finish in a handful of turns. "
+    "Create one tiny task one short run can finish. "
     "Required: exactly 2 objective criteria, at most 2 files, how_to_verify, "
     "and what this pass must not do. One edit only. A map edge, a marker, "
     "and a walk check are three tasks. "

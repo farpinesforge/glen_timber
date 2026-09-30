@@ -13,6 +13,19 @@ that keeps a long unsupervised run from making a mess.
 A Cursor rule does **not** automatically apply to `studio.sh` agents. If a
 rule should bind them too, put it in `studio/prompts/_shared_context.md`.
 
+## Which one to use
+
+This chat is the right tool when the change has to look right across the
+map: every entrance, a new region, a judgment about what is already built.
+The studio is the right tool for one checked edit with a paper trail.
+
+The studio will not take a ten-file pass. It also will not call a task done
+just because a check the boot never loads came back clean. After you play,
+`./studio.sh feedback T001 "what you saw"` can fix the scene paired with
+that task's script — where the player stood, the colour of the screen, the
+trigger you walked through — even when the slice put the picture in the
+other file. A note about a different place is still sent back.
+
 ## The two documents agents cannot write
 
 `docs/game-bible.md` is what the game is. `docs/godot-handbook.md` is how it

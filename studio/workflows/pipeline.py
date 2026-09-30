@@ -32,6 +32,7 @@ from studio.task_quality import (
     NOT_MET_LINE,
     brief_problems,
     drifted_paths,
+    files_for_attempt,
     qa_report_problems,
     slice_problems,
 )
@@ -225,7 +226,8 @@ class Studio:
         self.router.send("director", "slicer", "assign", "Slice the signed statement.")
         try:
             sliced = self.agents["slicer"].run(
-                "Cut each outcome into the smallest tasks a weak model can finish. "
+                "Cut each outcome into the smallest tasks one short run can finish. "
+                "The Places list is already in your prompt. Do not recreate a scene on it. "
                 "Create the milestone and the tasks before you read further. "
                 "Do not read the handbook. Read a scene only to see if it already exists. "
                 "One edit per task: exactly 2 criteria, at most 2 files, out_of_scope, "
@@ -421,6 +423,15 @@ class Studio:
 
         prior = self.store.latest_feedback(task_id)
         notes = f"Owner feedback: {prior}" if prior else ""
+        allowed_files = files_for_attempt(
+            task.get("files_to_touch") or [],
+            revising=bool(prior),
+        )
+        paired = [
+            path
+            for path in allowed_files
+            if path not in {item.strip() for item in (task.get("files_to_touch") or [])}
+        ]
 
         try:
             for cycle in range(1, attempts + 1):
@@ -440,14 +451,24 @@ class Studio:
                     "is a turn, each edit is a turn, each check is a turn, and the "
                     "report is a turn. Size MUST so that fits with room for one fix. "
                     "Stay inside the task's files_to_touch and out_of_scope. "
-                    "Do not grow the job. If it is too big for Luna, ask_human to split it. "
+                    "Do not grow the job. If it is too big for those turns, ask_human to split it. "
                     "If the brief would invent a product decision the bible leaves "
                     "open, ask_human instead."
                     + (
                         f"\n\nThis is a revision. Previous feedback:\n{notes}\n\n"
-                        "If that feedback describes a file or behaviour outside this "
-                        "task's files_to_touch, do not brief. Name the file or task it "
-                        "belongs to and end with VERDICT: MISROUTED."
+                        "If that feedback describes a different place than this task, "
+                        "do not brief. Name the file or task it belongs to and end "
+                        "with VERDICT: MISROUTED."
+                        + (
+                            " If it is about this same place — the screen they saw, "
+                            "where the player stood, or the trigger they walked "
+                            "through — these paired files are in scope and must be "
+                            "named in FILES: "
+                            + ", ".join(paired)
+                            + "."
+                            if paired
+                            else ""
+                        )
                         if notes
                         else ""
                     ),
@@ -459,7 +480,7 @@ class Studio:
                 if notes and parse_verdict(brief.text, default="") == "misrouted":
                     return self._misrouted(task, outcome, brief.text)
 
-                too_big = brief_problems(brief.text, task.get("files_to_touch") or [])
+                too_big = brief_problems(brief.text, allowed_files)
                 if too_big:
                     self._log("\nThe brief is bigger than one edit. Asking the Lead to shrink it.")
                     brief = self.agents["programming_lead"].run(
@@ -475,7 +496,7 @@ class Studio:
                     outcome.usd += brief.usd
                     if self._block_if_asking(brief, outcome, task_id):
                         return outcome
-                    still = brief_problems(brief.text, task.get("files_to_touch") or [])
+                    still = brief_problems(brief.text, allowed_files)
                     if still:
                         outcome.log.append(f"Attempt {cycle}: the brief is still bigger than one edit")
                         self._log("The brief is still too big. Sending it anyway; watch this attempt.")
@@ -512,9 +533,7 @@ class Studio:
 
                 after_paths = dirty_paths()
                 if before_paths is not None and after_paths is not None:
-                    drift = drifted_paths(
-                        before_paths, after_paths, task.get("files_to_touch") or []
-                    )
+                    drift = drifted_paths(before_paths, after_paths, allowed_files)
                     if drift:
                         notes = (
                             "You changed files outside files_to_touch. Revert them. "

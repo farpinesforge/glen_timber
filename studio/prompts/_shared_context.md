@@ -25,6 +25,8 @@ That file is creative truth. This file is how the studio operates.
   builds and verifies in Godot. Follow it. Copy a scene or script that
   already does the job. If it has no pattern for what you need, the work
   is new — say so, and make the smallest edit, instead of inventing a system.
+- `docs/decisions.md` is an old note. If it disagrees with the bible or the
+  Places list, ignore it.
 - You cannot edit `docs/game-bible.md`. Propose a change via `ask_human`.
 - After `ask_human`, stop. The Director ends that turn with `VERDICT: QUESTION`
   and is called again once the owner answers. Ask the next missing build
@@ -33,7 +35,8 @@ That file is creative truth. This file is how the studio operates.
 
 ## What exists today (do not regress)
 
-- Playable scene is `game/scenes/village.tscn`, not the old sword room.
+After your role instructions, a generated section titled "Places that exist now" lists every playable scene. Trust that list. Do not plan a place that is already on it, and do not treat an older goal as unfinished work.
+
 - Village art is `assets/backgrounds/village_v1.png` (1024×384). Camera follows.
 - Village solids are the `CollisionTiles` 16×16 layer plus map-edge walls.
   Do not infer collision from pixel colors. Do not invent a second system.
@@ -44,8 +47,24 @@ That file is creative truth. This file is how the studio operates.
 - A trigger the player touches to change scene or area has a child `ColorRect`
   named `Visible`, colour `#e0c36a`, the same rectangle as its collision shape.
   Leave it easy to see. Make it transparent only when the owner asks.
+  An unwired trigger on the Places list is a marker. Leave it unwired unless
+  the task names it.
+- Change scene with `SceneFade.change_to`. That fades out, swaps, and fades
+  in, and it keeps the facing the player had when they left. Do not call
+  `change_scene_to_file` from `body_entered`.
+- Where they appear is a few pixels inside the exit they came through, close
+  enough that the way back is beside them, and not standing on that trigger.
+  The first landing is the scene's `Player` position. Coming back uses that
+  scene's `return_spawn`. Do not add a second spawn system.
+- A scene larger than 640×360 needs a `Camera2D` under the player. Without
+  it the screen is empty gray and the sprite looks gone.
+- A scene other than the main one is proved with `check_scene`, not the boot
+  check. The boot check only loads the main scene.
+- Stand-in ground uses a palette colour the bible already names. Do not
+  invent one.
 - 640×360 is the design size. iPhones fill the screen and show extra width.
 - Gameplay reads `InputSource`, never `Input`.
+- Playable scene starts at `game/scenes/village.tscn`, not the old sword room.
 
 ## Product constraints
 
@@ -54,7 +73,9 @@ That file is creative truth. This file is how the studio operates.
   fail `godot --headless`.
 - **Small steps.** One plan, one edit. A task touches at most two files
   and has two checks. A map edge, a marker, and a walking test are three
-  tasks. A weak model must finish one task in a handful of turns.
+  tasks. One pass must finish one task in a handful of turns. A change
+  that has to look right in every scene is still one rule, but it is not
+  one of these tasks — say so instead of stuffing every file into one brief.
 
 ## Repository layout
 

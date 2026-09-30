@@ -117,7 +117,7 @@ appending rows and writing a prompt file. No other code changes.
 2. You run `approve-direction`. The **Director** records a short statement
    of work.
 3. The **Slicer** cuts that statement into tiny ordered tasks. You read the
-   board and `approve-plan`. Luna does not start until you do.
+   board and `approve-plan`. Nothing is built until you do.
 4. `run` hands the next unblocked task to the **Programming Lead**.
 5. The Lead briefs the **Programmer**, then reviews the real diff.
 6. **QA** checks each criterion. A miss goes back to the Programmer through
@@ -151,22 +151,21 @@ crossed — so hitting a limit costs nothing.
 
 | Limit | Default | Override |
 |---|---|---|
-| Per task | $0.50 | `STUDIO_MAX_USD_PER_TASK` |
+| Per task | $1.00 | `STUDIO_MAX_USD_PER_TASK` |
 | Per day | $5.00 | `STUDIO_MAX_USD_PER_DAY` |
-| Model calls per task | 24 | `STUDIO_MAX_CALLS_PER_TASK` |
+| Model calls per task | 84 | `STUDIO_MAX_CALLS_PER_TASK` |
 | Revision cycles per task | 3 | `STUDIO_MAX_REVISION_CYCLES` |
 | Needs `--approve` above | $0.25/call | `STUDIO_ESCALATION_USD` |
 
 On top of that, each agent has a `max_turns` ceiling on its tool-use loop, so
 a single agent cannot spin indefinitely even within budget.
 
-Luna does the high-volume work. The Programmer and QA Tester default to
-`gpt-5.6-luna`. Only the Manager and Lead use Terra (`gpt-5.6-terra`), and they
-run far less often — planning, briefs, and pass/fail. Terra is not for
-writing or checking code:
+The Programmer and QA use the strong model (`gpt-5.6-terra` by default).
+The cheap model shipped work that booted and still could not be played.
+Planning roles use that same strong model. Budget caps still apply. Set
+`STUDIO_STRONG_MODEL` to change all of them together:
 
 ```bash
-export STUDIO_CHEAP_MODEL=gpt-5.6-luna
 export STUDIO_STRONG_MODEL=gpt-5.6-terra
 ```
 
@@ -180,7 +179,6 @@ model string. Any agent can use any provider:
 
 ```bash
 export STUDIO_STRONG_MODEL=anthropic/claude-sonnet-4-5   # needs ANTHROPIC_API_KEY
-export STUDIO_CHEAP_MODEL=gemini/gemini-2.5-flash        # needs GEMINI_API_KEY
 ```
 
 Model names change often. If a call fails with "model not found", check your

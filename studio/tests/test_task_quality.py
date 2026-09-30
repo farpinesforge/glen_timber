@@ -6,6 +6,7 @@ from studio.board import plan_order_problems
 from studio.task_quality import (
     brief_problems,
     drifted_paths,
+    files_for_attempt,
     qa_report_problems,
     slice_problems,
     sow_problems,
@@ -34,6 +35,29 @@ def test_a_tight_brief_has_no_problems():
         files_to_touch=["game/scripts/_demo_probe.gd"],
         out_of_scope="Do not change player.gd.",
     )
+
+
+def test_a_play_note_may_also_touch_the_paired_scene():
+    files = files_for_attempt(["game/scripts/forest.gd"], revising=True)
+    assert files == ["game/scripts/forest.gd", "game/scenes/forest.tscn"]
+    assert files_for_attempt(["game/scripts/forest.gd"], revising=False) == [
+        "game/scripts/forest.gd"
+    ]
+    assert files_for_attempt(["game/scripts/_demo_probe.gd"], revising=True) == [
+        "game/scripts/_demo_probe.gd"
+    ]
+
+
+def test_a_brief_may_name_the_paired_scene_during_a_revision():
+    allowed = files_for_attempt(["game/scripts/forest.gd"], revising=True)
+    brief = (
+        "FILES: game/scripts/forest.gd game/scenes/forest.tscn\n"
+        "MUST: stand the player just inside the north exit\n"
+        "MUST NOT: change any other scene\n"
+        "VERIFY: check_scene res://scenes/forest.tscn\n"
+        "NOTES: copy the existing return\n"
+    )
+    assert not brief_problems(brief, allowed)
 
 
 def test_too_many_files_is_rejected():

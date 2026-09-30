@@ -472,7 +472,19 @@ class Store:
     # -- summary -----------------------------------------------------------
 
     def summary(self) -> str:
-        lines = [f"Goal: {self.goal or '(not set)'}"]
+        lines: list[str] = []
+        statement = self.data.get("statement") or {}
+        outcomes = statement.get("outcomes") or []
+        if statement.get("status") == "signed" and outcomes:
+            titles = "; ".join(
+                str(item.get("title") or "") for item in outcomes if item.get("title")
+            )
+            if titles:
+                lines.append(f"Signed statement: {titles}")
+                lines.append(
+                    "That statement may already be built. Read Places before planning it again."
+                )
+        lines.append(f"Goal: {self.goal or '(not set)'}")
         counts: dict[str, int] = {}
         for task in self.data["tasks"]:
             counts[task["status"]] = counts.get(task["status"], 0) + 1

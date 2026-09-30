@@ -615,8 +615,7 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     print(f"  git                 {'found' if shutil.which('git') else 'NOT FOUND'}")
     print(f"  offline mode        {'ON (no API calls, no cost)' if config.OFFLINE else 'off'}")
-    print(f"  cheap model         {config.CHEAP_MODEL}")
-    print(f"  strong model        {config.STRONG_MODEL}")
+    print(f"  model               {config.STRONG_MODEL} (every role)")
 
     if not config.OFFLINE:
         keys = {
@@ -652,7 +651,7 @@ def _verify_openai_models() -> bool:
     Model names change often, and a wrong one fails with a confusing error part
     way through a run. Listing models is free, so check up front.
     """
-    wanted = {m for m in (config.CHEAP_MODEL, config.STRONG_MODEL) if "/" not in m}
+    wanted = {spec.model for spec in config.AGENTS.values() if "/" not in spec.model}
     if not wanted:
         return True
 
@@ -675,7 +674,7 @@ def _verify_openai_models() -> bool:
     )
     if suggestions:
         print(f"                      try one of: {', '.join(suggestions[:8])}")
-    print("                      set STUDIO_CHEAP_MODEL / STUDIO_STRONG_MODEL")
+    print("                      set STUDIO_STRONG_MODEL")
     return False
 
 

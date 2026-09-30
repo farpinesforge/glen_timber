@@ -192,9 +192,10 @@ would otherwise be hard.
   beyond what's in the state file.
 - **Retry forever.** A dropped connection is retried a few times, then the
   task parks as `needs_revision` so you can `./studio.sh run` again.
-- **Auto-escalate to a stronger model.** Escalation is a decision you make by
-  changing config, not something the studio does on its own — that's how
-  runaway bills happen.
+- **Switch models in the middle of a task.** The Programmer and QA use the
+  strong model. The cheap model shipped scenes that could not be played.
+  The budget caps still stop a run. The studio does not escalate further
+  on its own.
 
 Each of these is a deliberate omission, not an oversight. Add them when you
 actually feel the absence.

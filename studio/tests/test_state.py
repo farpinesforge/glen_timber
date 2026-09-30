@@ -195,6 +195,24 @@ def test_cancel_drops_an_in_flight_task_from_the_queue(store):
         store.cancel_task(finished["id"])
 
 
+def test_a_signed_statement_is_labelled_as_maybe_already_built(store):
+    store.set_goal("add a forest south of town")
+    store.set_statement(
+        [
+            {
+                "title": "Village south exit reaches forest",
+                "done_when": "The south trigger loads the forest.",
+                "out_of_scope": "Props.",
+            }
+        ],
+        status="signed",
+    )
+    text = store.summary()
+    assert "Signed statement: Village south exit reaches forest" in text
+    assert "may already be built" in text
+    assert "Goal: add a forest south of town" in text
+
+
 def test_spend_accumulates_per_task_and_per_day(store):
     store.record_spend("T001", 0.01)
     store.record_spend("T001", 0.02)

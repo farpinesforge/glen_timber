@@ -136,7 +136,7 @@ AGENTS: dict[str, AgentSpec] = {
     "slicer": AgentSpec(
         name="slicer",
         title="Slicer",
-        # Cuts a signed statement into Luna-sized tasks. This role decides the
+        # Cuts a signed statement into short tasks. This role decides the
         # shape of every task and how each one gets verified. On the cheap
         # model it twice asked the boot check to prove a scene the boot check
         # never loads. Terra. Twelve turns: the last real plan spent the first
@@ -173,11 +173,12 @@ AGENTS: dict[str, AgentSpec] = {
     "programmer": AgentSpec(
         name="programmer",
         title="Programmer",
-        # High-volume edits. Luna. Do not point this at Terra.
+        # Writes the game. The cheap model shipped scenes the owner could not
+        # play. Terra, same budget caps. Do not point this back at Luna.
         # A task may touch two files. Read both, edit both, check, fix once,
         # check again, report: eight. Six had no margin, and the first real
         # two-file task ran out of turns doing exactly what its brief said.
-        model=CHEAP_MODEL,
+        model=STRONG_MODEL,
         prompt_file="programmer.md",
         tools=[
             "read_file",
@@ -198,7 +199,8 @@ AGENTS: dict[str, AgentSpec] = {
     "qa_tester": AgentSpec(
         name="qa_tester",
         title="QA Tester",
-        model=CHEAP_MODEL,
+        # Checks the diff. Luna approved work that rendered as an empty screen.
+        model=STRONG_MODEL,
         prompt_file="qa_tester.md",
         tools=[
             "read_file",

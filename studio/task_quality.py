@@ -1,13 +1,14 @@
 """Hard checks on tasks the Slicer creates.
 
-A cheap model (Luna) can do one small, named change. These checks reject a
-brief that would make the Programmer churn. Store.add_task itself is not
-gated — only create_task and approve-plan are.
+One pass can do one small, named change. These checks reject a brief that
+would make the Programmer churn. Store.add_task itself is not gated — only
+create_task and approve-plan are.
 """
 
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from studio import config
 
@@ -148,7 +149,7 @@ def _section(text: str, name: str, until: tuple[str, ...]) -> str:
 
 
 def brief_problems(brief: str, files_to_touch: list[str]) -> list[str]:
-    """A brief the weak model can finish in its turns, or nothing.
+    """A brief that fits in the Programmer's turns, or nothing.
 
     Task size is enforced when the Slicer creates a task. Nothing enforced the
     Lead's brief, and the first real two-file task died there: the brief named
@@ -209,6 +210,41 @@ def unknown_colours(*parts: str) -> list[str]:
             if lowered not in allowed and lowered not in found:
                 found.append(lowered)
     return found
+
+
+def paired_scene_or_script(path: str) -> str | None:
+    """The scene for a script, or the script for a scene, when that file exists.
+
+    Owner feedback names what they saw. The task often owns only the script,
+    or only the scene. The other half of that pair is the same place.
+    """
+    raw = path.strip()
+    if not raw.startswith("game/"):
+        return None
+    file = Path(raw)
+    if file.suffix == ".gd" and file.parent.as_posix().endswith("scripts"):
+        other = Path("game/scenes") / f"{file.stem}.tscn"
+    elif file.suffix == ".tscn" and file.parent.as_posix().endswith("scenes"):
+        other = Path("game/scripts") / f"{file.stem}.gd"
+    else:
+        return None
+    if (config.REPO_ROOT / other).is_file():
+        return other.as_posix()
+    return None
+
+
+def files_for_attempt(files_to_touch: list[str], *, revising: bool) -> list[str]:
+    """Files a pass may change. A play note may also touch the paired scene or script."""
+    files = [path.strip() for path in files_to_touch if str(path).strip()]
+    if not revising:
+        return files
+    seen = set(files)
+    for path in list(files):
+        pair = paired_scene_or_script(path)
+        if pair and pair not in seen:
+            files.append(pair)
+            seen.add(pair)
+    return files
 
 
 def same_files_as_open_task(tasks: list[dict], files_to_touch: list[str]) -> str:
@@ -282,7 +318,7 @@ def task_problems(
         issues.append("Name the files this task may change (files_to_touch).")
     elif len(files) > MAX_FILES:
         issues.append(
-            f"At most {MAX_FILES} files. A Luna pass cannot take a whole feature; split it."
+            f"At most {MAX_FILES} files. One pass cannot take a whole feature; split it."
         )
     if not (out_of_scope or "").strip():
         issues.append("Say what this task must not do (out_of_scope).")

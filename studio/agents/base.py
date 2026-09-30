@@ -17,6 +17,7 @@ from studio.budget import BudgetGuard
 from studio.state import Store
 from studio.tools import get_tools, run_tool
 from studio.tools.registry import ToolContext
+from studio.world import world_brief
 
 PROMPT_DIR = Path(__file__).resolve().parent.parent / "prompts"
 
@@ -80,6 +81,7 @@ class Agent:
         base = load_prompt(self.spec.prompt_file)
         context = [
             base,
+            "\n" + world_brief(),
             "\n## Current project state\n",
             self.store.summary(),
         ]

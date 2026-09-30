@@ -17,6 +17,29 @@ def test_shared_context_describes_the_game_that_exists():
     assert "player_facing.png" in text
     assert "Placeholder art only" not in text
     assert "Recently answered questions" in text or "settled" in text.lower()
+    assert "Places that exist now" in text
+    assert "SceneFade" in text
+    assert "Camera2D" in text
+    assert "a few pixels" in text
+    assert "docs/decisions.md" in text
+
+
+def test_the_programmer_and_qa_use_the_strong_model():
+    assert config.AGENTS["programmer"].model == config.STRONG_MODEL
+    assert config.AGENTS["qa_tester"].model == config.STRONG_MODEL
+
+
+def test_every_role_sees_the_places_that_exist(store):
+    from studio.agents.base import Agent
+    from studio.budget import BudgetGuard
+
+    agent = Agent(config.AGENTS["director"], store, BudgetGuard(store), verbose=False)
+    text = agent.system_prompt(None)
+    assert "Places that exist now" in text
+    assert "forest" in text
+    assert "village_green" in text
+    assert "leaves toward" in text
+    assert "unwired HouseDoorWest" in text
 
 
 def test_every_role_prompt_includes_the_bible():

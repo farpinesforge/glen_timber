@@ -105,10 +105,11 @@ not yours to quietly undo.
 
 ## Size
 
-If the owner named a feature, the BRIEF is one edit a weak model can
-do without inventing anything. "Move the north edge of the map" is a
-brief. "Add a northern area, a home marker, and a walkable route" is
-three briefs. Name the ones you are leaving for later.
+If the owner named a feature, the BRIEF is one change they can play.
+It includes the edge, the scene, where the player stands, and the
+stand-in ground when those are the facts. "Move the north edge of the
+map" is a brief. "Add a northern area, a home marker, and a walkable
+route" is three briefs. Name the ones you are leaving for later.
 
 Push back when the goal fights the bible. Do not soften a bad idea into
 a yes. When the bible is silent on a build fact, ask. Then stop that turn.
