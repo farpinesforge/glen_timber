@@ -98,7 +98,7 @@ func test_grid_is_sixteen_pixel_cells() -> void:
 
 func test_scripted_walls_are_only_the_map_edge() -> void:
 	var village = _village()
-	assert_eq(village.collider_rects().size(), 4, "buildings are tiles, not extra rects")
+	assert_eq(village.collider_rects().size(), 5, "buildings are tiles; the north wall has a gap for the green")
 
 
 func test_first_pass_blocks_sampled_water() -> void:

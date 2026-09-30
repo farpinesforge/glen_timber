@@ -306,6 +306,12 @@ func test_every_exit_trigger_can_actually_detect_the_player() -> void:
 		"res://scenes/cabin.tscn",
 		"res://scenes/cabin_interior.tscn",
 		"res://scenes/river.tscn",
+		"res://scenes/village_green.tscn",
+		"res://scenes/inn.tscn",
+		"res://scenes/overlook.tscn",
+		"res://scenes/meadow.tscn",
+		"res://scenes/glade.tscn",
+		"res://scenes/lakeside.tscn",
 	]:
 		var packed: PackedScene = load(path)
 		assert_true(packed != null, "%s loads" % path)

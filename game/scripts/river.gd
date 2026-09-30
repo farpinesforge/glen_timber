@@ -6,13 +6,19 @@ extends Node2D
 
 
 const FOREST_SCENE := "res://scenes/forest.tscn"
+const LAKESIDE_SCENE := "res://scenes/lakeside.tscn"
+const LAKESIDE_RETURN := Vector2(860, 206)
+
+static var return_spawn := Vector2.ZERO
 
 var _leaving: bool = false
 
 
 func _ready() -> void:
 	_lock_camera()
+	_apply_return_spawn()
 	$LeftExitTrigger.body_entered.connect(_on_left_exit_body_entered)
+	$RightExitTrigger.body_entered.connect(_on_right_exit_body_entered)
 
 
 func _process(delta: float) -> void:
@@ -39,6 +45,13 @@ func _lock_camera() -> void:
 	cam.make_current()
 
 
+func _apply_return_spawn() -> void:
+	if return_spawn == Vector2.ZERO:
+		return
+	$Player.position = return_spawn
+	return_spawn = Vector2.ZERO
+
+
 func _on_left_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
@@ -46,3 +59,10 @@ func _on_left_exit_body_entered(body: Node2D) -> void:
 	var forest: Script = load("res://scripts/forest.gd")
 	forest.return_spawn = forest.RIVER_RETURN
 	get_tree().call_deferred("change_scene_to_file", FOREST_SCENE)
+
+
+func _on_right_exit_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	get_tree().call_deferred("change_scene_to_file", LAKESIDE_SCENE)

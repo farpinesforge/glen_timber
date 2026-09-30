@@ -4,13 +4,15 @@ extends Node2D
 ## The dirt path wanders, with two forks to the left and one to the right.
 ## Grass is walkable only on those patches. The rest is solid woods.
 ## The north gold bar returns to the village. The upper-left fork enters the cabin.
-## The right fork enters the river. Coming back uses return_spawn, because a
-## scene change otherwise always drops the player on the village-side spawn.
+## The right fork enters the river. The south path enters the meadow. The
+## lower-left fork enters the chapel glade. Coming back uses return_spawn.
 
 
 const TILE := 16
 const CABIN_RETURN := Vector2(150, 220)
 const RIVER_RETURN := Vector2(760, 370)
+const MEADOW_RETURN := Vector2(365, 900)
+const GLADE_RETURN := Vector2(160, 820)
 
 static var return_spawn := Vector2.ZERO
 
@@ -24,6 +26,8 @@ func _ready() -> void:
 	$NorthExitTrigger.body_entered.connect(_on_north_exit_body_entered)
 	$CabinExitTrigger.body_entered.connect(_on_cabin_exit_body_entered)
 	$RiverExitTrigger.body_entered.connect(_on_river_exit_body_entered)
+	$MeadowExitTrigger.body_entered.connect(_on_meadow_exit_body_entered)
+	$GladeExitTrigger.body_entered.connect(_on_glade_exit_body_entered)
 
 
 func _lock_camera() -> void:
@@ -62,6 +66,20 @@ func _on_river_exit_body_entered(body: Node2D) -> void:
 		return
 	_leaving = true
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/river.tscn")
+
+
+func _on_meadow_exit_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/meadow.tscn")
+
+
+func _on_glade_exit_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/glade.tscn")
 
 
 func path_rects() -> Array[Rect2]:

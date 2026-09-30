@@ -9,6 +9,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_south_exit"]
 size = Vector2(160, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_north_exit"]
+size = Vector2(160, 32)
+
 [node name="Village" type="Node2D" unique_id=1854860786]
 script = ExtResource("1_village")
 
@@ -55,6 +58,24 @@ monitoring = true
 shape = SubResource("RectangleShape2D_south_exit")
 
 [node name="Visible" type="ColorRect" parent="SouthExitTrigger"]
+z_index = 2
+offset_left = -80.0
+offset_top = -16.0
+offset_right = 80.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
+
+[node name="NorthExitTrigger" type="Area2D" parent="."]
+position = Vector2(512, -192)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NorthExitTrigger"]
+shape = SubResource("RectangleShape2D_north_exit")
+
+[node name="Visible" type="ColorRect" parent="NorthExitTrigger"]
 z_index = 2
 offset_left = -80.0
 offset_top = -16.0

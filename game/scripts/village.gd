@@ -15,6 +15,9 @@ const GRID := Vector2i(64, 36)
 const WALL := 16.0
 const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
+const GREEN_RETURN := Vector2(512, -140)
+
+static var return_spawn := Vector2.ZERO
 
 @export var show_collision_paint: bool = false
 var _leaving: bool = false
@@ -24,9 +27,18 @@ func _ready() -> void:
 	_lock_camera()
 	_build_bounds()
 	_hide_collision_paint()
+	_apply_return_spawn()
 	$SouthExitTrigger.body_entered.connect(_on_south_exit_body_entered)
+	$NorthExitTrigger.body_entered.connect(_on_north_exit_body_entered)
 	var view := get_viewport().get_visible_rect().size
 	print("Village v1. WASD or stick to walk. View %dx%d (design 640x360)." % [int(view.x), int(view.y)])
+
+
+func _apply_return_spawn() -> void:
+	if return_spawn == Vector2.ZERO:
+		return
+	$Player.position = return_spawn
+	return_spawn = Vector2.ZERO
 
 
 func _on_south_exit_body_entered(body: Node2D) -> void:
@@ -35,6 +47,13 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 	_leaving = true
 	# Freeing the player inside body_entered removes a physics body mid-callback.
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/forest.tscn")
+
+
+func _on_north_exit_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/village_green.tscn")
 
 
 func camera_limits() -> Rect2:
@@ -66,10 +85,14 @@ func northern_route_is_walkable() -> bool:
 
 func collider_rects() -> Array[Rect2]:
 	## Map-edge walls only. Buildings, water, and fences live on CollisionTiles.
+	## The north wall leaves a gap on NORTHERN_ROUTE so the green is reachable.
+	var gate_left := NORTHERN_ROUTE.position.x
+	var gate_right := NORTHERN_ROUTE.end.x
 	return [
 		Rect2(MAP_ORIGIN.x - WALL, MAP_ORIGIN.y, WALL, MAP.y),
 		Rect2(MAP_ORIGIN.x + MAP.x, MAP_ORIGIN.y, WALL, MAP.y),
-		Rect2(MAP_ORIGIN.x, MAP_ORIGIN.y - WALL, MAP.x, WALL),
+		Rect2(MAP_ORIGIN.x, MAP_ORIGIN.y - WALL, gate_left - MAP_ORIGIN.x, WALL),
+		Rect2(gate_right, MAP_ORIGIN.y - WALL, MAP_ORIGIN.x + MAP.x - gate_right, WALL),
 		Rect2(MAP_ORIGIN.x, MAP_ORIGIN.y + MAP.y, MAP.x, WALL),
 	]
 

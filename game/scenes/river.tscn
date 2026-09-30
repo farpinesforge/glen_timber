@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/river.gd" id="1_river"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
@@ -18,8 +18,11 @@ size = Vector2(960, 16)
 [sub_resource type="RectangleShape2D" id="WallBottomShape"]
 size = Vector2(960, 16)
 
-[sub_resource type="RectangleShape2D" id="WallRightShape"]
-size = Vector2(16, 360)
+[sub_resource type="RectangleShape2D" id="WallRightUpperShape"]
+size = Vector2(16, 160)
+
+[sub_resource type="RectangleShape2D" id="WallRightLowerShape"]
+size = Vector2(16, 128)
 
 [sub_resource type="RectangleShape2D" id="WallLeftUpperShape"]
 size = Vector2(16, 160)
@@ -28,6 +31,9 @@ size = Vector2(16, 160)
 size = Vector2(16, 128)
 
 [sub_resource type="RectangleShape2D" id="LeftExitShape"]
+size = Vector2(32, 72)
+
+[sub_resource type="RectangleShape2D" id="RightExitShape"]
 size = Vector2(32, 72)
 
 [node name="River" type="Node2D"]
@@ -157,13 +163,21 @@ collision_mask = 0
 position = Vector2(480, 352)
 shape = SubResource("WallBottomShape")
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRightUpper" type="StaticBody2D" parent="."]
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
-position = Vector2(952, 180)
-shape = SubResource("WallRightShape")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRightUpper"]
+position = Vector2(952, 80)
+shape = SubResource("WallRightUpperShape")
+
+[node name="WallRightLower" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRightLower"]
+position = Vector2(952, 296)
+shape = SubResource("WallRightLowerShape")
 
 [node name="WallLeftUpper" type="StaticBody2D" parent="."]
 collision_layer = 1
@@ -200,6 +214,24 @@ monitoring = true
 shape = SubResource("LeftExitShape")
 
 [node name="Visible" type="ColorRect" parent="LeftExitTrigger"]
+z_index = 2
+offset_left = -16.0
+offset_top = -36.0
+offset_right = 16.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
+
+[node name="RightExitTrigger" type="Area2D" parent="."]
+position = Vector2(944, 206)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightExitTrigger"]
+shape = SubResource("RightExitShape")
+
+[node name="Visible" type="ColorRect" parent="RightExitTrigger"]
 z_index = 2
 offset_left = -16.0
 offset_top = -36.0

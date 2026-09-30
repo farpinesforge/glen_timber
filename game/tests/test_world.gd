@@ -1,0 +1,203 @@
+extends "res://tests/case.gd"
+
+## New countryside places: the green, inn, overlook, meadow, glade, and lakeside.
+
+
+func test_the_village_north_enters_the_green() -> void:
+	var village := await in_tree(load("res://scenes/village.tscn"))
+	if village == null:
+		assert_true(false, "village scene loaded")
+		return
+	var player := village.get_node_or_null("Player")
+	var trigger := village.get_node_or_null("NorthExitTrigger")
+	assert_true(player != null and trigger != null, "the village has a north exit")
+	if player == null or trigger == null:
+		village.queue_free()
+		return
+	player.position = trigger.position
+	await physics_frames(2)
+	assert_true(village._leaving, "walking north of the village starts the green")
+	village.queue_free()
+
+
+func test_the_green_is_a_square_with_an_inn_and_returns_south() -> void:
+	var packed: PackedScene = load("res://scenes/village_green.tscn")
+	var green := packed.instantiate()
+	assert_eq(green.get_meta("area_size"), Vector2(960, 360), "the green is 1.5 viewports wide")
+	assert_true(green.get_node_or_null("Inn") != null, "the square has an inn")
+	assert_true(green.get_node_or_null("Stables") != null, "the square has stables")
+	assert_true(green.get_node_or_null("Well") != null, "the square has a well")
+	green.free()
+
+	var live := await in_tree(load("res://scenes/village_green.tscn"))
+	if live == null:
+		assert_true(false, "green loaded")
+		return
+	var player := live.get_node("Player")
+	var trigger := live.get_node("SouthExitTrigger")
+	player.position = trigger.position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking south of the green starts the return")
+	var village_script: Script = load("res://scripts/village.gd")
+	assert_eq(village_script.return_spawn, village_script.GREEN_RETURN, "the return stands in the northern village")
+	live.queue_free()
+
+	var village := await in_tree(load("res://scenes/village.tscn"))
+	if village == null:
+		assert_true(false, "village loaded for the return")
+		return
+	var back: Vector2 = village.get_node("Player").position
+	assert_eq(back, village_script.GREEN_RETURN, "the village drops the player on the north route")
+	assert_true(back.distance_to(village.get_node("NorthExitTrigger").position) > 40.0, "the return does not stand on the north gate")
+	village.queue_free()
+
+
+func test_the_inn_door_and_overlook_leave_the_green() -> void:
+	var green := await in_tree(load("res://scenes/village_green.tscn"))
+	if green == null:
+		assert_true(false, "green loaded")
+		return
+	green.get_node("Player").position = green.get_node("DoorExitTrigger").position
+	await physics_frames(2)
+	assert_true(green._leaving, "walking into the inn door starts the interior")
+	green.queue_free()
+
+	var again := await in_tree(load("res://scenes/village_green.tscn"))
+	if again == null:
+		assert_true(false, "green loaded for the overlook")
+		return
+	again.get_node("Player").position = again.get_node("NorthExitTrigger").position
+	await physics_frames(2)
+	assert_true(again._leaving, "walking north of the green starts the overlook")
+	again.queue_free()
+
+
+func test_the_inn_is_one_screen_and_the_door_returns() -> void:
+	var packed: PackedScene = load("res://scenes/inn.tscn")
+	var inn := packed.instantiate()
+	assert_eq(inn.get_meta("area_size"), Vector2(640, 360), "the inn is one design screen")
+	assert_true(inn.find_child("Camera2D", true, false) == null, "the inn does not scroll")
+	inn.free()
+
+	var live := await in_tree(load("res://scenes/inn.tscn"))
+	if live == null:
+		assert_true(false, "inn loaded")
+		return
+	live.get_node("Player").position = live.get_node("DoorExitTrigger").position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking out the inn door starts the return")
+	var green_script: Script = load("res://scripts/village_green.gd")
+	assert_eq(green_script.return_spawn, green_script.INN_DOOR_RETURN, "the return stands outside the inn")
+	live.queue_free()
+
+
+func test_the_overlook_is_one_screen_and_returns_to_the_green() -> void:
+	var packed: PackedScene = load("res://scenes/overlook.tscn")
+	var overlook := packed.instantiate()
+	assert_eq(overlook.get_meta("area_size"), Vector2(640, 360), "the overlook is one design screen")
+	assert_true(overlook.find_child("Camera2D", true, false) == null, "the overlook does not scroll")
+	assert_true(overlook.get_node_or_null("Sky") != null, "the overlook shows the sky")
+	overlook.free()
+
+	var live := await in_tree(load("res://scenes/overlook.tscn"))
+	if live == null:
+		assert_true(false, "overlook loaded")
+		return
+	live.get_node("Player").position = live.get_node("SouthExitTrigger").position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking south of the overlook starts the return")
+	var green_script: Script = load("res://scripts/village_green.gd")
+	assert_eq(green_script.return_spawn, green_script.OVERLOOK_RETURN, "the return stands at the north of the green")
+	live.queue_free()
+
+
+func test_the_forest_south_enters_the_meadow() -> void:
+	var forest := await in_tree(load("res://scenes/forest.tscn"))
+	if forest == null:
+		assert_true(false, "forest loaded")
+		return
+	forest.get_node("Player").position = forest.get_node("MeadowExitTrigger").position
+	await physics_frames(2)
+	assert_true(forest._leaving, "walking the south path starts the meadow")
+	forest.queue_free()
+
+
+func test_the_meadow_returns_to_the_forest_south() -> void:
+	var packed: PackedScene = load("res://scenes/meadow.tscn")
+	var meadow := packed.instantiate()
+	assert_eq(meadow.get_meta("area_size"), Vector2(960, 360), "the meadow is 1.5 viewports wide")
+	assert_true(meadow.get_node_or_null("FlowerA") != null, "the meadow has wildflowers")
+	meadow.free()
+
+	var live := await in_tree(load("res://scenes/meadow.tscn"))
+	if live == null:
+		assert_true(false, "meadow loaded")
+		return
+	live.get_node("Player").position = live.get_node("NorthExitTrigger").position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking north of the meadow starts the return")
+	var forest_script: Script = load("res://scripts/forest.gd")
+	assert_eq(forest_script.return_spawn, forest_script.MEADOW_RETURN, "the return lands on the south path")
+	live.queue_free()
+
+
+func test_the_forest_lower_left_enters_the_glade() -> void:
+	var forest := await in_tree(load("res://scenes/forest.tscn"))
+	if forest == null:
+		assert_true(false, "forest loaded")
+		return
+	forest.get_node("Player").position = forest.get_node("GladeExitTrigger").position
+	await physics_frames(2)
+	assert_true(forest._leaving, "walking the lower-left fork starts the glade")
+	forest.queue_free()
+
+
+func test_the_glade_has_a_chapel_and_returns_to_the_forest() -> void:
+	var packed: PackedScene = load("res://scenes/glade.tscn")
+	var glade := packed.instantiate()
+	assert_eq(glade.get_meta("area_size"), Vector2(640, 360), "the glade is one design screen")
+	assert_true(glade.get_node_or_null("Chapel") != null, "the glade has a stone chapel")
+	glade.free()
+
+	var live := await in_tree(load("res://scenes/glade.tscn"))
+	if live == null:
+		assert_true(false, "glade loaded")
+		return
+	live.get_node("Player").position = live.get_node("RightExitTrigger").position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking east of the glade starts the return")
+	var forest_script: Script = load("res://scripts/forest.gd")
+	assert_eq(forest_script.return_spawn, forest_script.GLADE_RETURN, "the return lands on the lower-left fork")
+	live.queue_free()
+
+
+func test_the_river_east_enters_the_lakeside() -> void:
+	var river := await in_tree(load("res://scenes/river.tscn"))
+	if river == null:
+		assert_true(false, "river loaded")
+		return
+	river.get_node("Player").position = river.get_node("RightExitTrigger").position
+	await physics_frames(2)
+	assert_true(river._leaving, "walking east of the river starts the lakeside")
+	river.queue_free()
+
+
+func test_the_lakeside_has_huts_and_returns_west() -> void:
+	var packed: PackedScene = load("res://scenes/lakeside.tscn")
+	var shore := packed.instantiate()
+	assert_eq(shore.get_meta("area_size"), Vector2(960, 360), "the lakeside is 1.5 viewports wide")
+	assert_true(shore.get_node_or_null("HutA") != null, "the shore has cabins")
+	assert_true(shore.get_node_or_null("Dock") != null, "the shore has a dock")
+	assert_true(shore.get_node_or_null("Lake") != null, "the shore has a lake")
+	shore.free()
+
+	var live := await in_tree(load("res://scenes/lakeside.tscn"))
+	if live == null:
+		assert_true(false, "lakeside loaded")
+		return
+	live.get_node("Player").position = live.get_node("LeftExitTrigger").position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking west of the lakeside starts the return")
+	var river_script: Script = load("res://scripts/river.gd")
+	assert_eq(river_script.return_spawn, river_script.LAKESIDE_RETURN, "the return lands on the east bank")
+	live.queue_free()
