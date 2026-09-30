@@ -82,6 +82,7 @@ func test_walking_into_the_north_exit_returns_to_the_village() -> void:
 	var village_script: Script = load("res://scripts/village.gd")
 	assert_eq(village_script.return_spawn, village_script.FOREST_RETURN, "the village spawn is just inside the south edge")
 	forest.queue_free()
+	await physics_frames(1)
 
 	var village := await in_tree(load("res://scenes/village.tscn"))
 	if village == null:

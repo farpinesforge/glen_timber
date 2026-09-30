@@ -7,6 +7,9 @@ extends Node2D
 ## Collision is the CollisionTiles TileMapLayer (16×16). Edit it in Godot:
 ## select CollisionTiles, stamp or right-click-erase the magenta tile, save.
 ## The paint is hidden while playing unless show_collision_paint is on.
+##
+## HouseDoorWest, HouseDoorCenter, and HouseDoorEast sit on the three
+## cottage doors in the painting. They are not wired to a scene yet.
 
 const MAP_ORIGIN := Vector2(0, -192)
 const MAP := Vector2(1024, 576)
@@ -16,7 +19,7 @@ const WALL := 16.0
 const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 const GREEN_RETURN := Vector2(512, -140)
-const FOREST_RETURN := Vector2(512, 330)
+const FOREST_RETURN := Vector2(454, 330)
 
 static var return_spawn := Vector2.ZERO
 

@@ -57,6 +57,27 @@ func test_farmer_home_marker_is_in_northern_area() -> void:
 	village.queue_free()
 
 
+func test_cottage_doors_are_marked_and_not_wired() -> void:
+	var village := await _scene_in_tree()
+	if village == null:
+		return
+	var tiles: TileMapLayer = village.get_node("CollisionTiles")
+	var doors := ["HouseDoorWest", "HouseDoorCenter", "HouseDoorEast"]
+	for door_name in doors:
+		var door := village.get_node_or_null(door_name) as Area2D
+		assert_true(door != null, "%s is on the village" % door_name)
+		if door == null:
+			continue
+		assert_eq(door.body_entered.get_connections().size(), 0, "%s is not wired yet" % door_name)
+		var visible := door.get_node("Visible") as ColorRect
+		assert_eq(visible.color, Color(0.878431, 0.764706, 0.415686, 1), "%s is the gold test colour" % door_name)
+		var shape := door.get_node("CollisionShape2D").shape as RectangleShape2D
+		var feet := door.position + Vector2(0, shape.size.y * 0.5 - 4.0)
+		var cell := Vector2i(int(feet.x / 16.0), int(feet.y / 16.0))
+		assert_eq(tiles.get_cell_source_id(cell), -1, "%s reaches the path in front of the door" % door_name)
+	village.queue_free()
+
+
 func test_northern_route_is_walkable() -> void:
 	var village := await _scene_in_tree()
 	if village == null:
