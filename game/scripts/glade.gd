@@ -19,4 +19,4 @@ func _on_right_exit_body_entered(body: Node2D) -> void:
 	_leaving = true
 	var forest: Script = load("res://scripts/forest.gd")
 	forest.return_spawn = forest.GLADE_RETURN
-	get_tree().call_deferred("change_scene_to_file", FOREST_SCENE)
+	SceneFade.change_to(FOREST_SCENE)

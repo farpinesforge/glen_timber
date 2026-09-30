@@ -51,35 +51,37 @@ func _on_north_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/village.tscn")
+	var village: Script = load("res://scripts/village.gd")
+	village.return_spawn = village.FOREST_RETURN
+	SceneFade.change_to("res://scenes/village.tscn")
 
 
 func _on_cabin_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/cabin.tscn")
+	SceneFade.change_to("res://scenes/cabin.tscn")
 
 
 func _on_river_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/river.tscn")
+	SceneFade.change_to("res://scenes/river.tscn")
 
 
 func _on_meadow_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/meadow.tscn")
+	SceneFade.change_to("res://scenes/meadow.tscn")
 
 
 func _on_glade_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/glade.tscn")
+	SceneFade.change_to("res://scenes/glade.tscn")
 
 
 func path_rects() -> Array[Rect2]:

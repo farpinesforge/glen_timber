@@ -32,6 +32,15 @@ func test_releasing_touch_returns_to_idle() -> void:
 	assert_eq(source.get_move_vector(), Vector2.ZERO, "released joystick means idle")
 
 
+func test_blocked_input_is_ignored() -> void:
+	var source = _make_source()
+	source.set_touch_vector(Vector2(1, 0))
+	source.set_touch_attack(true)
+	source.set_blocked(true)
+	assert_eq(source.get_move_vector(), Vector2.ZERO, "a fade ignores the stick")
+	assert_false(source.is_attack_just_pressed(), "a fade ignores the attack button")
+
+
 func test_touch_attack_fires_once_per_press() -> void:
 	var source = _make_source()
 	source.set_touch_attack(true)

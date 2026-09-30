@@ -16,6 +16,7 @@ const WALL := 16.0
 const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 const GREEN_RETURN := Vector2(512, -140)
+const FOREST_RETURN := Vector2(512, 330)
 
 static var return_spawn := Vector2.ZERO
 
@@ -46,14 +47,14 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 		return
 	_leaving = true
 	# Freeing the player inside body_entered removes a physics body mid-callback.
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/forest.tscn")
+	SceneFade.change_to("res://scenes/forest.tscn")
 
 
 func _on_north_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/village_green.tscn")
+	SceneFade.change_to("res://scenes/village_green.tscn")
 
 
 func camera_limits() -> Rect2:

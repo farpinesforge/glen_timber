@@ -19,4 +19,4 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 	_leaving = true
 	var green: Script = load("res://scripts/village_green.gd")
 	green.return_spawn = green.OVERLOOK_RETURN
-	get_tree().call_deferred("change_scene_to_file", GREEN_SCENE)
+	SceneFade.change_to(GREEN_SCENE)

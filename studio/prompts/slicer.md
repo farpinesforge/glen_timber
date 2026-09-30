@@ -49,11 +49,11 @@ onto a trigger, and leave by walking onto another. Cut it in this order:
    `scripts/<name>.gd`). Include the player, a camera under the player,
    `metadata/area_size`, and the return trigger already wired:
    `Area2D`, `collision_mask = 2`, a `Visible` `ColorRect` `#e0c36a`, and
-   `call_deferred` to change scene. `how_to_verify` is
+   `SceneFade.change_to` to change scene. `how_to_verify` is
    `check_scene res://scenes/<name>.tscn`. Do not leave the return unwired
    for a later task. `run_godot_check` never loads this scene, so it cannot
    be the proof.
-2. The exit in the place they leave, same trigger rules, deferred change
+2. The exit in the place they leave, same trigger rules, `SceneFade.change_to`
    to the new scene. That scene and its script.
 3. A test that walks the player onto the exit and asserts the leave starts.
    `how_to_verify` is `run_tests`.

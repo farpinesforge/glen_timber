@@ -19,4 +19,4 @@ func _on_door_exit_body_entered(body: Node2D) -> void:
 	_leaving = true
 	var yard: Script = load("res://scripts/cabin.gd")
 	yard.return_spawn = yard.DOOR_RETURN
-	get_tree().call_deferred("change_scene_to_file", YARD_SCENE)
+	SceneFade.change_to(YARD_SCENE)

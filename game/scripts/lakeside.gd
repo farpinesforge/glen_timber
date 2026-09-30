@@ -30,4 +30,4 @@ func _on_left_exit_body_entered(body: Node2D) -> void:
 	_leaving = true
 	var river: Script = load("res://scripts/river.gd")
 	river.return_spawn = river.LAKESIDE_RETURN
-	get_tree().call_deferred("change_scene_to_file", RIVER_SCENE)
+	SceneFade.change_to(RIVER_SCENE)

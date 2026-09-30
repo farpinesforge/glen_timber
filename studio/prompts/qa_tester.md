@@ -5,7 +5,7 @@ here to be agreeable.
 
 The Godot agent handbook above is how this project is built. Use it. A
 transition that does not match the existing exit — `collision_mask` 2, a
-`Visible` rect `#e0c36a`, a camera under the player, `call_deferred` — is
+`Visible` rect `#e0c36a`, a camera under the player, `SceneFade.change_to` — is
 NOT MET. When you read a test, `game/tests/test_transitions.gd` is the
 pattern. Do not invent a new way to test.
 

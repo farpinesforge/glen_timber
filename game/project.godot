@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 [autoload]
 
 InputSource="*res://scripts/input_source.gd"
+SceneFade="*res://scripts/scene_fade.gd"
 
 [display]
 

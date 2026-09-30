@@ -10,10 +10,23 @@ extends Node
 var _touch_vector: Vector2 = Vector2.ZERO
 var _touch_attack: bool = false
 var _touch_attack_consumed: bool = true
+var _blocked: bool = false
+
+
+## SceneFade sets this for the brief black fade. Held keys and the stick
+## both read as idle until the new scene has faded in.
+func set_blocked(blocked: bool) -> void:
+	_blocked = blocked
+	if blocked:
+		_touch_vector = Vector2.ZERO
+		_touch_attack = false
+		_touch_attack_consumed = true
 
 
 ## Normalised movement direction, or Vector2.ZERO when idle.
 func get_move_vector() -> Vector2:
+	if _blocked:
+		return Vector2.ZERO
 	if _touch_vector != Vector2.ZERO:
 		return _touch_vector.normalized()
 
@@ -26,6 +39,8 @@ func get_move_vector() -> Vector2:
 
 ## True on the frame the attack button is first pressed.
 func is_attack_just_pressed() -> bool:
+	if _blocked:
+		return false
 	if _touch_attack and not _touch_attack_consumed:
 		_touch_attack_consumed = true
 		return true

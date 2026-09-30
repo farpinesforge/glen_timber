@@ -27,6 +27,8 @@ func test_the_green_is_a_square_with_an_inn_and_returns_south() -> void:
 	assert_true(green.get_node_or_null("Inn") != null, "the square has an inn")
 	assert_true(green.get_node_or_null("Stables") != null, "the square has stables")
 	assert_true(green.get_node_or_null("Well") != null, "the square has a well")
+	var start: Vector2 = green.get_node("Player").position
+	assert_true(start.y > 240.0, "coming up from the village places the player near the bottom")
 	green.free()
 
 	var live := await in_tree(load("res://scenes/village_green.tscn"))
@@ -77,6 +79,9 @@ func test_the_inn_is_one_screen_and_the_door_returns() -> void:
 	var inn := packed.instantiate()
 	assert_eq(inn.get_meta("area_size"), Vector2(640, 360), "the inn is one design screen")
 	assert_true(inn.find_child("Camera2D", true, false) == null, "the inn does not scroll")
+	var start: Vector2 = inn.get_node("Player").position
+	assert_true(start.y > 240.0, "coming in the south door places the player near the bottom")
+	assert_true(start.distance_to(inn.get_node("DoorExitTrigger").position) > 40.0, "the player does not start on the door")
 	inn.free()
 
 	var live := await in_tree(load("res://scenes/inn.tscn"))
@@ -97,6 +102,9 @@ func test_the_overlook_is_one_screen_and_returns_to_the_green() -> void:
 	assert_eq(overlook.get_meta("area_size"), Vector2(640, 360), "the overlook is one design screen")
 	assert_true(overlook.find_child("Camera2D", true, false) == null, "the overlook does not scroll")
 	assert_true(overlook.get_node_or_null("Sky") != null, "the overlook shows the sky")
+	var start: Vector2 = overlook.get_node("Player").position
+	assert_true(start.y > 240.0, "coming up from the green places the player near the bottom")
+	assert_true(start.distance_to(overlook.get_node("SouthExitTrigger").position) > 40.0, "the player does not start on the south exit")
 	overlook.free()
 
 	var live := await in_tree(load("res://scenes/overlook.tscn"))

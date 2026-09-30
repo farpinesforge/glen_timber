@@ -150,10 +150,12 @@ only when the task explicitly says to.
 
 ### Changing scene
 
-Connect in `_ready()`, guard against re-entry, and **defer the actual
-change**. Calling `change_scene_to_file` directly inside `body_entered` frees
-a physics body in the middle of a physics callback, which Godot warns about
-and which can misbehave.
+Connect in `_ready()`, guard against re-entry, and hand the path to
+`SceneFade.change_to`. That autoload fades to black, swaps the scene, then
+fades back in (about half a second). It also tells `InputSource` to ignore
+movement and buttons until the fade-in finishes. Do not call
+`change_scene_to_file` from `body_entered`; that frees a physics body in the
+middle of a physics callback.
 
 ```gdscript
 var _leaving: bool = false
@@ -165,8 +167,11 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/forest.tscn")
+	SceneFade.change_to("res://scenes/forest.tscn")
 ```
+
+Headless test runs skip the fade and still defer the change, so a test that
+only checks `_leaving` does not wait on the picture.
 
 `change_scene_to_file` replaces the whole scene. Nothing carries over. Where
 the player lands is wherever that scene's `Player` node sits. Spawn points

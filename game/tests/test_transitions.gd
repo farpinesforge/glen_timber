@@ -79,7 +79,18 @@ func test_walking_into_the_north_exit_returns_to_the_village() -> void:
 	await physics_frames(2)
 
 	assert_true(forest._leaving, "walking onto the north trigger starts the return")
+	var village_script: Script = load("res://scripts/village.gd")
+	assert_eq(village_script.return_spawn, village_script.FOREST_RETURN, "the village spawn is just inside the south edge")
 	forest.queue_free()
+
+	var village := await in_tree(load("res://scenes/village.tscn"))
+	if village == null:
+		assert_true(false, "village scene loaded for the return")
+		return
+	var back: Vector2 = village.get_node("Player").position
+	assert_eq(back, village_script.FOREST_RETURN, "walking up from the forest lands near the south of the village")
+	assert_true(back.distance_to(village.get_node("SouthExitTrigger").position) > 40.0, "the return does not stand on the south exit")
+	village.queue_free()
 
 
 func test_the_upper_left_fork_enters_the_cabin() -> void:
@@ -113,7 +124,9 @@ func test_the_cabin_is_one_fixed_screen_and_the_right_side_returns() -> void:
 	assert_true(cabin.get_node_or_null("Lumber") != null, "the yard has a lumber pile")
 	assert_true(cabin.get_node_or_null("Assembly") != null, "the yard has a place to assemble lumber")
 	var start: Vector2 = cabin.get_node("Player").position
-	assert_true(start.x < 560.0, "the player does not start on the right-hand exit")
+	var door := cabin.get_node("RightExitTrigger")
+	assert_true(start.x > 480.0, "coming from the forest (west) places the player on the east side")
+	assert_true(start.distance_to(door.position) > 40.0, "the player does not start on the right-hand exit")
 	cabin.free()
 
 	var live := await in_tree(load("res://scenes/cabin.tscn"))
@@ -173,6 +186,9 @@ func test_the_interior_is_one_screen_and_the_door_returns_outside() -> void:
 	var inside := packed.instantiate()
 	assert_eq(inside.get_meta("area_size"), Vector2(640, 360), "the interior is one design screen")
 	assert_true(inside.find_child("Camera2D", true, false) == null, "the interior does not scroll")
+	var start: Vector2 = inside.get_node("Player").position
+	assert_true(start.y > 240.0, "coming in the south door places the player near the bottom")
+	assert_true(start.distance_to(inside.get_node("DoorExitTrigger").position) > 40.0, "the player does not start on the door")
 	inside.free()
 
 	var live := await in_tree(load("res://scenes/cabin_interior.tscn"))

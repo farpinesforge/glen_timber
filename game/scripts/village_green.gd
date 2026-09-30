@@ -47,18 +47,18 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 	_leaving = true
 	var village: Script = load("res://scripts/village.gd")
 	village.return_spawn = village.GREEN_RETURN
-	get_tree().call_deferred("change_scene_to_file", VILLAGE_SCENE)
+	SceneFade.change_to(VILLAGE_SCENE)
 
 
 func _on_north_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", OVERLOOK_SCENE)
+	SceneFade.change_to(OVERLOOK_SCENE)
 
 
 func _on_door_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	get_tree().call_deferred("change_scene_to_file", INN_SCENE)
+	SceneFade.change_to(INN_SCENE)
