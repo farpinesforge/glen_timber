@@ -133,7 +133,7 @@ shape = SubResource("WallBottomRightShape")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 z_index = 1
-position = Vector2(320, 270)
+position = Vector2(320, 318)
 
 [node name="DoorExitTrigger" type="Area2D" parent="."]
 position = Vector2(320, 340)

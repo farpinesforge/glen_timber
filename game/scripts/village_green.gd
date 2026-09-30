@@ -8,8 +8,8 @@ extends Node2D
 const VILLAGE_SCENE := "res://scenes/village.tscn"
 const INN_SCENE := "res://scenes/inn.tscn"
 const OVERLOOK_SCENE := "res://scenes/overlook.tscn"
-const INN_DOOR_RETURN := Vector2(200, 190)
-const OVERLOOK_RETURN := Vector2(480, 80)
+const INN_DOOR_RETURN := Vector2(146, 202)
+const OVERLOOK_RETURN := Vector2(480, 46)
 
 static var return_spawn := Vector2.ZERO
 

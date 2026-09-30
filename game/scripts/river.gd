@@ -7,7 +7,7 @@ extends Node2D
 
 const FOREST_SCENE := "res://scenes/forest.tscn"
 const LAKESIDE_SCENE := "res://scenes/lakeside.tscn"
-const LAKESIDE_RETURN := Vector2(860, 206)
+const LAKESIDE_RETURN := Vector2(916, 206)
 
 static var return_spawn := Vector2.ZERO
 

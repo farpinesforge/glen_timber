@@ -27,12 +27,25 @@ func _ready() -> void:
 func change_to(path: String) -> void:
 	if _busy:
 		return
+	_carry_player_facing()
 	if DisplayServer.get_name() == "headless":
-		get_tree().call_deferred("change_scene_to_file", path)
+		# Tests load the destination themselves. Swapping the scene here
+		# would consume return_spawn before that load.
 		return
 	_busy = true
 	InputSource.set_blocked(true)
 	_play(path)
+
+
+func _carry_player_facing() -> void:
+	var body := get_tree().get_first_node_in_group("player")
+	if body == null:
+		return
+	var direction: Vector2 = body.get("facing")
+	if direction == Vector2.ZERO:
+		return
+	var player_script: Script = load("res://scripts/player.gd")
+	player_script.carried_facing = direction
 
 
 func _play(path: String) -> void:

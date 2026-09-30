@@ -170,13 +170,19 @@ func _on_south_exit_body_entered(body: Node2D) -> void:
 	SceneFade.change_to("res://scenes/forest.tscn")
 ```
 
-Headless test runs skip the fade and still defer the change, so a test that
-only checks `_leaving` does not wait on the picture.
+Headless test runs skip the fade and the scene swap. Facing is still
+recorded. A test that only checks `_leaving` does not wait on the picture.
 
-`change_scene_to_file` replaces the whole scene. Nothing carries over. Where
-the player lands is wherever that scene's `Player` node sits. Spawn points
-tied to which entrance was used are **not built**; if a task needs the player
-to arrive somewhere specific, `ask_human` before inventing a system.
+`change_scene_to_file` replaces the whole scene. Facing is the exception:
+`SceneFade` copies the player's facing onto the next one, so walking up
+into a scene still faces up. Do not set facing in each exit.
+
+Where they land the first time is that scene's `Player` position, chosen
+for the entrance this scene is usually entered from. Coming back, the exit
+sets the destination script's `return_spawn` before `SceneFade.change_to`,
+and the destination applies it in `_ready`. Do not add a second spawn system.
+Stand a few pixels inside that doorway, close enough that the exit is still
+beside them, and not on the trigger itself.
 
 Check that the arriving player does not stand on the trigger that sends them
 back. Two areas whose spawns sit inside each other's exits bounce the player

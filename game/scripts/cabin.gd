@@ -8,7 +8,7 @@ extends Node2D
 
 const FOREST_SCENE := "res://scenes/forest.tscn"
 const INTERIOR_SCENE := "res://scenes/cabin_interior.tscn"
-const DOOR_RETURN := Vector2(180, 190)
+const DOOR_RETURN := Vector2(130, 194)
 
 static var return_spawn := Vector2.ZERO
 

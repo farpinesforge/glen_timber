@@ -16,6 +16,11 @@ const POSE_THREE_QUARTER_AWAY := 4
 @export var attack_damage: int = 1
 
 var facing: Vector2 = Vector2.DOWN
+## Set by SceneFade just before a scene change. The next player to enter
+## the tree takes it, so walking up into a room still faces up. Zero means
+## the scene's own default (down) — the game start, and any test that did
+## not come through a door.
+static var carried_facing: Vector2 = Vector2.ZERO
 var attacking: bool = false
 
 var _attack_time: float = 0.0
@@ -31,6 +36,9 @@ func _ready() -> void:
 	_sword_visual = $Sword/Visual
 	_sword.body_entered.connect(_on_sword_hit)
 	_end_attack()
+	if carried_facing != Vector2.ZERO:
+		facing = carried_facing
+		carried_facing = Vector2.ZERO
 	_apply_pose()
 
 

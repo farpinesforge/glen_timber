@@ -7,6 +7,54 @@ extends "res://tests/case.gd"
 ## script only proves the code is written, not that the collision matches.
 
 
+func test_entering_up_still_faces_up_near_the_bottom() -> void:
+	var player_script: Script = load("res://scripts/player.gd")
+	player_script.carried_facing = Vector2.ZERO
+	var village := await in_tree(load("res://scenes/village.tscn"))
+	if village == null:
+		assert_true(false, "village scene loaded")
+		return
+	var player: CharacterBody2D = village.get_node("Player")
+	player.facing = Vector2.UP
+	SceneFade.change_to("res://scenes/village_green.tscn")
+	assert_eq(player_script.carried_facing, Vector2.UP, "leaving upward is remembered")
+
+	var green_scene: PackedScene = load("res://scenes/village_green.tscn")
+	var green := green_scene.instantiate()
+	tree().root.add_child(green)
+	var arrived: CharacterBody2D = green.get_node("Player")
+	assert_eq(arrived.facing, Vector2.UP, "the green still faces up")
+	assert_eq(arrived.get_node("Body").frame, arrived.POSE_UP, "the sprite shows the back")
+	assert_true(arrived.position.y > 240.0, "walking up arrives near the bottom")
+	assert_eq(player_script.carried_facing, Vector2.ZERO, "the facing is used once")
+	player_script.carried_facing = Vector2.ZERO
+	village.queue_free()
+	green.queue_free()
+
+
+func test_entering_left_still_faces_left_on_the_east_side() -> void:
+	var player_script: Script = load("res://scripts/player.gd")
+	player_script.carried_facing = Vector2.ZERO
+	var forest := await in_tree(load("res://scenes/forest.tscn"))
+	if forest == null:
+		assert_true(false, "forest scene loaded")
+		return
+	var player: CharacterBody2D = forest.get_node("Player")
+	player.facing = Vector2.LEFT
+	SceneFade.change_to("res://scenes/cabin.tscn")
+
+	var cabin_scene: PackedScene = load("res://scenes/cabin.tscn")
+	var cabin := cabin_scene.instantiate()
+	tree().root.add_child(cabin)
+	var arrived: CharacterBody2D = cabin.get_node("Player")
+	assert_eq(arrived.facing, Vector2.LEFT, "the cabin still faces left")
+	assert_true(arrived.get_node("Body").flip_h, "left is a flip of the side pose")
+	assert_true(arrived.position.x > 480.0, "walking left arrives on the east side")
+	player_script.carried_facing = Vector2.ZERO
+	forest.queue_free()
+	cabin.queue_free()
+
+
 func test_walking_into_the_south_exit_leaves_the_village() -> void:
 	var village := await in_tree(load("res://scenes/village.tscn"))
 	if village == null:
@@ -34,7 +82,7 @@ func test_the_forest_is_a_tall_path_and_starts_by_the_way_back() -> void:
 	var size: Vector2 = forest.get_meta("area_size")
 	var player: Node2D = forest.get_node("Player")
 	assert_eq(size, Vector2(960, 1080), "the forest is 1.5 by 3 design screens")
-	assert_true(player.position.y < 200.0, "the player starts near the north edge, by the way back")
+	assert_true(player.position.y < 64.0, "the player starts just inside the north edge, by the way back")
 	assert_true(player.position.x > 432.0 and player.position.x < 544.0, "the player starts on the path")
 	var rects: Array[Rect2] = forest.path_rects()
 	var min_x := 9999.0
@@ -90,7 +138,7 @@ func test_walking_into_the_north_exit_returns_to_the_village() -> void:
 		return
 	var back: Vector2 = village.get_node("Player").position
 	assert_eq(back, village_script.FOREST_RETURN, "walking up from the forest lands near the south of the village")
-	assert_true(back.distance_to(village.get_node("SouthExitTrigger").position) > 40.0, "the return does not stand on the south exit")
+	assert_true(back.distance_to(village.get_node("SouthExitTrigger").position) < 40.0, "the return stands just inside the south exit")
 	village.queue_free()
 
 
@@ -127,7 +175,7 @@ func test_the_cabin_is_one_fixed_screen_and_the_right_side_returns() -> void:
 	var start: Vector2 = cabin.get_node("Player").position
 	var door := cabin.get_node("RightExitTrigger")
 	assert_true(start.x > 480.0, "coming from the forest (west) places the player on the east side")
-	assert_true(start.distance_to(door.position) > 40.0, "the player does not start on the right-hand exit")
+	assert_true(start.distance_to(door.position) < 40.0, "the player starts just inside the right-hand exit")
 	cabin.free()
 
 	var live := await in_tree(load("res://scenes/cabin.tscn"))
@@ -157,7 +205,7 @@ func test_the_cabin_is_one_fixed_screen_and_the_right_side_returns() -> void:
 		return
 	var back: Vector2 = forest.get_node("Player").position
 	assert_eq(back, forest_script.CABIN_RETURN, "the forest drops the player on the fork they left")
-	assert_true(back.distance_to(forest.get_node("CabinExitTrigger").position) > 40.0, "the return does not stand on the cabin door")
+	assert_true(back.distance_to(forest.get_node("CabinExitTrigger").position) < 40.0, "the return stands just inside the cabin fork")
 	forest.queue_free()
 
 
@@ -189,7 +237,7 @@ func test_the_interior_is_one_screen_and_the_door_returns_outside() -> void:
 	assert_true(inside.find_child("Camera2D", true, false) == null, "the interior does not scroll")
 	var start: Vector2 = inside.get_node("Player").position
 	assert_true(start.y > 240.0, "coming in the south door places the player near the bottom")
-	assert_true(start.distance_to(inside.get_node("DoorExitTrigger").position) > 40.0, "the player does not start on the door")
+	assert_true(start.distance_to(inside.get_node("DoorExitTrigger").position) < 40.0, "the player starts just inside the door")
 	inside.free()
 
 	var live := await in_tree(load("res://scenes/cabin_interior.tscn"))
@@ -219,7 +267,7 @@ func test_the_interior_is_one_screen_and_the_door_returns_outside() -> void:
 		return
 	var back: Vector2 = yard.get_node("Player").position
 	assert_eq(back, yard_script.DOOR_RETURN, "the yard drops the player outside the door")
-	assert_true(back.distance_to(yard.get_node("DoorExitTrigger").position) > 40.0, "the return does not stand in the doorway")
+	assert_true(back.distance_to(yard.get_node("DoorExitTrigger").position) < 40.0, "the return stands just outside the door")
 	yard.queue_free()
 
 
@@ -253,7 +301,7 @@ func test_the_river_is_a_wide_screen_and_the_left_side_returns() -> void:
 	assert_true(river.get_node_or_null("Channel") != null, "a river runs through the scene")
 	assert_true(river.get_node_or_null("Waterfall") != null, "a waterfall feeds the river")
 	var start: Vector2 = river.get_node("Player").position
-	assert_true(start.x > 48.0, "the player does not start on the left-hand exit")
+	assert_true(start.x > 32.0 and start.x < 64.0, "the player starts just inside the left-hand exit")
 	river.free()
 
 	var live := await in_tree(load("res://scenes/river.tscn"))
@@ -283,7 +331,7 @@ func test_the_river_is_a_wide_screen_and_the_left_side_returns() -> void:
 		return
 	var back: Vector2 = forest.get_node("Player").position
 	assert_eq(back, forest_script.RIVER_RETURN, "the forest drops the player on the fork they left")
-	assert_true(back.distance_to(forest.get_node("RiverExitTrigger").position) > 40.0, "the return does not stand on the river door")
+	assert_true(back.distance_to(forest.get_node("RiverExitTrigger").position) < 40.0, "the return stands just inside the river fork")
 	forest.queue_free()
 
 

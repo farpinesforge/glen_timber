@@ -187,7 +187,7 @@ shape = SubResource("WallTopRightShape")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 z_index = 1
-position = Vector2(460, 80)
+position = Vector2(460, 46)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(0, -24)

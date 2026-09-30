@@ -18,8 +18,8 @@ const GRID := Vector2i(64, 36)
 const WALL := 16.0
 const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
-const GREEN_RETURN := Vector2(512, -140)
-const FOREST_RETURN := Vector2(454, 330)
+const GREEN_RETURN := Vector2(512, -162)
+const FOREST_RETURN := Vector2(454, 362)
 
 static var return_spawn := Vector2.ZERO
 

@@ -9,10 +9,10 @@ extends Node2D
 
 
 const TILE := 16
-const CABIN_RETURN := Vector2(150, 220)
-const RIVER_RETURN := Vector2(760, 370)
-const MEADOW_RETURN := Vector2(365, 900)
-const GLADE_RETURN := Vector2(160, 820)
+const CABIN_RETURN := Vector2(128, 260)
+const RIVER_RETURN := Vector2(808, 410)
+const MEADOW_RETURN := Vector2(365, 922)
+const GLADE_RETURN := Vector2(132, 815)
 
 static var return_spawn := Vector2.ZERO
 
