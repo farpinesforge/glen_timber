@@ -23,6 +23,9 @@ const CREAM := Color("#f3ead4")
 const GRASS := Color("#7cb86a")
 
 const Keeper = preload("res://scripts/keeper.gd")
+const AXE_RUSTY := preload("res://assets/sprites/items/tools/axe_rusty.png")
+const STONES_TEX := preload("res://assets/sprites/items/materials/stones.png")
+const IRON_TEX := preload("res://assets/sprites/items/materials/iron.png")
 
 static var return_spawn := Vector2.ZERO
 
@@ -44,6 +47,7 @@ func _ready() -> void:
 	$RightExitTrigger.body_entered.connect(_on_right_exit_body_entered)
 	$DoorExitTrigger.body_entered.connect(_on_door_exit_body_entered)
 	_refresh_prompt()
+	_sync_carry()
 
 
 func _process(_delta: float) -> void:
@@ -109,6 +113,7 @@ func try_use() -> void:
 			if Keeper.logs > 0:
 				Keeper.logs -= 1
 				Keeper.boards += BOARDS_PER_SMALL_LOG
+	_sync_carry()
 
 
 func _nearest() -> Dictionary:
@@ -173,15 +178,16 @@ func _refresh_prompt() -> void:
 	if _prompt == null:
 		return
 	var action := action_prompt()
-	var carried := Keeper.carrying()
-	if action == "" and carried == "":
+	if action == "":
 		_prompt.text = "WASD to walk. Space to use."
-	elif action == "":
-		_prompt.text = carried
-	elif carried == "":
-		_prompt.text = action
 	else:
-		_prompt.text = "%s\n%s" % [action, carried]
+		_prompt.text = action
+
+
+func _sync_carry() -> void:
+	var hud := get_node_or_null("Player/CarryHud")
+	if hud != null and hud.has_method("refresh"):
+		hud.refresh()
 
 
 func _build_prompt() -> void:
@@ -191,7 +197,7 @@ func _build_prompt() -> void:
 
 	_prompt = Label.new()
 	_prompt.position = Vector2(16, 8)
-	_prompt.size = Vector2(420, 40)
+	_prompt.size = Vector2(280, 40)
 	_prompt.add_theme_color_override("font_color", CREAM)
 	_prompt.add_theme_font_size_override("font_size", 14)
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -283,20 +289,20 @@ func _show_forge_lit() -> void:
 
 
 func _add_pickup(id: String, kind: String, at: Vector2, already_taken: bool) -> void:
-	var node := Node2D.new()
+	var node := Sprite2D.new()
 	node.name = id.capitalize()
-	node.position = at
-	add_child(node)
+	node.position = at + Vector2(16, 16)
+	node.centered = true
+	node.z_index = -1
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if kind == "axe":
-		_box(node, Vector2(4, 10), Vector2(6, 18), WOOD)
-		_box(node, Vector2(0, 0), Vector2(14, 10), STONE)
+		node.texture = AXE_RUSTY
 	elif kind == "stones":
-		_box(node, Vector2(0, 8), Vector2(10, 8), STONE)
-		_box(node, Vector2(8, 2), Vector2(12, 10), STONE)
-		_box(node, Vector2(16, 8), Vector2(8, 8), STONE)
+		node.texture = STONES_TEX
 	else:
-		_box(node, Vector2(2, 4), Vector2(16, 12), STONE)
+		node.texture = IRON_TEX
 	node.visible = not already_taken
+	add_child(node)
 	_spots.append({
 		"id": id,
 		"kind": kind,

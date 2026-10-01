@@ -47,6 +47,9 @@ After your role instructions, a generated section titled "Places that exist now"
   `assets/backgrounds/places/<place>/`. The village painting stays
   `assets/backgrounds/village_v1.png`. `assets/tiles/` is the hidden collision
   stamp only.
+  The yard's axe, stones, and iron on the ground use those pictures. The
+  top-right corner shows what he is carrying, with a count beside logs and
+  boards. That row is not a hotbar.
   The player body is collision layer 2. A trigger that must detect the player
   uses collision_mask 2.
 - A trigger the player touches to change scene or area has a child `ColorRect`

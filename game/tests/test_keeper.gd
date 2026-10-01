@@ -67,5 +67,57 @@ func test_three_small_trees_become_boards_and_stay_down() -> void:
 	again.queue_free()
 
 
+func test_the_things_on_the_ground_are_their_pictures() -> void:
+	var yard = await _yard()
+	assert_true(_picture(yard, "Axe").ends_with("axe_rusty.png"), "the axe on the ground is its picture")
+	assert_true(_picture(yard, "Stones").ends_with("stones.png"), "the stones on the ground are their picture")
+	assert_true(_picture(yard, "Iron").ends_with("iron.png"), "the iron on the ground is its picture")
+	yard.queue_free()
+
+
+func test_the_corner_shows_what_he_is_carrying() -> void:
+	var yard = await _yard()
+	assert_eq(yard.get_node_or_null("Player/CarryHud/Bar/Axe"), null, "empty hands show nothing")
+	_stand(yard, "axe")
+	yard.try_use()
+	assert_true(_carried(yard, "Axe").ends_with("axe_rusty.png"), "the rusty axe is in the corner")
+	assert_false(yard.get_node("Axe").visible, "the axe is no longer on the ground")
+	_stand(yard, "stones")
+	yard.try_use()
+	_stand(yard, "iron")
+	yard.try_use()
+	assert_true(_carried(yard, "Stones").ends_with("stones.png"), "the stones are in the corner")
+	assert_true(_carried(yard, "Iron").ends_with("iron.png"), "the iron is in the corner")
+	_stand(yard, "forge")
+	yard.try_use()
+	assert_true(_carried(yard, "Axe").ends_with("axe_restored.png"), "the restored axe replaces the rusty one")
+	assert_eq(yard.get_node_or_null("Player/CarryHud/Bar/Stones"), null, "spent stones leave the corner")
+	assert_eq(yard.get_node_or_null("Player/CarryHud/Bar/Iron"), null, "spent iron leaves the corner")
+	for id in ["small_1", "small_2", "small_3"]:
+		_stand(yard, id)
+		yard.try_use()
+	assert_eq(_count(yard, "Logs"), "3", "three logs show their count")
+	_stand(yard, "saw")
+	yard.try_use()
+	assert_eq(_count(yard, "Logs"), "2", "sawing spends a log")
+	assert_eq(_count(yard, "Boards"), "3", "boards show their count")
+	yard.queue_free()
+
+
+func _picture(yard, node_name: String) -> String:
+	return str(yard.get_node(node_name).texture.resource_path)
+
+
+func _carried(yard, id: String) -> String:
+	var node = yard.get_node("Player/CarryHud/Bar/" + id)
+	if node is TextureRect:
+		return str(node.texture.resource_path)
+	return str(node.get_child(0).texture.resource_path)
+
+
+func _count(yard, id: String) -> String:
+	return yard.get_node("Player/CarryHud/Bar/" + id + "/Count").text
+
+
 func _stand(yard, id: String) -> void:
 	yard.get_node("Player").position = yard.work_position(id)
