@@ -48,7 +48,7 @@ not try to fix it; that is another task.
 
 ## Project facts
 
-- Godot 4.7.2. Renderer `mobile`. Main scene `res://scenes/village.tscn`.
+- Godot 4.7.2. Renderer `mobile`. Main scene `res://scenes/cabin.tscn`.
 - Design size 640×360, stretch `canvas_items`, aspect `expand`. Phones fill
   the screen and show extra width, so nothing may depend on an exact width.
 - `textures/canvas_textures/default_texture_filter=0` is nearest-neighbour.

@@ -62,7 +62,7 @@ After your role instructions, a generated section titled "Places that exist now"
   invent one.
 - 640×360 is the design size. iPhones fill the screen and show extra width.
 - Gameplay reads `InputSource`, never `Input`.
-- Playable scene starts at `game/scenes/village.tscn`, not the old sword room.
+- The game starts at `game/scenes/cabin.tscn`, Leaf's yard. The old sword room is not the product.
 
 ## Product constraints
 

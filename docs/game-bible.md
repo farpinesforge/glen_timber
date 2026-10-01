@@ -586,12 +586,16 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 
 ## What exists in the repo today
 
-The current game is a walk through compact places. Nothing gathers, saws, or
-repairs yet. The early ladder is chosen and not built.
+The game starts in the cabin yard, `game/scenes/cabin.tscn`. Leaf begins
+there with empty hands. The rusty axe, a few stones, one lump of old iron,
+and a cold forge are in the yard, and the sawhorse already there can saw a
+small log into 3 boards. Three small trees stand in the yard. A restored axe
+cuts them. Nothing past that is built: no large trees, no hammer repair, and
+no second trip to the forge.
 
-The home scene is `game/scenes/village.tscn`. The painted map is
-`assets/backgrounds/village_v1.png`. The camera follows. South leads to the
-forest, north to the village green, and the west cottage door to
+The village, `game/scenes/village.tscn`, is the heart of the region. The
+painted map is `assets/backgrounds/village_v1.png`. The camera follows. South
+leads to the forest, north to the village green, and the west cottage door to
 `house_west_interior`. The center and east cottage doors are visible markers
 and are not wired. Do not invent destinations for them.
 
@@ -605,11 +609,10 @@ A sword room and a goblin were an early control test. They are **not the
 product**. Do not add combat, loot, enemies, or tasks that "finish the Zelda
 slice."
 
-The cabin yard already shows a house, a sawhorse, a sawmill, and a lumber
-pile. None of that saws yet. The forge, the rusty axe, the stones, the old
-iron, and the three small trees are not there yet. They belong outdoors in
-that yard, or the trees just outside its forest exit. Do not resize the
-village painting to hold them.
+The cabin yard shows a house, a sawhorse, a sawmill, and a lumber pile. The
+sawhorse is the saw. The sawmill and the lumber pile are only the picture.
+The forge stays outdoors. Do not resize the village painting to hold any of
+this.
 
 The first hammer repair is not chosen and is not in the scenes. It is not
 the cabin. Ask what it is before building it.

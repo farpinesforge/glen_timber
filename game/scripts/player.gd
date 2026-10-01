@@ -1,8 +1,10 @@
 extends CharacterBody2D
 
-## Carpenter. Movement goes through InputSource so the same code works
+## Leaf. Movement goes through InputSource so the same code works
 ## with a keyboard and with the on-screen stick. The five idle poses are
 ## one sheet; left/right is a horizontal flip so the feet stay planted.
+## The place he is standing in handles the one use button. This body does
+## not swing a weapon.
 
 const POSE_DOWN := 0
 const POSE_UP := 1
@@ -42,19 +44,12 @@ func _ready() -> void:
 	_apply_pose()
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var move := InputSource.get_move_vector()
 	facing = facing_from_move(move, facing)
 	_apply_pose()
 	velocity = move * speed
 	move_and_slide()
-
-	if InputSource.is_attack_just_pressed() and not attacking:
-		_start_attack()
-	if attacking:
-		_attack_time -= delta
-		if _attack_time <= 0.0:
-			_end_attack()
 
 
 func facing_from_move(move: Vector2, current: Vector2) -> Vector2:
