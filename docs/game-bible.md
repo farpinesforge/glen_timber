@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-10-01 (early tool ladder)
+Last updated: 2026-10-01 (Leaf, and why the region is quiet)
 
 ---
 
@@ -63,9 +63,9 @@ open question. Do not add a field, garden, crop, or farmer.
    finally go there," "Now I can build that," or "I wonder who moves in next."
    New areas, people, shops, abilities, and building possibilities are stronger
    rewards than numbers going up by themselves.
-5. **One home, widening world.** The game has one emotionally important home
-   area plus compact surrounding regions that open over time. Do not turn this
-   into a huge open world.
+5. **One home, widening world.** Leaf's house is the cabin. The village is the
+   heart of the region he looks after. Compact surrounding places open over
+   time. Do not turn this into a huge open world, and do not found a second town.
 6. **People make progress feel alive.** New villagers are meaningful rewards,
    not anonymous population units. Improving the region should make it a place
    people want to live in or return to.
@@ -195,11 +195,11 @@ the world, not merely check a box.
 
 ## World structure and exploration
 
-- **Home anchor:** the current village is the emotional center. The player
-  returns to it and watches it change. The painted map is
-  `assets/backgrounds/village_v1.png` (1024×384). The design view is 640×360.
-  The camera follows the player. Do not resize this map, add an edge, or invent
-  a new region until the owner names the edge and the size.
+- **Home anchor:** Leaf lives at the cabin. The village is the heart of the
+  region, and the place he returns to when he wants to see it change. The
+  painted map is `assets/backgrounds/village_v1.png` (1024×384). The design
+  view is 640×360. The camera follows the player. Do not resize this map, add
+  an edge, or invent a new region until the owner names the edge and the size.
 - **Widening countryside:** compact surrounding regions unlock gradually. A
   forest, meadow, river, foothill, lakeside, or another tiny settlement are
   compatible kinds of place. They are not an approved list.
@@ -472,9 +472,9 @@ tools.
 - **Starting feeling:** real and inhabited, but noticeably too quiet. Some empty
   or inactive buildings, broken connections, and room for life to return. Not a
   deserted island and not a bustling finished town.
-- **Player:** unnamed. No fixed profession. Ordinary and grounded. No chosen-one
-  backstory unless the owner decides otherwise. The existing idle sheet stays;
-  do not redraw it.
+- **Player:** Leaf. He is ordinary and grounded. He holds the cabin's keeper
+  post, which is not a trade and not a royal office. No chosen-one errand.
+  The existing idle sheet stays; do not redraw it.
 - **People:** none yet. A couple of one-line villagers in the home area are
   allowed after the owner names them. Further arrivals are a later reward.
 - **Fantasy level:** classic-fantasy countryside is approved. Exact magic,
@@ -482,8 +482,35 @@ tools.
 - **Threat level:** peaceful. The world can have obstacles and mystery without
   villains or violence.
 
-The reason this region became quiet is **not yet decided**. Do not invent plague,
-war, curse, evil king, disaster, or any other backstory.
+## Who Leaf is, and why the work exists
+
+Leaf does not own the village. He is not its landlord, and he is not founding
+it. The cottages and paths were already there. They went quiet because the
+keeper's work stopped: repairs left unfinished, the axe left rusty, the forge
+left cold. Do not add a plague, a war, a curse, a villain, a fire, or a
+collapse underneath that. Do not name the previous keeper, and do not decide
+what happened to them.
+
+The cabin is the keeper's post for this corner. The house, the forge, and the
+sawhorse go with the post. The post was empty, and Leaf took it. That is why
+he is allowed to repair things that are not his house, and why those repairs
+are his to do. He was not sent by a kingdom, and he did not buy the region.
+He wanted a home here, and this is the home that was open: you live in the
+cabin by keeping the corner fit for other people to use.
+
+Each repair has a practical stake. A path no one can walk, a building no one
+can occupy, a route that does not connect. When it works, someone can be there
+who could not be there before. Leaf does the work so the region can hold
+neighbors again, not so the view will be prettier. The prettier view is what
+the work leaves behind.
+
+What he gets is those neighbors. Specific people, later, because a place they
+need is fit to use. He is not paid, ranked, or celebrated for it. Do not add
+coins, rent, or a royal reward as his reason.
+
+Do not move his home into the village. The west cottage is not his house. Do
+not turn the cabin into a second village. Do not invent the first neighbor.
+Ask the owner who that person is before anyone arrives.
 
 ---
 
@@ -642,8 +669,8 @@ The exact monetization model is still open.
 - Farming, gardens, crops, and farming-sim systems
 - Puzzle locks, riddles, obscure logic gates
 - Deep friendship meters, romance, marriage, elaborate NPC schedules
-- Naming the hero or the land
-- A tragic or violent backstory for the quiet region
+- Naming the land. The player is Leaf
+- A tragic or violent reason the region went quiet. The work simply stopped
 - Another building interior. The west cottage and the cabin interior already
   exist
 - Coins, until the owner asks for a shopkeeper
@@ -659,8 +686,6 @@ The exact monetization model is still open.
 Ask the owner when a feature depends on one of these. Do not pick an answer
 and continue.
 
-- Why did the region become quiet?
-- Who is the player? New here, returning, or already part of the place?
 - What is the first thing the hammer fixes, and how does that change make the
   better piece of iron reachable?
 - Which map edge should grow, if any, and by how much?
