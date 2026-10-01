@@ -70,11 +70,22 @@ func test_three_small_trees_become_boards_and_stay_down() -> void:
 func test_the_thumb_stick_comes_with_leaf() -> void:
 	var yard = await _yard()
 	assert_true(yard.get_node_or_null("Player/Stick/StickBase") != null, "the yard has the thumb stick")
+	assert_true(yard.get_node_or_null("Player/Use/UseButton") != null, "the right thumb has Use")
+	var line: Label = yard.get_node("Player/Message/Panel/Line")
+	assert_eq(line.text, "WASD or stick to walk. Space to use.", "the hint sits in the message panel")
+	var backing = yard.get_node("Player/Message/Panel").get_theme_stylebox("panel")
+	assert_eq(backing.bg_color, Color("#3a2a20", 0.88), "the message has a dark backing")
+	_stand(yard, "axe")
+	yard._refresh_prompt()
+	assert_eq(line.text, "Take the rusty axe", "the action replaces the hint")
+	assert_false(yard.get_node("Player/CarryHud/Plate").visible, "empty hands leave the carry panel hidden")
 	yard.queue_free()
 	for path in ["res://scenes/village.tscn", "res://scenes/forest.tscn", "res://scenes/inn.tscn"]:
 		var place = await in_tree(load(path))
 		assert_true(place.get_node_or_null("Player/Stick/StickBase") != null, path + " has the thumb stick")
+		assert_true(place.get_node_or_null("Player/Use/UseButton") != null, path + " has Use")
 		assert_eq(place.get_node_or_null("HUD/StickBase"), null, path + " does not draw a second stick")
+		assert_eq(place.get_node_or_null("HUD/Hint"), null, path + " does not draw a second message")
 		place.queue_free()
 
 
@@ -88,7 +99,7 @@ func test_the_things_on_the_ground_are_their_pictures() -> void:
 
 func test_the_corner_shows_what_he_is_carrying() -> void:
 	var yard = await _yard()
-	assert_eq(yard.get_node_or_null("Player/CarryHud/Bar/Axe"), null, "empty hands show nothing")
+	assert_eq(yard.get_node_or_null("Player/CarryHud/Plate/Bar/Axe"), null, "empty hands show nothing")
 	_stand(yard, "axe")
 	yard.try_use()
 	assert_true(_carried(yard, "Axe").ends_with("axe_rusty.png"), "the rusty axe is in the corner")
@@ -102,8 +113,8 @@ func test_the_corner_shows_what_he_is_carrying() -> void:
 	_stand(yard, "forge")
 	yard.try_use()
 	assert_true(_carried(yard, "Axe").ends_with("axe_restored.png"), "the restored axe replaces the rusty one")
-	assert_eq(yard.get_node_or_null("Player/CarryHud/Bar/Stones"), null, "spent stones leave the corner")
-	assert_eq(yard.get_node_or_null("Player/CarryHud/Bar/Iron"), null, "spent iron leaves the corner")
+	assert_eq(yard.get_node_or_null("Player/CarryHud/Plate/Bar/Stones"), null, "spent stones leave the corner")
+	assert_eq(yard.get_node_or_null("Player/CarryHud/Plate/Bar/Iron"), null, "spent iron leaves the corner")
 	for id in ["small_1", "small_2", "small_3"]:
 		_stand(yard, id)
 		yard.try_use()
@@ -120,14 +131,14 @@ func _picture(yard, node_name: String) -> String:
 
 
 func _carried(yard, id: String) -> String:
-	var node = yard.get_node("Player/CarryHud/Bar/" + id)
+	var node = yard.get_node("Player/CarryHud/Plate/Bar/" + id)
 	if node is TextureRect:
 		return str(node.texture.resource_path)
 	return str(node.get_child(0).texture.resource_path)
 
 
 func _count(yard, id: String) -> String:
-	return yard.get_node("Player/CarryHud/Bar/" + id + "/Count").text
+	return yard.get_node("Player/CarryHud/Plate/Bar/" + id + "/Count").text
 
 
 func _stand(yard, id: String) -> void:

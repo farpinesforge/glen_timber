@@ -55,5 +55,7 @@ func _add_wall(rect: Rect2) -> void:
 
 
 func _on_goblin_died() -> void:
-	$HUD/Hint.text = "The goblin falls. That's the first room."
+	var message := get_node_or_null("Player/Message")
+	if message != null and message.has_method("set_line"):
+		message.set_line("The goblin falls. That's the first room.")
 	print("Goblin defeated.")

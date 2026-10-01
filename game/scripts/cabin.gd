@@ -19,7 +19,6 @@ const BOARDS_PER_SMALL_LOG := 3
 const WOOD := Color("#8b5e3c")
 const STONE := Color("#7a7568")
 const GOLD := Color("#e0c36a")
-const CREAM := Color("#f3ead4")
 const GRASS := Color("#7cb86a")
 
 const Keeper = preload("res://scripts/keeper.gd")
@@ -31,13 +30,11 @@ static var return_spawn := Vector2.ZERO
 
 var _leaving: bool = false
 var _spots: Array[Dictionary] = []
-var _prompt: Label
 var _forge_mouth: ColorRect
 
 
 func _ready() -> void:
 	_build_workshop()
-	_build_prompt()
 	if return_spawn != Vector2.ZERO:
 		_apply_return_spawn()
 	elif get_tree().current_scene == self:
@@ -175,71 +172,15 @@ func _hide_spot(spot: Dictionary) -> void:
 
 
 func _refresh_prompt() -> void:
-	if _prompt == null:
-		return
-	var action := action_prompt()
-	if action == "":
-		_prompt.text = "WASD or stick to walk. Space to use."
-	else:
-		_prompt.text = action
+	var message := get_node_or_null("Player/Message")
+	if message != null and message.has_method("set_line"):
+		message.set_line(action_prompt())
 
 
 func _sync_carry() -> void:
 	var hud := get_node_or_null("Player/CarryHud")
 	if hud != null and hud.has_method("refresh"):
 		hud.refresh()
-
-
-func _build_prompt() -> void:
-	var layer := CanvasLayer.new()
-	layer.name = "Prompt"
-	add_child(layer)
-
-	_prompt = Label.new()
-	_prompt.position = Vector2(16, 8)
-	_prompt.size = Vector2(280, 40)
-	_prompt.add_theme_color_override("font_color", CREAM)
-	_prompt.add_theme_font_size_override("font_size", 14)
-	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_prompt)
-
-	var button := ColorRect.new()
-	button.name = "UseButton"
-	button.color = Color(GOLD, 0.9)
-	button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	button.offset_left = -88.0
-	button.offset_top = -56.0
-	button.offset_right = -16.0
-	button.offset_bottom = -16.0
-	button.gui_input.connect(_on_use_button)
-	layer.add_child(button)
-
-	var caption := Label.new()
-	caption.text = "Use"
-	caption.position = Vector2(18, 10)
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.add_theme_color_override("font_color", Color("#3a3428"))
-	caption.add_theme_font_size_override("font_size", 14)
-	button.add_child(caption)
-
-
-func _on_use_button(event: InputEvent) -> void:
-	var pressed := false
-	var released := false
-	if event is InputEventScreenTouch:
-		pressed = event.pressed
-		released = not event.pressed
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		pressed = event.pressed
-		released = not event.pressed
-	if pressed:
-		InputSource.set_touch_attack(true)
-	elif released:
-		InputSource.set_touch_attack(false)
-
-
-func _exit_tree() -> void:
-	InputSource.set_touch_attack(false)
 
 
 func _build_workshop() -> void:

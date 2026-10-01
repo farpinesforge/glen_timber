@@ -214,7 +214,7 @@ studio/                 The AI studio (Python). Agents cannot write here.
   tests/                Python test suite
 
 game/                   A normal Godot 4.7 project. Agents work here.
-  project.godot         Mobile-oriented: 640x360, GL Compatibility, portrait
+  project.godot         Mobile-oriented: 640x360, landscape, either way up
   scripts/              GDScript
   scenes/               .tscn files
   tests/                Headless GDScript tests

@@ -27,6 +27,7 @@ window/size/window_width_override=1280
 window/size/window_height_override=590
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+; Held landscape, either way up. 4 = SCREEN_SENSOR_LANDSCAPE.
 window/handheld/orientation=4
 
 [input]

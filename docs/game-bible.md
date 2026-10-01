@@ -565,14 +565,15 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 
 ## Platforms and controls
 
-- **Primary:** iPhone, landscape, either way up.
+- **Primary:** iPhone, held landscape (horizontal), either way up.
 - **Desktop:** WASD for development is fine. The bottom-left thumb stick is
-  the same move, and it is on every screen.
+  the same move, and it is on every screen. The right thumb uses the one
+  button at the bottom-right. That button is on every screen too.
 - Gameplay reads `InputSource`, never `Input` directly.
 - Controls stay very simple and comfortable on touch.
 - There is **no attack button**.
-- There is **one interaction button**. What it does depends on what the
-  player is standing next to:
+- There is **one interaction button**, bottom-right, under the right thumb.
+  What it does depends on what the player is standing next to:
   - a pickup: take it
   - the forge, with the scraps or the better iron in hand: restore or improve the axe
   - a small tree, with the restored axe: chop
@@ -582,9 +583,12 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 - If the tool or the material is missing, that same button says what is
   missing, in one line. It does not open a menu.
 - Do not add a hotbar, a tool cycler, or a second action button.
-- The top-right corner shows the picture of each thing he is carrying.
-  Logs and boards have their count beside the picture. That row does not
-  choose a tool. The one button still decides the action.
+- The top of the screen stays clear of both thumbs. Top-left is one message
+  on a dark panel (`#3a2a20`) in cream (`#f3ead4`): the hint, or the one line
+  for what the button will do. Later, one line of speech uses that same panel.
+  Top-right shows the picture of each thing he is carrying, on the same dark
+  backing. Logs and boards have their count beside the picture. That row does
+  not choose a tool. The one button still decides the action.
 
 ---
 
@@ -594,8 +598,10 @@ The game starts in the cabin yard, `game/scenes/cabin.tscn`. Leaf begins
 there with empty hands. The rusty axe, a few stones, and one lump of old iron
 lie in the yard as pictures, and a cold forge stands with them. The sawhorse
 already there can saw a small log into 3 boards. What he is carrying shows in
-the top-right corner: the picture, and a count beside logs and boards. Three
-small trees stand in the yard. A restored axe cuts them. Nothing past that is
+the top-right corner on a dark panel: the picture, and a count beside logs
+and boards. A dark panel at the top-left says what the button will do. The
+Use button sits bottom-right in every place. Three small trees stand in the
+yard. A restored axe cuts them. Nothing past that is
 built: no large trees, no hammer repair, and no second trip to the forge.
 
 The village, `game/scenes/village.tscn`, is the heart of the region. The

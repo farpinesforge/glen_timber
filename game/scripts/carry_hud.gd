@@ -7,6 +7,7 @@ extends CanvasLayer
 
 const ICON := Vector2(32, 32)
 const CREAM := Color("#f3ead4")
+const INK := Color("#3a2a20", 0.88)
 
 const Keeper = preload("res://scripts/keeper.gd")
 const AXE_RUSTY := preload("res://assets/sprites/items/tools/axe_rusty.png")
@@ -16,25 +17,39 @@ const IRON := preload("res://assets/sprites/items/materials/iron.png")
 const LOG := preload("res://assets/sprites/items/materials/log.png")
 const BOARDS := preload("res://assets/sprites/items/materials/boards.png")
 
+var _plate: PanelContainer
 var _bar: HBoxContainer
 var _shown := ""
 
 
 func _ready() -> void:
 	layer = 20
+	_plate = PanelContainer.new()
+	_plate.name = "Plate"
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.anchor_left = 1.0
+	_plate.anchor_right = 1.0
+	_plate.offset_left = -12.0
+	_plate.offset_top = 8.0
+	_plate.offset_right = -12.0
+	_plate.offset_bottom = 8.0
+	_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_plate.grow_vertical = Control.GROW_DIRECTION_END
+	var backing := StyleBoxFlat.new()
+	backing.bg_color = INK
+	backing.content_margin_left = 8
+	backing.content_margin_right = 8
+	backing.content_margin_top = 4
+	backing.content_margin_bottom = 4
+	_plate.add_theme_stylebox_override("panel", backing)
+	add_child(_plate)
+
 	_bar = HBoxContainer.new()
 	_bar.name = "Bar"
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.alignment = BoxContainer.ALIGNMENT_END
 	_bar.add_theme_constant_override("separation", 12)
-	_bar.anchor_left = 1.0
-	_bar.anchor_right = 1.0
-	_bar.offset_left = -340.0
-	_bar.offset_top = 8.0
-	_bar.offset_right = -12.0
-	_bar.offset_bottom = 40.0
-	_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	add_child(_bar)
+	_plate.add_child(_bar)
 	refresh()
 
 
@@ -61,6 +76,7 @@ func refresh() -> void:
 		_add_stack("Logs", LOG, Keeper.logs)
 	if Keeper.boards > 0:
 		_add_stack("Boards", BOARDS, Keeper.boards)
+	_plate.visible = _bar.get_child_count() > 0
 
 
 func _held() -> String:

@@ -70,15 +70,19 @@ After your role instructions, a generated section titled "Places that exist now"
   check. The boot check only loads the main scene.
 - Stand-in ground uses a palette colour the bible already names. Do not
   invent one.
-- 640×360 is the design size. iPhones fill the screen and show extra width.
+- 640×360 is the design size. The phone is held landscape, either way up.
+  iPhones fill the screen and show extra width.
 - Gameplay reads `InputSource`, never `Input`.
-- The thumb stick is bottom-left on the player, in every place. Do not add
-  a second one to a scene.
+- The left thumb uses the stick, bottom-left. The right thumb uses the one
+  Use button, bottom-right. Both are on the player in every place. Do not
+  add a second stick or a second button.
+- The top-left message sits on a dark panel. Top-right is what he is
+  carrying. That row is not a hotbar.
 - The game starts at `game/scenes/cabin.tscn`, Leaf's yard. The old sword room is not the product.
 
 ## Product constraints
 
-- **Mobile first.** iPhone is the real target.
+- **Mobile first.** iPhone is the real target, held landscape, either way up.
 - **Never reference an image file that does not exist.** Missing textures
   fail `godot --headless`.
 - **One outcome.** A task is the change the owner approved, applied in
