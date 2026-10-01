@@ -69,9 +69,9 @@ def test_answering_unblocks_the_task(store):
     assert store.get_task("T001")["status"] == "needs_revision"
 
 
-def test_pipeline_parks_a_task_when_the_lead_asks(store):
-    class AskingLead(ScriptedStudio):
-        def _lead(self, turn, last_user, last_tool):
+def test_pipeline_parks_a_task_when_the_programmer_asks(store):
+    class AskingProgrammer(ScriptedStudio):
+        def _programmer(self, turn, last_user, last_tool):
             if turn == 1:
                 return LLMResponse(
                     tool_calls=[
@@ -89,15 +89,12 @@ def test_pipeline_parks_a_task_when_the_lead_asks(store):
                 )
             return LLMResponse(text="Waiting.\nVERDICT: BLOCKED", usd=0.0001)
 
-    llm.set_fake_handler(AskingLead())
+    llm.set_fake_handler(AskingProgrammer())
     studio = Studio(store=store, verbose=False)
-    task = store.add_task("Sword feel", "Decide stun", ["owner answered"])
+    task = store.add_task("Sword feel", "Decide stun", ["owner answered", "run_tests passes"])
     outcome = studio.run_task(task["id"])
     assert outcome.status == "blocked"
     assert store.open_questions()
-    assert ("programmer", "programming_lead") not in [
-        (m["from"], m["to"]) for m in store.data["messages"]
-    ], "the Programmer must not be briefed after the Lead asked a question"
 
 
 def test_a_blocked_task_is_not_started_again(store):
@@ -129,8 +126,5 @@ def test_plan_waits_for_direction_then_proposes_tasks(store):
     assert store.data["tasks"] == []
     assert store.data["direction"]["status"] == "pending"
     studio.approve_direction()
-    assert store.data["tasks"][0]["status"] == "proposed"
-    assert store.next_task() is None
-    approved = studio.approve_plan()
-    assert approved == ["T001"]
+    assert store.data["tasks"][0]["status"] == "backlog"
     assert store.next_task()["id"] == "T001"

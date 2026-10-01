@@ -130,7 +130,12 @@ def _is_transient(exc: BaseException) -> bool:
     )
 
 
-def _invoke_model(model: str, messages: list[dict], tools: list[dict]) -> Any:
+def _invoke_model(
+    model: str,
+    messages: list[dict],
+    tools: list[dict],
+    reasoning_effort: str | None = None,
+) -> Any:
     import litellm
 
     litellm.drop_params = True
@@ -138,6 +143,8 @@ def _invoke_model(model: str, messages: list[dict], tools: list[dict]) -> Any:
     if tools:
         kwargs["tools"] = tools
         kwargs["tool_choice"] = "auto"
+    if reasoning_effort:
+        kwargs["reasoning_effort"] = reasoning_effort
     return litellm.completion(**kwargs)
 
 
@@ -147,6 +154,7 @@ def complete(
     tools: list[dict] | None = None,
     *,
     sleep: Callable[[float], None] = time.sleep,
+    reasoning_effort: str | None = None,
 ) -> LLMResponse:
     """Single model call. Transient network errors are retried a few times."""
     tools = tools or []
@@ -158,7 +166,12 @@ def complete(
     last: BaseException | None = None
     for attempt in range(1, RETRY_ATTEMPTS + 1):
         try:
-            return _parse_litellm_response(_invoke_model(model, messages, tools), model)
+            return _parse_litellm_response(
+                _invoke_model(
+                    model, messages, tools, reasoning_effort=reasoning_effort
+                ),
+                model,
+            )
         except LLMError:
             raise
         except Exception as exc:

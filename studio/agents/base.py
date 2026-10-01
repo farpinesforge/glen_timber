@@ -137,7 +137,12 @@ class Agent:
             self.guard.check(task_id)
             self._log(f"step {turn} of {self.spec.max_turns}. Sit tight.")
 
-            response = llm.complete(self.spec.model, messages, self.tool_schemas)
+            response = llm.complete(
+                self.spec.model,
+                messages,
+                self.tool_schemas,
+                reasoning_effort=self.spec.reasoning_effort,
+            )
             self.guard.record(task_id, response.usd)
             spent += response.usd
 
@@ -185,7 +190,12 @@ class Agent:
             }
         )
         self.guard.check(task_id)
-        response = llm.complete(self.spec.model, messages, tools=[])
+        response = llm.complete(
+            self.spec.model,
+            messages,
+            tools=[],
+            reasoning_effort=self.spec.reasoning_effort,
+        )
         self.guard.record(task_id, response.usd)
         spent += response.usd
         text = response.text.strip()

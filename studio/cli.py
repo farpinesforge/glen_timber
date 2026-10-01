@@ -132,17 +132,22 @@ def cmd_plan(args: argparse.Namespace) -> int:
         except EOFError:
             reply = ""
         if reply == "yes":
-            _wait("The Director is recording the statement, then the Slicer cuts tasks.")
+            _wait("The Director is recording the outcome as one task.")
             print(studio.approve_direction())
             print()
     if not args.commit:
+        ready = studio.store.next_task()
         _print_proposed_tasks(studio.store)
-        if [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]:
+        if ready is not None and ready["status"] == "backlog":
+            print(f"Ready: {ready['id']}  {ready['title']}")
+            print("  ./studio.sh run")
+            _your_turn("The outcome is one task. The game has not been edited.")
+        elif [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]:
             _your_turn("Read the tasks above. Approve or plan again. The game has not been edited.")
         elif studio.store.open_questions():
             _your_turn("Questions are still open. ./studio.sh   will ask you.")
         else:
-            _your_turn("No proposed tasks. ./studio.sh   to see the next step.")
+            _your_turn("Nothing is ready to build. ./studio.sh   to see the next step.")
     print(studio.guard.report())
     _print_open_questions(studio.store)
     return 0
@@ -150,12 +155,17 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 def cmd_approve_direction(args: argparse.Namespace) -> int:
     studio = Studio(approve_expensive=args.approve)
-    _wait("The Director is recording the statement, then the Slicer cuts tasks.")
+    _wait("The Director is recording the outcome as one task.")
     print(studio.approve_direction())
     print()
-    _print_proposed_tasks(studio.store)
-    if [t for t in studio.store.data["tasks"] if t["status"] == "proposed"]:
-        _your_turn("Read the board. Approve it, or do not.")
+    task = studio.store.next_task()
+    if task is not None:
+        print(f"Ready: {task['id']}  {task['title']}")
+        print("  ./studio.sh run")
+        _your_turn("The outcome is one task. Start it when you are ready. The game has not been edited.")
+    else:
+        _print_proposed_tasks(studio.store)
+        _your_turn("No task was created. ./studio.sh   to see why.")
     return 0
 
 
@@ -335,7 +345,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         print("When this finishes, YOUR TURN will say whether to play or what stopped.\n")
     for _ in range(4):
         _wait(
-            "One task is going through Lead → Programmer → QA. "
+            "The Programmer is doing the outcome and will run the tests. "
             "Watch the lines. Do not type until you see YOUR TURN or the summary."
         )
         batch = studio.run_next(limit=remaining)

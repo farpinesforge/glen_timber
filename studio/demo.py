@@ -75,6 +75,8 @@ class ScriptedStudio:
     # -- roles -------------------------------------------------------------
 
     def _director(self, turn: int, last_user: str, last_tool: str) -> LLMResponse:
+        if last_tool.startswith("Recorded"):
+            return LLMResponse(text="Statement recorded.\nVERDICT: READY", usd=self.COST_PER_CALL)
         if "record_sow" in last_user and "record_sow" not in last_tool:
             return LLMResponse(
                 tool_calls=[
@@ -179,7 +181,7 @@ class ScriptedStudio:
                 usd=self.COST_PER_CALL,
             )
         return LLMResponse(
-            text=f"Changed {self.probe_path}: speed now defaults to 120.0.",
+            text=f"Changed {self.probe_path}: speed now defaults to 120.0.\nSUITE: PASS",
             usd=self.COST_PER_CALL,
         )
 
@@ -223,7 +225,7 @@ def run_demo() -> int:
     studio = Studio(store=Store(demo_state), verbose=True)
 
     try:
-        print("\n--- Director and Slicer plan the goal ---")
+        print("\n--- Director records the outcome, then the Programmer does it ---")
         studio.plan("Give the demo probe script a usable movement speed", require_approval=False)
 
         task_id = studio.store.data["tasks"][0]["id"]

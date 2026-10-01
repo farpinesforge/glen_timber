@@ -253,12 +253,12 @@ def next_step(store: Store) -> NextStep:
             "  1. STUDIO_OFFLINE=1 ./studio.sh demo     (free; proves the factory)\n"
             "  2. ./studio.sh check                     (Godot, keys, budget)\n"
             "  3. ./studio.sh plan \"one sentence, one outcome\"\n"
-            "  4. Read the proposed tasks, then:\n"
-            "       ./studio.sh approve-plan\n"
-            "  5. ./studio.sh run                       (one task)\n"
-            "  6. ./studio.sh play                      (you look)\n"
+            "  4. Read the brief, then:\n"
+            "       ./studio.sh approve-direction\n"
+            "  5. ./studio.sh run\n"
+            "  6. ./studio.sh play\n"
             "\n"
-            "Never start step 5 until you have read step 4.",
+            "Run does the whole outcome. Play it before you plan the next one.",
         )
 
     done = latest_done(store)

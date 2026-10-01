@@ -1,6 +1,6 @@
-"""Routing rules exist so that one agent always owns the pass/fail decision.
+"""Routing rules exist so a message can only travel an allowed edge.
 
-The interesting cases are the edges that are deliberately *missing*.
+The Programmer reports to the owner. There is no Lead and no QA model in between.
 """
 
 from __future__ import annotations
@@ -10,47 +10,27 @@ import pytest
 from studio.workflows import Router, RoutingError
 
 
-def test_slicer_can_hand_a_task_to_the_lead(store):
-    Router(store, verbose=False).send("slicer", "programming_lead", "assign", "do this")
+def test_the_director_can_hand_work_to_the_programmer(store):
+    Router(store, verbose=False).send("director", "programmer", "assign", "do this")
 
 
-def test_lead_can_assign_to_the_programmer(store):
-    Router(store, verbose=False).send("programming_lead", "programmer", "assign", "do this")
-
-
-def test_programmer_reports_back_to_the_lead(store):
-    Router(store, verbose=False).send("programmer", "programming_lead", "report", "done")
-
-
-def test_programmer_cannot_bypass_the_lead_to_reach_qa(store):
-    with pytest.raises(RoutingError, match="not allowed"):
-        Router(store, verbose=False).send("programmer", "qa_tester", "review", "check this")
-
-
-def test_qa_cannot_reach_the_programmer_directly(store):
-    with pytest.raises(RoutingError, match="not allowed"):
-        Router(store, verbose=False).send("qa_tester", "programmer", "reject", "broken")
-
-
-def test_programmer_cannot_report_straight_to_the_director(store):
-    with pytest.raises(RoutingError, match="not allowed"):
-        Router(store, verbose=False).send("programmer", "director", "report", "done")
+def test_the_programmer_reports_to_the_owner(store):
+    Router(store, verbose=False).send("programmer", "human", "report", "done")
 
 
 def test_messages_are_persisted_for_later_inspection(store):
     Router(store, verbose=False).send(
-        "slicer", "programming_lead", "assign", "build it", task_id="T001"
+        "director", "programmer", "assign", "build it", task_id="T001"
     )
     logged = store.data["messages"][-1]
     assert (logged["from"], logged["to"], logged["task_id"]) == (
-        "slicer", "programming_lead", "T001",
+        "director", "programmer", "T001",
     )
 
 
 def test_the_graph_can_be_rewired_without_code_changes(store):
-    """Proves the routing rules are data, not logic. This is what lets us add a
-    Designer or a second Programmer later by editing one list."""
-    flat = Router(store, edges=[("programmer", "qa_tester")], verbose=False)
-    flat.send("programmer", "qa_tester", "review", "check this")
+    """Proves the routing rules are data, not logic."""
+    flat = Router(store, edges=[("programmer", "human")], verbose=False)
+    flat.send("programmer", "human", "report", "done")
     with pytest.raises(RoutingError):
-        flat.send("slicer", "programming_lead", "assign", "do this")
+        flat.send("director", "programmer", "assign", "do this")

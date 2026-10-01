@@ -64,16 +64,13 @@ and nothing else.
 refuses anything not on the list.
 
 ```
-Director -> Slicer -> Programming Lead
-                         /            \
-                    Programmer        QA
+You <-> Director
+          |
+      Programmer
 ```
 
-The Programmer and QA Tester deliberately have **no edge between them**. If QA
-could send failures straight to the Programmer, nobody would own the decision
-about whether work passes, and a Programmer–QA pair could loop between
-themselves indefinitely — burning money with no supervision. Routing through
-the Lead means every rejection is a decision someone made.
+The Programmer reports to you. The test suite is the check. There is no
+second model reading a short note and calling the work done.
 
 To add a Designer later: append edges, write `studio/prompts/designer.md`, add
 an entry to `AGENTS`. `test_the_graph_can_be_rewired_without_code_changes`
@@ -165,8 +162,8 @@ into one `get_move_vector()`.
 
 Retrofitting touch onto code that reads the keyboard everywhere is a painful
 refactor across every gameplay script. Putting the seam in on day one costs
-almost nothing, and desktop support falls out for free. Both the Programmer and
-the Lead prompts enforce it.
+almost nothing, and desktop support falls out for free. The Programmer
+prompt enforces it.
 
 ---
 
@@ -177,8 +174,8 @@ paths. They cannot push, rebase, reset, or clean.
 
 Per-programmer branches aren't needed with one Programmer — there's nothing to
 run in parallel and nothing to conflict. The path to get there is clear:
-`git worktree add` a directory per Programmer, point the sandbox root at that
-worktree instead of the repo root, and have the Lead merge. The sandbox already
+`git worktree add` a directory per Programmer and point the sandbox root at
+that worktree instead of the repo root. The sandbox already
 resolves everything against a single configurable root, which is the piece that
 would otherwise be hard.
 
@@ -192,10 +189,10 @@ would otherwise be hard.
   beyond what's in the state file.
 - **Retry forever.** A dropped connection is retried a few times, then the
   task parks as `needs_revision` so you can `./studio.sh run` again.
-- **Switch models in the middle of a task.** The Programmer and QA use the
-  strong model. The cheap model shipped scenes that could not be played.
-  The budget caps still stop a run. The studio does not escalate further
-  on its own.
+- **Switch models in the middle of a task.** The Director and the Programmer
+  use the strong model, with high reasoning. The cheap model shipped scenes
+  that could not be played. The budget caps still stop a run. The studio does
+  not escalate further on its own.
 
 Each of these is a deliberate omission, not an oversight. Add them when you
 actually feel the absence.

@@ -1,8 +1,7 @@
-"""Hard checks on tasks the Slicer creates.
+"""Hard checks on a statement and on leftover proposed tasks.
 
-One pass can do one small, named change. These checks reject a brief that
-would make the Programmer churn. Store.add_task itself is not gated — only
-create_task and approve-plan are.
+One approved outcome is one task. These checks reject a vague brief.
+Store.add_task itself is not gated — only create_task and approve-plan are.
 """
 
 from __future__ import annotations
@@ -21,9 +20,9 @@ COMPOUND = re.compile(
     re.IGNORECASE,
 )
 
-MAX_FILES = 2
-MAX_CRITERIA = 2
-MAX_TASKS_PER_OUTCOME = 3
+MAX_FILES = 24
+MAX_CRITERIA = 4
+MAX_TASKS_PER_OUTCOME = 1
 MAX_OUTCOMES = 2
 MAX_TITLE_WORDS = 12
 MAX_DONE_WORDS = 24
@@ -247,6 +246,23 @@ def files_for_attempt(files_to_touch: list[str], *, revising: bool) -> list[str]
     return files
 
 
+def scope_problems(before: set[str], after: set[str], limit: int = MAX_FILES) -> list[str]:
+    """A pass may change files under game/, up to the cap. Nowhere else."""
+    changed = after - before
+    outside = sorted(path for path in changed if not path.startswith("game/"))
+    game_files = [
+        path for path in changed if path.startswith("game/") and not path.endswith(".uid")
+    ]
+    issues: list[str] = []
+    if outside:
+        issues.append("Changed files outside game/: " + ", ".join(outside))
+    if len(game_files) > limit:
+        issues.append(
+            f"Changed {len(game_files)} files under game/. The limit is {limit}."
+        )
+    return issues
+
+
 def same_files_as_open_task(tasks: list[dict], files_to_touch: list[str]) -> str:
     """An open task that already owns this exact file list, or ""."""
     wanted = {path.strip() for path in files_to_touch if str(path).strip()}
@@ -318,7 +334,7 @@ def task_problems(
         issues.append("Name the files this task may change (files_to_touch).")
     elif len(files) > MAX_FILES:
         issues.append(
-            f"At most {MAX_FILES} files. One pass cannot take a whole feature; split it."
+            f"At most {MAX_FILES} files under game/. Split only if this is two outcomes."
         )
     if not (out_of_scope or "").strip():
         issues.append("Say what this task must not do (out_of_scope).")

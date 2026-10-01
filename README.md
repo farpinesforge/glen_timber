@@ -56,8 +56,8 @@ result before anything else happens.
 | `check` | Verifies Godot, git, API keys, models, and budget. Run this first. |
 | `demo` | Full pipeline with a fake model. Free. |
 | `plan "<goal>"` | Director reviews a goal. Does not start work. |
-| `approve-direction` | Turns that brief into tasks. |
-| `approve-plan` | Turns proposed tasks into ready work. Required before `run`. |
+| `approve-direction` | Turns an approved brief into one ready task. |
+| `approve-plan` | Turns leftover proposed tasks into ready work. |
 | `questions` | Lists questions agents asked you. |
 | `answer Q001 "..."` | Answers a question and unblocks its task. |
 | `status` | Goal, every task and its status, open questions, spend today. |
@@ -81,52 +81,39 @@ threshold. Without it, an expensive call stops the run instead of spending.
 ## The team
 
 ```
-You <-> Director            vision, pushback, the statement of work
+You <-> Director            checks the bible, records the outcome
           |
-        Slicer              tiny ordered tasks
-          |
-   Programming Lead         brief, diff review, closes after QA
-      /            \
- Programmer       QA        edits and tests  /  checks criteria
+      Programmer            does that outcome, then runs the suite
 ```
 
-Messages may only travel along those lines. The Programmer and QA Tester never
-talk to each other — everything goes through the Lead, so one agent always owns
-the decision about whether work passes. Try it and you get a `RoutingError`.
+The Programmer reports to you. The suite is the check. Messages may only
+travel along those lines.
 
 The graph lives in `studio/config.py` as a list of pairs:
 
 ```python
 ALLOWED_EDGES = [
-    ("director", "slicer"),
-    ("slicer", "programming_lead"),
-    ("programming_lead", "programmer"),
-    ...
+    ("human", "director"),
+    ("director", "human"),
+    ("director", "programmer"),
+    ("programmer", "human"),
 ]
 ```
 
-Adding a Designer, or giving the Lead a second Programmer, is a matter of
-appending rows and writing a prompt file. No other code changes.
+Adding a role later is a matter of appending rows and writing a prompt file.
 
 ---
 
 ## How work flows
 
 1. You give the **Director** a goal. They check it against the bible and
-   may push back or ask you a question. Nothing is planned yet.
-2. You run `approve-direction`. The **Director** records a short statement
-   of work.
-3. The **Slicer** cuts that statement into tiny ordered tasks. You read the
-   board and `approve-plan`. Nothing is built until you do.
-4. `run` hands the next unblocked task to the **Programming Lead**.
-5. The Lead briefs the **Programmer**, then reviews the real diff.
-6. **QA** checks each criterion. A miss goes back to the Programmer through
-   the Lead. If the Lead already approved the diff and QA approves, the
-   task is done.
+   may push back or ask you a question. Nothing is built yet.
+2. You run `approve-direction`. That records the outcome as one task.
+3. `run` hands that task to the **Programmer**. They do it everywhere the
+   pattern already exists, then run the suite. The task is done when the
+   suite passed.
 
-Agents signal their judgement by ending a reply with `VERDICT: APPROVE`,
-`VERDICT: REVISE`, or `VERDICT: BLOCKED`. A task that fails three cycles is
-marked `blocked` and waits for you.
+A task that fails three attempts is marked `blocked` and waits for you.
 
 ### Definition of done
 
@@ -137,8 +124,8 @@ like:
 - `player cannot pass through a tile marked as solid`
 - `game/tests/run_tests.gd passes with no failures`
 
-A criterion with no evidence is NOT MET. That rule is in QA's prompt and is
-what keeps the studio honest.
+The suite has to pass. A report that never ran the tests does not close
+the task.
 
 ---
 
@@ -151,7 +138,7 @@ crossed — so hitting a limit costs nothing.
 
 | Limit | Default | Override |
 |---|---|---|
-| Per task | $1.00 | `STUDIO_MAX_USD_PER_TASK` |
+| Per task | $3.00 | `STUDIO_MAX_USD_PER_TASK` |
 | Per day | $5.00 | `STUDIO_MAX_USD_PER_DAY` |
 | Model calls per task | 84 | `STUDIO_MAX_CALLS_PER_TASK` |
 | Revision cycles per task | 3 | `STUDIO_MAX_REVISION_CYCLES` |
@@ -160,10 +147,10 @@ crossed — so hitting a limit costs nothing.
 On top of that, each agent has a `max_turns` ceiling on its tool-use loop, so
 a single agent cannot spin indefinitely even within budget.
 
-The Programmer and QA use the strong model (`gpt-5.6-terra` by default).
-The cheap model shipped work that booted and still could not be played.
-Planning roles use that same strong model. Budget caps still apply. Set
-`STUDIO_STRONG_MODEL` to change all of them together:
+The Director and the Programmer use the strong model (`gpt-5.6-terra` by
+default) with high reasoning. The cheap model shipped work that booted and
+still could not be played. Budget caps still apply. Set
+`STUDIO_STRONG_MODEL` to change both of them together:
 
 ```bash
 export STUDIO_STRONG_MODEL=gpt-5.6-terra
@@ -340,8 +327,8 @@ Rules that keep agents from inventing a different game:
 
 - If it is not in the bible, they must `ask_human` instead of guessing.
 - They cannot edit the bible. Only you can.
-- New plans land as **proposed** tasks. Nothing starts until you run
-  `./studio.sh approve-plan`.
+- New work lands as one task after you run `./studio.sh approve-direction`.
+  Nothing is built until you then run `./studio.sh run`.
 - A question parks that task. You answer when you want:
   `./studio.sh questions` then `./studio.sh answer Q001 "your answer"`.
 - Copy anything lasting into the bible yourself, so the next run still has it.

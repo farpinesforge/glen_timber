@@ -46,21 +46,16 @@
 #        YOUR TURN.
 #        If it is right:   ./studio.sh approve-direction
 #        If they pushed back and you still want it: same command (that is the override).
-#        Then SIT TIGHT while the Director and Slicer write the board.
+#        Then SIT TIGHT while the Director records the outcome. That creates one task.
 #
-#   5. Read the proposed tasks (order, files, "not", criteria).
-#        YOUR TURN.
-#        If they look right:   ./studio.sh approve-plan
-#        If they look wrong:   do not approve. Tighten the goal and plan again.
-#
-#   6. ./studio.sh run
-#        SIT TIGHT (paid). One task: Lead → Programmer → QA.
+#   5. ./studio.sh run
+#        SIT TIGHT (paid). The Programmer does that whole outcome, then runs the tests.
 #        Watch the lines. Do not type.
 #
-#   7. ./studio.sh play
+#   6. ./studio.sh play
 #        YOUR TURN. A window opens. You look. Close it when done.
 #
-#   8. Repeat 6–7 for the next approved task, or go back to 3 for a new goal.
+#   7. Plan the next outcome, or stop.
 #
 # Lost?  ./studio.sh            (prints where you are and the next safe command)
 #
@@ -72,7 +67,7 @@
 #   STUDIO_OFFLINE=1 ./studio.sh demo
 #   ./studio.sh check
 #   ./studio.sh plan "Keep the carpenter from walking off the dock"
-#   ./studio.sh approve-plan
+#   ./studio.sh approve-direction
 #   ./studio.sh run
 #   ./studio.sh play
 #   ./studio.sh status
@@ -87,9 +82,9 @@
 #   help                YOU. Instant. This playbook.
 #   check               WAIT a few seconds if it lists OpenAI models.
 #   demo                WAIT. Fake model. No money. Use STUDIO_OFFLINE=1.
-#   plan "..."          WAIT. Paid. Then YOU read the tasks.
-#   approve-plan        YOU. Instant. Turns proposals into ready work.
-#   run                 WAIT. Paid. One task. Then YOU play.
+#   plan "..."          WAIT. Paid. Then YOU read the brief.
+#   approve-direction   YOU. Turns an approved brief into one task.
+#   run                 WAIT. Paid. The Programmer does that outcome. Then YOU play.
 #   task T001           WAIT. Paid. One named task.
 #   play                YOU. Game window. Close it to stop.
 #   edit                YOU. Godot editor.
@@ -106,7 +101,7 @@
 # How to refuse work
 # -----------------------------------------------------------------------------
 #
-#   Bad plan:  do not run approve-plan.
+#   Bad brief: do not run approve-direction.
 #   Stopped task, try once more:  ./studio.sh retry T001   then   ./studio.sh run
 #   Play was not good enough:     ./studio.sh feedback T001 "what you saw"   then   ./studio.sh run
 #   Stopped task, drop it:        ./studio.sh cancel T001
@@ -122,7 +117,7 @@
 # -----------------------------------------------------------------------------
 #
 #   OPENAI_API_KEY lives in .env (gitignored). You do not export it.
-#   Programmer and QA use Luna. Director, Slicer, and Lead use Terra.
+#   Director and Programmer use Terra, with high reasoning.
 #
 # =============================================================================
 

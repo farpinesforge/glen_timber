@@ -19,7 +19,7 @@ def test_complete_retries_then_succeeds(monkeypatch):
     monkeypatch.setattr(config, "OFFLINE", False)
     calls = {"n": 0}
 
-    def flaky(model, messages, tools):
+    def flaky(model, messages, tools, reasoning_effort=None):
         calls["n"] += 1
         if calls["n"] < 3:
             raise ConnectionResetError(54, "Connection reset by peer")
@@ -37,7 +37,7 @@ def test_complete_retries_then_succeeds(monkeypatch):
 def test_complete_gives_up_with_a_readable_error(monkeypatch):
     monkeypatch.setattr(config, "OFFLINE", False)
 
-    def always_down(model, messages, tools):
+    def always_down(model, messages, tools, reasoning_effort=None):
         raise ConnectionResetError(54, "Connection reset by peer")
 
     monkeypatch.setattr(llm, "_invoke_model", always_down)

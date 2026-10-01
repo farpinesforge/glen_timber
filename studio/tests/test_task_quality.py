@@ -60,19 +60,21 @@ def test_a_brief_may_name_the_paired_scene_during_a_revision():
     assert not brief_problems(brief, allowed)
 
 
-def test_too_many_files_is_rejected():
+def test_a_pass_may_edit_the_game_and_not_the_studio():
+    from studio.task_quality import scope_problems
+
+    assert scope_problems(set(), {"game/scripts/forest.gd"}) == []
+    assert scope_problems(set(), {"game/scripts/forest.gd.uid"}) == []
+    outside = scope_problems(set(), {"studio/config.py"})
+    assert outside and "outside game/" in outside[0]
+    too_many = {f"game/scripts/file_{index}.gd" for index in range(25)}
+    assert any("limit is 24" in issue for issue in scope_problems(set(), too_many))
     issues = task_problems(
         acceptance_criteria=["scene boots", "tests pass"],
-        files_to_touch=[
-            "game/scenes/a.tscn",
-            "game/scripts/a.gd",
-            "game/scenes/b.tscn",
-            "game/scripts/b.gd",
-            "game/tests/test_a.gd",
-        ],
+        files_to_touch=[f"game/scripts/file_{index}.gd" for index in range(25)],
         out_of_scope="Do not restyle the carpenter.",
     )
-    assert any("At most 2 files" in issue for issue in issues)
+    assert any("At most 24 files" in issue for issue in issues)
 
 
 def test_compound_title_is_rejected():
@@ -156,21 +158,20 @@ def test_a_statement_of_three_outcomes_is_rejected(store):
     assert sow_problems(["One slice"], ["the file contains 120"], ["no art"]) == []
 
 
-def test_one_outcome_may_become_several_tiny_tasks():
-    assert slice_problems(3, 1) == []
+def test_one_outcome_is_one_task():
     assert slice_problems(1, 1) == []
     assert slice_problems(0, 1)
-    assert slice_problems(4, 1)
+    assert slice_problems(2, 1)
 
 
-def test_three_criteria_is_two_tasks():
+def test_five_criteria_is_more_than_one_outcome():
     issues = task_problems(
-        acceptance_criteria=["edge moves", "marker exists", "route is open"],
+        acceptance_criteria=["one", "two", "three", "four", "five"],
         files_to_touch=["game/scripts/village.gd"],
         out_of_scope="Do not add a marker in this pass.",
         how_to_verify="read_file village.gd",
     )
-    assert any("At most 2 criteria" in issue for issue in issues)
+    assert any("At most 4 criteria" in issue for issue in issues)
 
 
 def test_scope_drift_ignores_allowed_files_and_godot_uids():

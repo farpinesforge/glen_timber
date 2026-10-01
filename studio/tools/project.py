@@ -1,7 +1,7 @@
 """Tools for reading and updating persistent studio state.
 
-These are how the Director and Slicer turn a goal into tracked work, and how any
-agent records a conclusion worth remembering after the process exits.
+These are how the Director records an outcome, and how any agent records a
+conclusion worth remembering after the process exits.
 """
 
 from __future__ import annotations
@@ -158,11 +158,9 @@ def record_sow(
 
 @tool(
     "create_task",
-    "Create one tiny task one short run can finish. "
-    "Required: exactly 2 objective criteria, at most 2 files, how_to_verify, "
-    "and what this pass must not do. One edit only. A map edge, a marker, "
-    "and a walk check are three tasks. "
-    "Number them: priority 1 first, later tasks depends_on the earlier id. "
+    "Create one task for one outcome. "
+    "Required: objective criteria, at most 24 files under game/, how_to_verify, "
+    "and what this pass must not do. "
     "Feel-words and compound 'and then' briefs are rejected.",
     obj(
         {
@@ -184,11 +182,11 @@ def record_sow(
             },
             "how_to_verify": {
                 "type": "string",
-                "description": "The check QA must run: run_tests, run_godot_check, check_scene, or read_file, and what passing looks like.",
+                "description": "The check: run_tests, run_godot_check, check_scene, or read_file, and what passing looks like.",
             },
             "priority": {
                 "type": "integer",
-                "description": "1 runs first. For a split feature use 1, then 2, then 3.",
+                "description": "1 runs first.",
             },
             "depends_on": {
                 "type": "array",

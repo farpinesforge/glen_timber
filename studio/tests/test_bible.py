@@ -24,9 +24,13 @@ def test_shared_context_describes_the_game_that_exists():
     assert "docs/decisions.md" in text
 
 
-def test_the_programmer_and_qa_use_the_strong_model():
+def test_the_programmer_uses_the_strong_model():
     assert config.AGENTS["programmer"].model == config.STRONG_MODEL
-    assert config.AGENTS["qa_tester"].model == config.STRONG_MODEL
+    assert config.AGENTS["programmer"].reasoning_effort == "high"
+    assert config.AGENTS["programmer"].max_turns == 24
+    assert "qa_tester" not in config.AGENTS
+    assert "slicer" not in config.AGENTS
+    assert "programming_lead" not in config.AGENTS
 
 
 def test_every_role_sees_the_places_that_exist(store):
@@ -45,10 +49,7 @@ def test_every_role_sees_the_places_that_exist(store):
 def test_every_role_prompt_includes_the_bible():
     for filename in (
         "director.md",
-        "slicer.md",
-        "programming_lead.md",
         "programmer.md",
-        "qa_tester.md",
     ):
         text = load_prompt(filename)
         assert "Game bible" in text
@@ -57,35 +58,29 @@ def test_every_role_prompt_includes_the_bible():
         assert "ask_human" in text
 
 
-def test_only_the_roles_that_touch_code_carry_the_godot_handbook():
-    """Planning roles do not write GDScript; the handbook is not free."""
-    for filename in ("programmer.md", "programming_lead.md", "qa_tester.md"):
-        text = load_prompt(filename)
-        assert "Godot agent handbook" in text, filename
-        assert "check_scene" in text, filename
-    for filename in ("director.md", "slicer.md"):
-        assert "Godot agent handbook" not in load_prompt(filename), filename
+def test_only_the_programmer_carries_the_godot_handbook():
+    """The Director does not write GDScript. The handbook is not free."""
+    text = load_prompt("programmer.md")
+    assert "Godot agent handbook" in text
+    assert "check_scene" in text
+    assert "Godot agent handbook" not in load_prompt("director.md")
 
 
 def test_a_new_place_is_planned_as_a_scene_change_with_a_way_back():
     director = load_prompt("director.md")
-    slicer = load_prompt("slicer.md")
     assert "record_sow" in director
     assert "Planner" not in director
     assert "separate scene" in director
-    assert "smallest" in director
     assert "ask_human" in director
     assert "Wire the house" in director
     assert "where should they" in director
     assert "#7cb86a" in director
-    assert "Do not leave the return unwired" in slicer
-    assert "RESPLIT" in slicer
-    assert "check_scene" in slicer
+    assert "everywhere" in director
     programmer = load_prompt("programmer.md")
-    qa = load_prompt("qa_tester.md")
     assert "south exit" in programmer
     assert "pattern was new" in programmer
-    assert "test_transitions.gd" in qa
+    assert "run_tests" in programmer
+    assert "everywhere" in programmer
 
 
 def test_the_handbook_tells_agents_what_each_check_cannot_prove():

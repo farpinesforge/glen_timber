@@ -61,12 +61,12 @@ BIBLE_PATH = DOCS_DIR / "game-bible.md"
 # How to implement and verify. Only the roles that touch code get it; the
 # planning roles do not write GDScript and would only pay for the tokens.
 HANDBOOK_PATH = DOCS_DIR / "godot-handbook.md"
-HANDBOOK_ROLES = ("programmer.md", "programming_lead.md", "qa_tester.md")
+HANDBOOK_ROLES = ("programmer.md",)
 
 # Product/feel decisions the owner must approve before work proceeds.
 # Technical choices (node types, file layout, tests) are not gated.
 GATES = {
-    "milestone": True,  # a new plan does not become work until approve-plan
+    "milestone": True,  # a new plan does not become work until approve-direction
     "design": True,     # new mechanics
     "visual": True,     # anything that changes how the game looks
     "scope": True,      # anything past the current milestone
@@ -107,9 +107,10 @@ class AgentSpec:
     model: str
     prompt_file: str
     tools: list[str] = field(default_factory=list)
-    # Hard ceiling on tool-use turns in one activation. Keep this low: if a
-    # role needs more, the task is too big or the model is stuck.
+    # Hard ceiling on tool-use turns in one activation.
     max_turns: int = 8
+    # Passed to the provider when it understands it. Dropped otherwise.
+    reasoning_effort: str | None = None
 
 
 AGENTS: dict[str, AgentSpec] = {
@@ -122,6 +123,7 @@ AGENTS: dict[str, AgentSpec] = {
         # Terra.
         model=STRONG_MODEL,
         prompt_file="director.md",
+        reasoning_effort="high",
         tools=[
             "read_file",
             "search_files",
@@ -133,53 +135,14 @@ AGENTS: dict[str, AgentSpec] = {
         ],
         max_turns=6,
     ),
-    "slicer": AgentSpec(
-        name="slicer",
-        title="Slicer",
-        # Cuts a signed statement into short tasks. This role decides the
-        # shape of every task and how each one gets verified. On the cheap
-        # model it twice asked the boot check to prove a scene the boot check
-        # never loads. Terra. Twelve turns: the last real plan spent the first
-        # half reading, and eight left no room for one rejected create_task.
-        model=STRONG_MODEL,
-        prompt_file="slicer.md",
-        tools=[
-            "read_file",
-            "list_files",
-            "state_read",
-            "create_milestone",
-            "create_task",
-        ],
-        max_turns=12,
-    ),
-    "programming_lead": AgentSpec(
-        name="programming_lead",
-        title="Programming Lead",
-        # Brief, review, and the final yes after QA. Terra.
-        model=STRONG_MODEL,
-        prompt_file="programming_lead.md",
-        tools=[
-            "read_file",
-            "search_files",
-            "list_files",
-            "git_status",
-            "git_diff",
-            "state_read",
-            "record_decision",
-            "ask_human",
-        ],
-        max_turns=4,
-    ),
     "programmer": AgentSpec(
         name="programmer",
         title="Programmer",
-        # Writes the game. The cheap model shipped scenes the owner could not
-        # play. Terra, same budget caps. Do not point this back at Luna.
-        # A task may touch two files. Read both, edit both, check, fix once,
-        # check again, report: eight. Six had no margin, and the first real
-        # two-file task ran out of turns doing exactly what its brief said.
+        # One outcome, every file it touches. Terra with high reasoning.
+        # Twenty-four turns: read the places, edit them, run the suite, fix, report.
         model=STRONG_MODEL,
         prompt_file="programmer.md",
+        reasoning_effort="high",
         tools=[
             "read_file",
             "search_files",
@@ -194,25 +157,7 @@ AGENTS: dict[str, AgentSpec] = {
             "git_diff",
             "ask_human",
         ],
-        max_turns=8,
-    ),
-    "qa_tester": AgentSpec(
-        name="qa_tester",
-        title="QA Tester",
-        # Checks the diff. Luna approved work that rendered as an empty screen.
-        model=STRONG_MODEL,
-        prompt_file="qa_tester.md",
-        tools=[
-            "read_file",
-            "search_files",
-            "list_files",
-            "run_tests",
-            "run_godot_check",
-            "check_scene",
-            "git_diff",
-            "ask_human",
-        ],
-        max_turns=4,
+        max_turns=24,
     ),
 }
 
@@ -226,17 +171,12 @@ AGENTS: dict[str, AgentSpec] = {
 ALLOWED_EDGES: list[tuple[str, str]] = [
     ("human", "director"),
     ("director", "human"),
-    ("director", "slicer"),
-    ("slicer", "programming_lead"),
-    ("programming_lead", "programmer"),
-    ("programmer", "programming_lead"),
-    ("programming_lead", "qa_tester"),
-    ("qa_tester", "programming_lead"),
+    ("director", "programmer"),
+    ("programmer", "human"),
 ]
 
-# Deliberately absent: ("programmer", "qa_tester") and ("qa_tester", "programmer").
-# Programmer and QA coordinate through the Lead so that one agent always owns
-# the decision about whether work passes or goes back for revision.
+# The Programmer reports to the owner and may ask_human directly. A Lead and a
+# QA model used to sit between them and rewrite the outcome into a two-file task.
 
 
 # ---------------------------------------------------------------------------
@@ -246,15 +186,12 @@ ALLOWED_EDGES: list[tuple[str, str]] = [
 
 @dataclass(frozen=True)
 class BudgetLimits:
-    max_usd_per_task: float = 1.00
+    max_usd_per_task: float = 3.00
     max_usd_per_day: float = 5.00
     max_usd_per_plan: float = 1.00
-    # Three attempts. Each activation may spend its turn cap and then one
-    # tool-free report: Lead 5 + Programmer 9 + Lead 5 + QA 5 = 24. One
-    # re-brief if the Lead's first brief was too big adds 5. Three attempts
-    # plus one extra QA look (5) is 82. The cap sits above that path so it
-    # cannot fire in the middle of a pass the turn limits allow.
-    # Planning stays lower: the Director's brief and statement, plus the Slicer.
+    # Three attempts. Each one is up to 24 tool turns plus one report: 75.
+    # The cap sits above that so it cannot fire in the middle of a pass the
+    # turn limit allows. Planning stays on its own counter.
     max_model_calls_per_task: int = 84
     max_model_calls_per_plan: int = 40
     # Three attempts, then stop. One can miss, one can correct, one can
@@ -265,7 +202,7 @@ class BudgetLimits:
 
 
 BUDGET = BudgetLimits(
-    max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 1.00)),
+    max_usd_per_task=float(os.environ.get("STUDIO_MAX_USD_PER_TASK", 3.00)),
     max_usd_per_day=float(os.environ.get("STUDIO_MAX_USD_PER_DAY", 5.00)),
     max_usd_per_plan=float(os.environ.get("STUDIO_MAX_USD_PER_PLAN", 1.00)),
     max_model_calls_per_task=int(os.environ.get("STUDIO_MAX_CALLS_PER_TASK", 84)),

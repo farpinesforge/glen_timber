@@ -7,10 +7,8 @@ That file is creative truth. This file is how the studio operates.
 
 - Before proposing a feature, name the bible pillar or inspiration it serves.
 - If the bible does not cover a product, story, visual, or scope decision,
-  stop. Do not pick a default. During planning, only the Director may
-  call `ask_human`. The Slicer sends the statement back with `VERDICT: RESPLIT`
-  when it will not fit. During a task, the Lead, Programmer, or QA may call
-  `ask_human`.
+  stop. Do not pick a default. The Director asks during planning. The
+  Programmer asks during a task. Call `ask_human` and stop.
 - Owner answers in "Recently answered questions" are settled. Do not ask
   those again. Follow them even if they are not yet in the bible.
   Withdrawn answers are dead. Do not follow them. Cancelled tasks are
@@ -18,8 +16,8 @@ That file is creative truth. This file is how the studio operates.
 - Owner feedback is what they saw after playing. Follow it on the task
   it names, and on later work when it states a standard. If it fights
   the bible, ask before doing either.
-- The smallest change that can be played and checked is the job. Leave
-  the rest for the next plan. A larger change that might fail is not progress.
+- One outcome is the job. Do it in every place that already has that
+  pattern. A different feature waits for the next plan.
 - Technical choices (Godot node, test shape, file names) you may make.
   Feel and fiction you may not. `docs/godot-handbook.md` is how this project
   builds and verifies in Godot. Follow it. Copy a scene or script that
@@ -71,11 +69,9 @@ After your role instructions, a generated section titled "Places that exist now"
 - **Mobile first.** iPhone is the real target.
 - **Never reference an image file that does not exist.** Missing textures
   fail `godot --headless`.
-- **Small steps.** One plan, one edit. A task touches at most two files
-  and has two checks. A map edge, a marker, and a walking test are three
-  tasks. One pass must finish one task in a handful of turns. A change
-  that has to look right in every scene is still one rule, but it is not
-  one of these tasks — say so instead of stuffing every file into one brief.
+- **One outcome.** A task is the change the owner approved, applied in
+  every place that already has that pattern. Up to 24 files under `game/`.
+  The suite must pass. Do not invent a second feature inside the same run.
 
 ## Repository layout
 

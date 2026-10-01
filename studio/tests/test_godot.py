@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(not godot_available(), reason="Godot is not inst
 
 
 def ctx(store) -> ToolContext:
-    return ToolContext(store=store, agent="qa_tester", task_id="T001")
+    return ToolContext(store=store, agent="programmer", task_id="T001")
 
 
 def test_shutdown_noise_is_not_treated_as_a_failure():
