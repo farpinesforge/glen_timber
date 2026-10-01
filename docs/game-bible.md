@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-09-28 (restoration and exploration pass)
+Last updated: 2026-10-01 (early tool ladder)
 
 ---
 
@@ -121,6 +121,60 @@ the region grow.**
 
 Not every session needs every step. The best unlocks create a small cascade
 rather than only paying currency.
+
+There is no XP bar and no coins in this early game. A tool changes what you
+can do in the world. It does not gain power by being used.
+
+### The early ladder — chosen
+
+The workshop is the **cabin yard** (`game/scenes/cabin.tscn`), the one-screen
+place reached from the upper-left exit of the forest. The forge and the saw
+stay outdoors in that yard. The cabin interior is not part of this ladder.
+Do not move the forge indoors, and do not remove the interior unless the
+owner asks.
+
+The village is where finished boards are spent. The walk is village, forest,
+cabin. That is one trip out and one trip home, not a trip for every log. The
+three small trees stand in the yard, or just outside it on the forest side of
+that exit, so chopping and sawing happen in the same visit.
+
+This is the first progression. Do not add a step, a material, or a station
+that is not listed here. The first thing the hammer fixes is **not** chosen.
+Do not pick it, and do not put it in the cabin yard. The yard is the workshop.
+
+1. **Empty hands pick things up.** The player starts with no tools. In the
+   cabin yard are a rusty axe, a cold forge, and, beside the forge, a few
+   stones and one lump of old iron. Hands can carry those. Hands cannot cut
+   a tree.
+2. **The forge wakes up.** Standing at the forge with the stones and the old
+   iron, the player restores the axe. The forge visibly changes. That is the
+   first world change. Those scraps are not chopped, mined, or smelted, and
+   the forge does not burn a fuel item.
+3. **The restored axe cuts only small trees.** Three small trees stand in the
+   cabin yard, or just outside it on the forest side of the cabin exit. Each
+   is one log. They are enough for the first repair. They do not need to
+   respawn for that repair. Do not turn the rest of the forest into resource
+   nodes for this step, and do not put these three trees on the village painting.
+4. **The sawhorse turns a log into boards.** The yard already has a sawhorse.
+   That is the saw: a place, not a tool in the hands. It works once the player
+   has a log. The sawmill and lumber pile already in the yard are part of the
+   picture. They are not a second station and not a second recipe. One small log
+   saws into 3 boards. One large log saws into 6 boards. A large log is not
+   required for the first repair. If the sawhorse ever needs a better blade,
+   that is one later upgrade, once, and only after the owner asks for a wood
+   the current blade cannot cut. Do not give the saw its own level track.
+5. **The hammer is the button at a marked repair.** It is not a found item
+   and not a forge tier. With the boards that repair asks for, the player
+   fixes it. The picture changes, and that change is what makes the better
+   piece of iron reachable. It may be the iron itself, or a route that leads
+   to the iron. The repair is unnamed. Ask.
+6. **The axe is improved once.** The better piece of iron is found only
+   because that repair opened the way to it. Bring it to the forge. The axe
+   can then cut large trees. Those large trees are blocking a further route.
+   The upgrade does not add a percentage. It changes which trees can fall.
+
+A third axe rank waits until the owner names a tree the improved axe cannot
+cut. Do not invent that tree, that region, or that rank.
 
 ### Examples — shape only, not promises
 
@@ -259,25 +313,35 @@ proving cleverness.
 
 ## Resources, tools, and crafting
 
-Keep the resource economy **small and legible**.
+The early economy is the ladder in **Core progression**. It is small on
+purpose.
 
-An early prototype loop was: tree → logs → lumber → hammer into a repair.
-That is a useful example of the right *complexity*. It does not define the
-player's profession, and it is not automatically the next task.
+Materials in that ladder:
 
-Principles:
+- **Stones and one lump of old iron**, picked up by hand beside the forge.
+  They restore the rusty axe. They are not an ore vein.
+- **Logs**, one per tree. A small tree's log saws into 3 boards. A large
+  tree's log saws into 6 boards.
+- **Boards**, made only at the sawhorse, one log at a time.
+- **One better piece of iron**, found only after the first hammer repair
+  opens the way. It improves the axe once. It is not smelted.
 
-- prefer a few broad materials over many nearly identical variants
-- avoid long production chains
-- no metallurgy career, smelting tree, or dozens of crafting stations
-- tools are for interacting with and improving the world, not for combat
-- gathering should feed a visible purpose relatively quickly
-- a new material matters when it creates a new possibility, not a larger inventory
-- tools do not wear out, and there is no tool XP, unless the owner later says so
+No nails, ingots, fuel, coal, or a second crafting station. Stone stays
+stone. Do not add a material because a building might someday need it.
 
-Exact materials, tools, processing stations, and side activities are **open**.
-Ask before adding a tool, a resource, a station, or a repair. Do not choose the
-axe, the saw, the hammer, or a different action on the owner's behalf.
+Rules:
+
+- The axe is found rusty, then restored, then improved once. Using it does
+  not fill a bar.
+- Tools do not wear out. There is no tool XP, no durability, and no
+  blacksmith career. The forge has two jobs: restore the axe, then improve
+  it once.
+- The sawhorse is the saw. The hammer is the repair button. Neither is a
+  carried tool with ranks.
+- A new material earns a place only when it makes a new kind of project
+  possible. Ask before adding one.
+- Coins are not in this early game. A shop can be discussed when the owner
+  asks for a shopkeeper. Do not add coins so the shop has something to do.
 
 ---
 
@@ -391,10 +455,12 @@ dungeon. Do not build that gate until the owner selects it.
 
 **Take:** short sittings; walk out, interact with a simple resource, return with
 a useful handful; cute pixels; destinations that are close enough to feel
-comfortable on a phone.
+comfortable on a phone. A tool tier that lets the player cut a tree they can
+already see.
 
-**Leave:** HP, weapons, armor upgrades, ads as the design center, "go deeper" as a
-combat climb, shipwreck-survival tone.
+**Leave:** HP, weapons, armor, ads as the design center, "go deeper" as a
+combat climb, shipwreck-survival tone, and a forge with many rungs for many
+tools.
 
 ---
 
@@ -477,43 +543,71 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 - Gameplay reads `InputSource`, never `Input` directly.
 - Controls stay very simple and comfortable on touch.
 - There is **no attack button**.
-- The interaction and tool-selection UI is **not yet decided**. Do not add a
-  hotbar, a tool cycler, or extra action buttons until the owner chooses them.
-- Context-sensitive interaction is compatible with the direction: near an
-  obvious thing, the available action should be easy to understand. Do not build
-  that UI until the owner asks.
+- There is **one interaction button**. What it does depends on what the
+  player is standing next to:
+  - a pickup: take it
+  - the forge, with the scraps or the better iron in hand: restore or improve the axe
+  - a small tree, with the restored axe: chop
+  - a large tree, with the improved axe: chop
+  - the sawhorse, with a log: saw
+  - a marked repair, with the boards it asks for: hammer
+- If the tool or the material is missing, that same button says what is
+  missing, in one line. It does not open a menu.
+- Do not add a hotbar, a tool cycler, or a second action button.
 
 ---
 
 ## What exists in the repo today
 
-The playable scene is `game/scenes/village.tscn`: a top-down village, a walking
-player, and a following camera. That walk is the current game.
+The current game is a walk through compact places. Nothing gathers, saws, or
+repairs yet. The early ladder is chosen and not built.
 
-A separate room with a sword swing and a goblin was an early movement and
-touch-control test. It is **not the product**. Do not add combat, loot, enemies,
-or tasks that "finish the Zelda slice."
+The home scene is `game/scenes/village.tscn`. The painted map is
+`assets/backgrounds/village_v1.png`. The camera follows. South leads to the
+forest, north to the village green, and the west cottage door to
+`house_west_interior`. The center and east cottage doors are visible markers
+and are not wired. Do not invent destinations for them.
 
-Carpenter-era ideas in old tasks or old docs are prototype history. Do not
-continue them unless this file explicitly preserves them. A separate house
-interior is not approved.
+Already reachable from those places: the green (north to the overlook, door
+to the inn), the forest (cabin, river, meadow, and glade), the cabin yard and
+its interior, and the river's far side at the lakeside. These are the current
+countryside. Do not add another place, and do not treat one of them as an
+unfinished task, until the owner asks.
+
+A sword room and a goblin were an early control test. They are **not the
+product**. Do not add combat, loot, enemies, or tasks that "finish the Zelda
+slice."
+
+The cabin yard already shows a house, a sawhorse, a sawmill, and a lumber
+pile. None of that saws yet. The forge, the rusty axe, the stones, the old
+iron, and the three small trees are not there yet. They belong outdoors in
+that yard, or the trees just outside its forest exit. Do not resize the
+village painting to hold them.
+
+The first hammer repair is not chosen and is not in the scenes. It is not
+the cabin. Ask what it is before building it.
 
 ---
 
 ## Next step — not chosen yet
 
+The early ladder is chosen. The next unnamed piece is the first hammer
+repair: what the player fixes, what that looks like, and how that change
+makes the better piece of iron reachable.
+
 Do not write tasks for a feature this file has not chosen.
 
 Before a plan adds any of the following, the Director asks the owner and waits:
 
-- a change to the village map's size or edges
+- what the first hammer repair is
+- a change to a map's size or edges
 - a new place
-- a tool, a resource, or a repair
+- a material, station, or tool rank that is not in the early ladder
 - a villager, including their name and their line
-- a shop, an arrival, or any other unlock
+- a shop, coins, an arrival, or any other unlock
 
-The owner names the thing. Agents do not pick a fence, a woods, a bridge, a
-field, or a neighbor because it would fit the pillars.
+The owner names the thing. Agents do not pick a fence, a bridge, a field, or
+a neighbor because it would fit the pillars.
 
 ---
 
@@ -542,15 +636,17 @@ The exact monetization model is still open.
 - A northern farm area, a farmer, or a farmer's home
 - Population-management simulation
 - Tile-by-tile city building, zoning, worker assignment
-- Smelting or metallurgy as a career, giant crafting trees
-- Dozens of resource variants, or plank and ore tiers
-- Tool durability, tool XP, and repair chores for the tools themselves
+- Smelting, fuel, nails, ingots, or a second crafting station
+- Extra wood grades, ore tiers, or a third axe rank
+- Tool durability, a tool XP bar, and a saw or hammer upgrade track
 - Farming, gardens, crops, and farming-sim systems
 - Puzzle locks, riddles, obscure logic gates
 - Deep friendship meters, romance, marriage, elaborate NPC schedules
 - Naming the hero or the land
 - A tragic or violent backstory for the quiet region
-- A separate house-interior scene
+- Another building interior. The west cottage and the cabin interior already
+  exist
+- Coins, until the owner asks for a shopkeeper
 - New pixel-art sprites, sound, and music
 - Chrono Trigger–quality animation
 - Online multiplayer or social systems
@@ -565,11 +661,10 @@ and continue.
 
 - Why did the region become quiet?
 - Who is the player? New here, returning, or already part of the place?
-- What is the first restoration, and what does the player see change?
-- What is the first gather or tool action, if the next slice needs one?
+- What is the first thing the hammer fixes, and how does that change make the
+  better piece of iron reachable?
 - Which map edge should grow, if any, and by how much?
 - How many surrounding regions are planned?
-- What are the core resources and tools?
 - How much farming, gardening, fishing, cooking, or other life-sim activity
   exists, if any?
 - How much decoration or customization exists?
