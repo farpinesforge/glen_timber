@@ -370,6 +370,7 @@ func test_every_exit_trigger_can_actually_detect_the_player() -> void:
 		"res://scenes/forest.tscn",
 		"res://scenes/cabin.tscn",
 		"res://scenes/cabin_interior.tscn",
+		"res://scenes/house_west_interior.tscn",
 		"res://scenes/river.tscn",
 		"res://scenes/village_green.tscn",
 		"res://scenes/inn.tscn",

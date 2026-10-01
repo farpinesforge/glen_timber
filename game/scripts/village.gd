@@ -8,8 +8,8 @@ extends Node2D
 ## select CollisionTiles, stamp or right-click-erase the magenta tile, save.
 ## The paint is hidden while playing unless show_collision_paint is on.
 ##
-## HouseDoorWest leads to the inn. HouseDoorCenter and HouseDoorEast remain
-## visible testing markers until their destinations are chosen.
+## HouseDoorWest leads to the house interior. HouseDoorCenter and HouseDoorEast
+## remain visible testing markers until their destinations are chosen.
 
 const MAP_ORIGIN := Vector2(0, -192)
 const MAP := Vector2(1024, 576)
@@ -20,6 +20,7 @@ const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 const GREEN_RETURN := Vector2(512, -162)
 const FOREST_RETURN := Vector2(454, 362)
+const HOUSE_WEST_RETURN := Vector2(192, 180)
 
 static var return_spawn := Vector2.ZERO
 
@@ -65,7 +66,7 @@ func _on_house_door_west_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
 	_leaving = true
-	SceneFade.change_to("res://scenes/inn.tscn")
+	SceneFade.change_to("res://scenes/house_west_interior.tscn")
 
 
 func camera_limits() -> Rect2:

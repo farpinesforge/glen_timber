@@ -79,7 +79,7 @@ func test_cottage_doors_are_marked_and_only_the_west_door_is_wired() -> void:
 	village.queue_free()
 
 
-func test_west_house_door_enters_the_inn_at_its_established_spawn() -> void:
+func test_west_house_door_enters_its_house_interior_and_returns_outside() -> void:
 	var village := await _scene_in_tree()
 	if village == null:
 		return
@@ -87,13 +87,43 @@ func test_west_house_door_enters_the_inn_at_its_established_spawn() -> void:
 	var door := village.get_node("HouseDoorWest") as Area2D
 	player.position = door.position
 	await physics_frames(2)
-	assert_true(village._leaving, "walking into the west house door starts the inn transition")
+	assert_true(village._leaving, "walking into the west house door starts the house transition")
 	village.queue_free()
 
-	var inn_scene: PackedScene = load("res://scenes/inn.tscn")
-	var inn := inn_scene.instantiate()
-	assert_eq(inn.get_node("Player").position, Vector2(320, 318), "the inn uses its established player spawn")
-	inn.free()
+	var interior_scene: PackedScene = load("res://scenes/house_west_interior.tscn")
+	assert_true(interior_scene != null, "the west house interior loads")
+	if interior_scene == null:
+		return
+	var interior := interior_scene.instantiate()
+	assert_eq(interior.get_meta("area_size"), Vector2(640, 360), "the house interior is one design screen")
+	assert_true(interior.find_child("Camera2D", true, false) == null, "the house interior does not scroll")
+	assert_true(interior.get_node_or_null("Desk") != null, "the house has a desk")
+	assert_true(interior.get_node_or_null("CrateA") != null, "the house has a crate")
+	assert_true(interior.get_node_or_null("CrateB") != null, "the house has a second crate")
+	assert_eq(interior.get_node("Player").position, Vector2(320, 318), "the player enters near the south door")
+	interior.free()
+
+	var live := await in_tree(interior_scene)
+	if live == null:
+		assert_true(false, "west house interior loaded")
+		return
+	var exit := live.get_node("DoorExitTrigger") as Area2D
+	live.get_node("Player").position = exit.position
+	await physics_frames(2)
+	assert_true(live._leaving, "walking out the house door starts the return")
+	var village_script: Script = load("res://scripts/village.gd")
+	assert_eq(village_script.return_spawn, village_script.HOUSE_WEST_RETURN, "the return stands outside the west house door")
+	live.queue_free()
+
+	var returned := await _scene_in_tree()
+	if returned == null:
+		return
+	var returned_position: Vector2 = returned.get_node("Player").position
+	var returned_door := returned.get_node("HouseDoorWest") as Area2D
+	assert_eq(returned_position, village_script.HOUSE_WEST_RETURN, "the village drops the player outside the west house")
+	assert_true(returned_position.distance_to(returned_door.position) < 40.0, "the return is beside the west house door")
+	assert_true(not returned_door.overlaps_body(returned.get_node("Player")), "the return does not stand on the west house trigger")
+	returned.queue_free()
 
 
 func test_northern_route_is_walkable() -> void:
