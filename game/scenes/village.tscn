@@ -164,25 +164,6 @@ theme_override_colors/font_color = Color(0.953, 0.918, 0.831, 1)
 theme_override_font_sizes/font_size = 13
 text = "WASD or stick to walk"
 
-[node name="StickBase" type="ColorRect" parent="HUD" unique_id=230126474]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -104.0
-offset_right = 104.0
-offset_bottom = -16.0
-color = Color(1, 1, 1, 0.18)
-
-[node name="Knob" type="ColorRect" parent="HUD/StickBase" unique_id=2098530084]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 28.0
-offset_right = 60.0
-offset_bottom = 60.0
-mouse_filter = 2
-color = Color(0.239, 0.494, 0.651, 0.85)
-
 [node name="AttackButton" type="ColorRect" parent="HUD" unique_id=578073314]
 visible = false
 anchors_preset = 3

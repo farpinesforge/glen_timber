@@ -179,7 +179,7 @@ func _refresh_prompt() -> void:
 		return
 	var action := action_prompt()
 	if action == "":
-		_prompt.text = "WASD to walk. Space to use."
+		_prompt.text = "WASD or stick to walk. Space to use."
 	else:
 		_prompt.text = action
 

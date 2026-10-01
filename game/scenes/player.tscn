@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_facing.png" id="2_body"]
 [ext_resource type="Script" path="res://scripts/carry_hud.gd" id="3_carry"]
+[ext_resource type="Script" path="res://scripts/stick.gd" id="4_stick"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(12, 8)
@@ -45,3 +46,6 @@ shape = SubResource("sword_shape")
 
 [node name="CarryHud" type="CanvasLayer" parent="."]
 script = ExtResource("3_carry")
+
+[node name="Stick" type="CanvasLayer" parent="."]
+script = ExtResource("4_stick")

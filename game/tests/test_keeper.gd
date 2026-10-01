@@ -67,6 +67,17 @@ func test_three_small_trees_become_boards_and_stay_down() -> void:
 	again.queue_free()
 
 
+func test_the_thumb_stick_comes_with_leaf() -> void:
+	var yard = await _yard()
+	assert_true(yard.get_node_or_null("Player/Stick/StickBase") != null, "the yard has the thumb stick")
+	yard.queue_free()
+	for path in ["res://scenes/village.tscn", "res://scenes/forest.tscn", "res://scenes/inn.tscn"]:
+		var place = await in_tree(load(path))
+		assert_true(place.get_node_or_null("Player/Stick/StickBase") != null, path + " has the thumb stick")
+		assert_eq(place.get_node_or_null("HUD/StickBase"), null, path + " does not draw a second stick")
+		place.queue_free()
+
+
 func test_the_things_on_the_ground_are_their_pictures() -> void:
 	var yard = await _yard()
 	assert_true(_picture(yard, "Axe").ends_with("axe_rusty.png"), "the axe on the ground is its picture")

@@ -566,7 +566,8 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 ## Platforms and controls
 
 - **Primary:** iPhone, landscape, either way up.
-- **Desktop:** WASD for development is fine.
+- **Desktop:** WASD for development is fine. The bottom-left thumb stick is
+  the same move, and it is on every screen.
 - Gameplay reads `InputSource`, never `Input` directly.
 - Controls stay very simple and comfortable on touch.
 - There is **no attack button**.

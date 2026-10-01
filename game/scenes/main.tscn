@@ -34,24 +34,6 @@ theme_override_colors/font_color = Color(0.957, 0.91, 0.757, 1)
 theme_override_font_sizes/font_size = 13
 text = "WASD or stick to walk · Space or gold button to swing"
 
-[node name="StickBase" type="ColorRect" parent="HUD"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -104.0
-offset_right = 104.0
-offset_bottom = -16.0
-color = Color(1, 1, 1, 0.18)
-
-[node name="Knob" type="ColorRect" parent="HUD/StickBase"]
-offset_left = 28.0
-offset_top = 28.0
-offset_right = 60.0
-offset_bottom = 60.0
-color = Color(0.239, 0.494, 0.651, 0.85)
-mouse_filter = 2
-
 [node name="AttackButton" type="ColorRect" parent="HUD"]
 anchors_preset = 3
 anchor_left = 1.0

@@ -72,6 +72,8 @@ After your role instructions, a generated section titled "Places that exist now"
   invent one.
 - 640×360 is the design size. iPhones fill the screen and show extra width.
 - Gameplay reads `InputSource`, never `Input`.
+- The thumb stick is bottom-left on the player, in every place. Do not add
+  a second one to a scene.
 - The game starts at `game/scenes/cabin.tscn`, Leaf's yard. The old sword room is not the product.
 
 ## Product constraints

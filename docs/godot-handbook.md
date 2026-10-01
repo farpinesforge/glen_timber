@@ -98,6 +98,8 @@ game/
 `game/assets/README.md` is the list. Do not invent a texture path, and do
 not drop a new PNG next to `player_facing.png`. The corner row of what Leaf
 is carrying is drawn on the player from `sprites/items/`. It is not a hotbar.
+The thumb stick is also on the player, bottom-left, so every place has it.
+Do not copy that stick into a scene.
 
 A scene's script is `game/scripts/<same name>.gd`. Do not nest deeper
 without being told to.
