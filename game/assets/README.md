@@ -21,8 +21,8 @@ not the next step. `tiles/` stays the collision stamp.
 |---|---|---|
 | Leaf's later sheets | `sprites/characters/leaf/` | Walk, pick-up, swing. Same facing trick as the idle sheet. Not one file per direction. |
 | A named person | `sprites/characters/villagers/<name>/` | Empty until the owner names that person. |
-| Something he carries | `sprites/items/materials/` | Log, stones, old iron, boards. |
-| A tool icon | `sprites/items/tools/` | `axe_rusty`, `axe_restored`. One improved axe only when that rank exists. |
+| Something he carries | `sprites/items/materials/` | `log.png`, `stones.png`, `iron.png`, `boards.png`. Each is 32×32. |
+| A tool icon | `sprites/items/tools/` | `axe_rusty.png`, `axe_restored.png`. Each is 32×32. One improved axe only when that rank exists. |
 | An object he can walk behind | `sprites/props/` | Forge, small tree, stump, axe on the ground, a cottage front, a bridge that gets repaired. |
 | Ground for one place | `backgrounds/places/<place>/` | Grass, path, water, and buildings that are only the picture. One image. He is always drawn on top of it. |
 | The Use button, the prompt | `ui/` | No hotbar, no bars, no coin icon. |

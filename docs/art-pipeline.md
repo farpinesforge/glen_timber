@@ -216,7 +216,7 @@ color. Idle is enough. No weapons.
 | Village ground (exists) | **1024×384** | `village_v1.png`. Do not resize or retile. |
 | Other ground | one image | `backgrounds/places/<place>/` |
 | A prop | its own PNG | `sprites/props/`. Feet at the bottom of the file. |
-| An item icon | its own PNG | `sprites/items/materials/` or `tools/` |
+| An item icon | **32×32** | `sprites/items/materials/` or `tools/`. The six carry icons are already there. |
 | Collision stamp | **16×16** | `tiles/` only. Not scenery. |
 
 - **PNG.** No JPEG, WebP, GIF.
