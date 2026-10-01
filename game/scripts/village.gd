@@ -8,8 +8,8 @@ extends Node2D
 ## select CollisionTiles, stamp or right-click-erase the magenta tile, save.
 ## The paint is hidden while playing unless show_collision_paint is on.
 ##
-## HouseDoorWest, HouseDoorCenter, and HouseDoorEast sit on the three
-## cottage doors in the painting. They are not wired to a scene yet.
+## HouseDoorWest leads to the inn. HouseDoorCenter and HouseDoorEast remain
+## visible testing markers until their destinations are chosen.
 
 const MAP_ORIGIN := Vector2(0, -192)
 const MAP := Vector2(1024, 576)
@@ -34,6 +34,7 @@ func _ready() -> void:
 	_apply_return_spawn()
 	$SouthExitTrigger.body_entered.connect(_on_south_exit_body_entered)
 	$NorthExitTrigger.body_entered.connect(_on_north_exit_body_entered)
+	$HouseDoorWest.body_entered.connect(_on_house_door_west_body_entered)
 	var view := get_viewport().get_visible_rect().size
 	print("Village v1. WASD or stick to walk. View %dx%d (design 640x360)." % [int(view.x), int(view.y)])
 
@@ -58,6 +59,13 @@ func _on_north_exit_body_entered(body: Node2D) -> void:
 		return
 	_leaving = true
 	SceneFade.change_to("res://scenes/village_green.tscn")
+
+
+func _on_house_door_west_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving:
+		return
+	_leaving = true
+	SceneFade.change_to("res://scenes/inn.tscn")
 
 
 func camera_limits() -> Rect2:
