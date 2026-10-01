@@ -218,7 +218,7 @@ game/                   A normal Godot 4.7 project. Agents work here.
   scripts/              GDScript
   scenes/               .tscn files
   tests/                Headless GDScript tests
-  assets/               Art and audio (mostly empty)
+  assets/               Pictures. See game/assets/README.md for the folders.
 
 docs/                   Design notes and architecture decisions
 ```

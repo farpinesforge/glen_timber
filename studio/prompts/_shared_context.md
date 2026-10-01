@@ -40,6 +40,13 @@ After your role instructions, a generated section titled "Places that exist now"
   Do not infer collision from pixel colors. Do not invent a second system.
 - The player sheet is `assets/sprites/player_facing.png` (five 32×48 idle poses).
   Flip for left. Do not redraw or restyle that sheet unless the task says so.
+  New pictures go in the folders in `game/assets/README.md`, not beside that
+  file. Leaf's later sheets: `assets/sprites/characters/leaf/`. Carry icons:
+  `assets/sprites/items/materials/` and `assets/sprites/items/tools/`. An object
+  he can walk behind: `assets/sprites/props/`. Ground that never covers him:
+  `assets/backgrounds/places/<place>/`. The village painting stays
+  `assets/backgrounds/village_v1.png`. `assets/tiles/` is the hidden collision
+  stamp only.
   The player body is collision layer 2. A trigger that must detect the player
   uses collision_mask 2.
 - A trigger the player touches to change scene or area has a child `ColorRect`

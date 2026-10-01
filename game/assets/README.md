@@ -1,17 +1,36 @@
-Drop finished PNGs here. The full style guide (also meant to be uploaded
-into a ChatGPT project) is `docs/art-pipeline.md`.
+Where pictures go. The look is `docs/art-pipeline.md`. The game is
+`docs/game-bible.md`. Do not invent a texture path. A file the game loads
+that is not here breaks `godot --headless`.
 
-- `sprites/player_facing.png` — idle sheet, 160×48, five 32×48 cells:
-  down, up, side, 3/4 toward, 3/4 away. Engine flips side/3/4 for left.
-- `sprites/player_walk.png` — exactly 64×96, 4×4 grid of 16×24, when we
-  have a walk cycle
-- `backgrounds/village_v1.png` — current village map (1024×384). The
-  camera follows the carpenter. Design view is 640×360; iPhones show
-  that or a bit more width.
+Two files are already in use. Leave them here until a task moves them:
+
+- `sprites/player_facing.png` — Leaf's idle sheet, 160×48, five 32×48 cells:
+  down, up, side, 3/4 toward, 3/4 away. The engine flips side and 3/4 for left.
+- `backgrounds/village_v1.png` — the village ground, 1024×384. One painting.
+  The camera follows. Do not slice it into tiles.
 - `tiles/collision_solid.png` — 16×16 magenta stamp for CollisionTiles.
-  Paint or erase it on `village.tscn` in the Godot editor; it is hidden
-  while playing.
-- `backgrounds/woods.png` — exactly 640×360 (one screen), when we have it
+  Hidden while playing. This is solidity, not scenery.
 
-PNG only. Do not add a file and forget to tell the studio — missing
-textures break `godot --headless`.
+## Where a new file goes
+
+Ground never covers Leaf. An object he can walk behind is its own picture,
+sorted with him by the position of its feet. A repeating ground tileset is
+not the next step. `tiles/` stays the collision stamp.
+
+| Kind | Folder | What belongs there |
+|---|---|---|
+| Leaf's later sheets | `sprites/characters/leaf/` | Walk, pick-up, swing. Same facing trick as the idle sheet. Not one file per direction. |
+| A named person | `sprites/characters/villagers/<name>/` | Empty until the owner names that person. |
+| Something he carries | `sprites/items/materials/` | Log, stones, old iron, boards. |
+| A tool icon | `sprites/items/tools/` | `axe_rusty`, `axe_restored`. One improved axe only when that rank exists. |
+| An object he can walk behind | `sprites/props/` | Forge, small tree, stump, axe on the ground, a cottage front, a bridge that gets repaired. |
+| Ground for one place | `backgrounds/places/<place>/` | Grass, path, water, and buildings that are only the picture. One image. He is always drawn on top of it. |
+| The Use button, the prompt | `ui/` | No hotbar, no bars, no coin icon. |
+| Collision stamp | `tiles/` | The hidden magenta tile only. |
+
+Place folders that exist: `cabin`, `cabin_interior`, `village`, `village_green`,
+`inn`, `overlook`, `forest`, `meadow`, `glade`, `river`, `lakeside`, `house_west`.
+Do not add a place folder for a scene that is not in the game.
+
+PNG only. The sawhorse is a prop or part of the cabin picture, not a carried
+tool. The hammer, when he swings it, is a frame on Leaf's use sheet.

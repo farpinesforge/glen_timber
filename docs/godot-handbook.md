@@ -80,12 +80,23 @@ canopy. A house blocks at its walls.
 
 ```
 game/
-  assets/backgrounds/   painted maps
-  assets/sprites/       character and object art
+  assets/backgrounds/   ground pictures. village_v1.png stays put.
+  assets/backgrounds/places/<place>/
+                        later ground for one scene. Never covers the player.
+  assets/sprites/       player_facing.png stays put.
+  assets/sprites/characters/leaf/
+                        later walk and use sheets
+  assets/sprites/items/ materials and tool icons
+  assets/sprites/props/ objects the player can walk behind
+  assets/ui/            the Use button and the prompt. No hotbar.
+  assets/tiles/         the hidden collision stamp only
   scenes/               .tscn, one per screen or reusable object
   scripts/              .gd, named to match its scene
   tests/                test_*.gd, plus the runners
 ```
+
+`game/assets/README.md` is the list. Do not invent a texture path, and do
+not drop a new PNG next to `player_facing.png`.
 
 A scene's script is `game/scripts/<same name>.gd`. Do not nest deeper
 without being told to.
