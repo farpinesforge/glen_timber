@@ -20,7 +20,7 @@ const NORTHERN_AREA := Rect2(0, -192, 1024, 192)
 const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 const GREEN_RETURN := Vector2(512, -162)
 const FOREST_RETURN := Vector2(454, 362)
-const HOUSE_WEST_RETURN := Vector2(192, 180)
+const HOUSE_WEST_RETURN := Vector2(192, 188)
 const HOUSE_EAST_RETURN := Vector2(832, 186)
 const EAST_SCENE := "res://scenes/house_east_interior.tscn"
 const EAST_BOARDS := 9
@@ -103,30 +103,34 @@ func _apply_return_spawn() -> void:
 func _on_south_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
-	_leaving = true
 	# Freeing the player inside body_entered removes a physics body mid-callback.
-	SceneFade.change_to("res://scenes/forest.tscn")
+	if not SceneFade.change_to("res://scenes/forest.tscn"):
+		return
+	_leaving = true
 
 
 func _on_north_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
+	if not SceneFade.change_to("res://scenes/village_green.tscn"):
+		return
 	_leaving = true
-	SceneFade.change_to("res://scenes/village_green.tscn")
 
 
 func _on_house_door_west_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
+	if not SceneFade.change_to("res://scenes/house_west_interior.tscn"):
+		return
 	_leaving = true
-	SceneFade.change_to("res://scenes/house_west_interior.tscn")
 
 
 func _on_house_door_east_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving or not Keeper.east_door_open:
 		return
+	if not SceneFade.change_to(EAST_SCENE):
+		return
 	_leaving = true
-	SceneFade.change_to(EAST_SCENE)
 
 
 func camera_limits() -> Rect2:

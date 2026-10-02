@@ -118,11 +118,13 @@ func test_west_house_door_enters_its_house_interior_and_returns_outside() -> voi
 	var returned := await _scene_in_tree()
 	if returned == null:
 		return
+	await physics_frames(2)
 	var returned_position: Vector2 = returned.get_node("Player").position
 	var returned_door := returned.get_node("HouseDoorWest") as Area2D
 	assert_eq(returned_position, village_script.HOUSE_WEST_RETURN, "the village drops the player outside the west house")
-	assert_true(returned_position.distance_to(returned_door.position) < 40.0, "the return is beside the west house door")
+	assert_true(returned_position.distance_to(returned_door.position) < 52.0, "the return is beside the west house door")
 	assert_true(not returned_door.overlaps_body(returned.get_node("Player")), "the return does not stand on the west house trigger")
+	assert_false(returned._leaving, "standing outside the west house does not lock the other exits")
 	returned.queue_free()
 
 

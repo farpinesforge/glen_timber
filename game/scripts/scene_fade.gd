@@ -24,17 +24,20 @@ func _ready() -> void:
 	add_child(_cover)
 
 
-func change_to(path: String) -> void:
+func change_to(path: String) -> bool:
+	## False when a fade is already running. Callers must not treat that as
+	## a departure, or the scene they are standing in stays locked.
 	if _busy:
-		return
+		return false
 	_carry_player_facing()
 	if DisplayServer.get_name() == "headless":
 		# Tests load the destination themselves. Swapping the scene here
 		# would consume return_spawn before that load.
-		return
+		return true
 	_busy = true
 	InputSource.set_blocked(true)
 	_play(path)
+	return true
 
 
 func _carry_player_facing() -> void:
