@@ -3,9 +3,10 @@
 Last updated: 2026-09-25 (carpenter pass)
 
 Living spec: `docs/game-bible.md`. The table below is the 2026-09-25
-pass. The bible supersedes it: Leaf, the cabin-yard ladder, and one
-village painting at `assets/backgrounds/village_v1.png`. New pictures
-go where `game/assets/README.md` says.
+pass. The bible supersedes it: the working title is Oak Hamlet, Leaf,
+the cabin-yard ladder, and one village painting at
+`assets/backgrounds/village_v1.png`. Oak Hamlet is the name of the
+game, not the land. New pictures go where `game/assets/README.md` says.
 
 ## Settled
 

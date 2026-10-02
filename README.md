@@ -214,7 +214,7 @@ studio/                 The AI studio (Python). Agents cannot write here.
   tests/                Python test suite
 
 game/                   A normal Godot 4.7 project. Agents work here.
-  project.godot         Mobile-oriented: 640x360, landscape, either way up
+  project.godot         Oak Hamlet. 640x360, landscape, either way up
   scripts/              GDScript
   scenes/               .tscn files
   tests/                Headless GDScript tests
@@ -288,9 +288,9 @@ filters them out; so does the QA agent.
 
 ## About the game
 
-A cute, cozy 16-bit top-down game: you are the **village carpenter**.
-Chop logs, saw them at the sawhorse, hammer lumber and nails into a
-repair or a marked plot. No fights, no smelting.
+**Oak Hamlet** (working title) is a 16-bit game about Leaf. He takes the
+empty keeper's post in a forested medieval village of timber, thatch, and
+stone, and repairs what went quiet so someone can use it again. No fights.
 
 **iOS phones are the primary target**, with desktop as a convenience for
 testing.
@@ -310,8 +310,9 @@ size: the game fills the phone and `expand` shows a bit more width on
 modern 19.5:9 screens. The desktop window is a larger iPhone-aspect
 preview so laptop tests are not a tiny 640×360 postage stamp.
 
-What you can play today is a leftover **movement test**. The next milestone
-is village + woods + axe/saw/hammer + one fence.
+What you can play starts in the cabin yard: a rusty axe, a cold forge,
+three small trees, and a sawhorse. The village and the places around it
+are already walkable.
 
 How to run the studio without letting it cook unsupervised is
 `docs/how-we-run.md`.

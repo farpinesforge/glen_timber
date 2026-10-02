@@ -12,13 +12,13 @@ files already in use stay where they are: `sprites/player_facing.png`
 and `backgrounds/village_v1.png`. Gameplay may stay on colored rectangles
 until a file that matches the sizes below exists.
 
-Last updated: 2026-10-01
+Last updated: 2026-10-02
 
 ---
 
 ## Who you are drawing for
 
-A **cute 16-bit SNES** phone game. The player is **Leaf**. He keeps a
+A **cute 16-bit SNES** phone game. The working title is **Oak Hamlet**. Do not letter it onto the picture. The player is **Leaf**. He keeps a
 quiet corner from a cabin yard: he chops, saws boards, and later repairs
 something so a neighbor can use it. He does not own the village, and he
 is not an adventurer.

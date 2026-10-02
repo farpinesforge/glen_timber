@@ -8,9 +8,15 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-10-01 (Leaf, and why the region is quiet)
+Last updated: 2026-10-02 (working title: Oak Hamlet)
 
 ---
+
+## Working title
+
+**Oak Hamlet.** Tentative. This is the name of the game, including the window
+title. It is not the name of the land, the village, or a sign. The region
+stays unnamed. Do not letter this title onto the world.
 
 ## One-sentence pitch
 
@@ -683,7 +689,7 @@ The exact monetization model is still open.
 - Farming, gardens, crops, and farming-sim systems
 - Puzzle locks, riddles, obscure logic gates
 - Deep friendship meters, romance, marriage, elaborate NPC schedules
-- Naming the land. The player is Leaf
+- Naming the land. The player is Leaf. The working title Oak Hamlet does not name the land
 - A tragic or violent reason the region went quiet. The work simply stopped
 - Another building interior. The west cottage and the cabin interior already
   exist

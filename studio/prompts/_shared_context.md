@@ -33,6 +33,8 @@ That file is creative truth. This file is how the studio operates.
 
 ## What exists today (do not regress)
 
+- The working title is **Oak Hamlet**. It is the window title. It is not the name of the land or the village. Do not letter it onto the world.
+
 After your role instructions, a generated section titled "Places that exist now" lists every playable scene. Trust that list. Do not plan a place that is already on it, and do not treat an older goal as unfinished work.
 
 - Village art is `assets/backgrounds/village_v1.png` (1024×384). Camera follows.
