@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-10-02 (working title: Oak Hamlet)
+Last updated: 2026-10-02 (east cottage, improved axe, forest spur)
 
 ---
 
@@ -145,8 +145,9 @@ three small trees stand in the yard, or just outside it on the forest side of
 that exit, so chopping and sawing happen in the same visit.
 
 This is the first progression. Do not add a step, a material, or a station
-that is not listed here. The first thing the hammer fixes is **not** chosen.
-Do not pick it, and do not put it in the cabin yard. The yard is the workshop.
+that is not listed here. The first hammer repair is the east cottage door
+in the village. Do not put that repair in the cabin yard. The yard is the
+workshop.
 
 1. **Empty hands pick things up.** The player starts with no tools. In the
    cabin yard are a rusty axe, a cold forge, and, beside the forge, a few
@@ -169,15 +170,20 @@ Do not pick it, and do not put it in the cabin yard. The yard is the workshop.
    required for the first repair. If the sawhorse ever needs a better blade,
    that is one later upgrade, once, and only after the owner asks for a wood
    the current blade cannot cut. Do not give the saw its own level track.
-5. **The hammer is the button at a marked repair.** It is not a found item
-   and not a forge tier. With the boards that repair asks for, the player
-   fixes it. The picture changes, and that change is what makes the better
-   piece of iron reachable. It may be the iron itself, or a route that leads
-   to the iron. The repair is unnamed. Ask.
-6. **The axe is improved once.** The better piece of iron is found only
-   because that repair opened the way to it. Bring it to the forge. The axe
-   can then cut large trees. Those large trees are blocking a further route.
-   The upgrade does not add a percentage. It changes which trees can fall.
+5. **The hammer is the button at the east cottage door.** It is not a found
+   item and not a forge tier. The door is the gold marker already on the
+   village painting, `HouseDoorEast`. It costs 9 boards, the whole yield of
+   the three small trees. With those boards, the player fixes it. The door
+   then opens `house_east_interior`, one screen. The better piece of iron is
+   on the floor there. The center door stays a marker. The west cottage stays
+   as it is. No one moves in yet. Do not name that neighbor.
+6. **The axe is improved once.** Bring that iron to the forge. The axe can
+   then cut large trees, and it can still cut the small ones. Two large trees
+   stand on a short spur of the forest path, between the walk to the cabin
+   and the fork to the river. They block `clearing`, one quiet screen. The
+   cabin, river, meadow, and glade paths stay open. Each large log saws into
+   6 boards. The upgrade does not add a percentage. It changes which trees
+   can fall. Do not turn the rest of the forest into resource nodes.
 
 A third axe rank waits until the owner names a tree the improved axe cannot
 cut. Do not invent that tree, that region, or that rank.
@@ -582,7 +588,7 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
   What it does depends on what the player is standing next to:
   - a pickup: take it
   - the forge, with the scraps or the better iron in hand: restore or improve the axe
-  - a small tree, with the restored axe: chop
+  - a small tree, with the restored or improved axe: chop
   - a large tree, with the improved axe: chop
   - the sawhorse, with a log: saw
   - a marked repair, with the boards it asks for: hammer
@@ -607,20 +613,24 @@ already there can saw a small log into 3 boards. What he is carrying shows in
 the top-right corner on a dark panel: the picture, and a count beside logs
 and boards. A dark panel at the top-left says what the button will do. The
 Use button sits bottom-right in every place. Three small trees stand in the
-yard. A restored axe cuts them. Nothing past that is
-built: no large trees, no hammer repair, and no second trip to the forge.
+yard. A restored axe cuts them. Nine boards from those trees fix the east
+cottage door. The better iron is on the floor inside. A second trip to the
+forge improves the axe once. Two larger trees on a forest spur block the
+clearing until that axe cuts them. A large log saws into 6 boards.
 
 The village, `game/scenes/village.tscn`, is the heart of the region. The
 painted map is `assets/backgrounds/village_v1.png`. The camera follows. South
 leads to the forest, north to the village green, and the west cottage door to
-`house_west_interior`. The center and east cottage doors are visible markers
-and are not wired. Do not invent destinations for them.
+`house_west_interior`. The east cottage door opens `house_east_interior`
+after the repair. The center cottage door is a visible marker and is not
+wired. Do not invent a destination for it.
 
 Already reachable from those places: the green (north to the overlook, door
-to the inn), the forest (cabin, river, meadow, and glade), the cabin yard and
-its interior, and the river's far side at the lakeside. These are the current
-countryside. Do not add another place, and do not treat one of them as an
-unfinished task, until the owner asks.
+to the inn), the forest (cabin, river, meadow, glade, and, once the two
+large trees are down, the clearing), the cabin yard and its interior, and
+the river's far side at the lakeside. These are the current countryside.
+Do not add another place, and do not treat one of them as an unfinished
+task, until the owner asks.
 
 A sword room and a goblin were an early control test. They are **not the
 product**. Do not add combat, loot, enemies, or tasks that "finish the Zelda
@@ -631,27 +641,29 @@ sawhorse is the saw. The sawmill and the lumber pile are only the picture.
 The forge stays outdoors. Do not resize the village painting to hold any of
 this.
 
-The first hammer repair is not chosen and is not in the scenes. It is not
-the cabin. Ask what it is before building it.
+The east cottage repair, the better iron, and the two large trees are in
+the scenes. The clearing past those trees is a quiet corner with nothing
+else in it yet.
 
 ---
 
 ## Next step — not chosen yet
 
-The early ladder is chosen. The next unnamed piece is the first hammer
-repair: what the player fixes, what that looks like, and how that change
-makes the better piece of iron reachable.
+The east door, the better iron, the improved axe, the two large trees, and
+the quiet clearing are in the game. The clearing has no further use yet.
+The boards from the large logs have nowhere to go yet. The first neighbor
+is still unnamed.
 
 Do not write tasks for a feature this file has not chosen.
 
 Before a plan adds any of the following, the Director asks the owner and waits:
 
-- what the first hammer repair is
 - a change to a map's size or edges
-- a new place
+- a new place beyond the clearing
 - a material, station, or tool rank that is not in the early ladder
 - a villager, including their name and their line
 - a shop, coins, an arrival, or any other unlock
+- a use for the boards from the large logs
 
 The owner names the thing. Agents do not pick a fence, a bridge, a field, or
 a neighbor because it would fit the pillars.
@@ -691,8 +703,8 @@ The exact monetization model is still open.
 - Deep friendship meters, romance, marriage, elaborate NPC schedules
 - Naming the land. The player is Leaf. The working title Oak Hamlet does not name the land
 - A tragic or violent reason the region went quiet. The work simply stopped
-- Another building interior. The west cottage and the cabin interior already
-  exist
+- Another building interior. The cabin, the west cottage, and the east
+  cottage already exist
 - Coins, until the owner asks for a shopkeeper
 - New pixel-art sprites, sound, and music
 - Chrono Trigger–quality animation
@@ -706,8 +718,6 @@ The exact monetization model is still open.
 Ask the owner when a feature depends on one of these. Do not pick an answer
 and continue.
 
-- What is the first thing the hammer fixes, and how does that change make the
-  better piece of iron reachable?
 - Which map edge should grow, if any, and by how much?
 - How many surrounding regions are planned?
 - How much farming, gardening, fishing, cooking, or other life-sim activity

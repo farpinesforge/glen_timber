@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/forest.gd" id="2_forest"]
@@ -17,6 +17,9 @@ size = Vector2(80, 32)
 
 [sub_resource type="RectangleShape2D" id="GladeExitShape"]
 size = Vector2(40, 56)
+
+[sub_resource type="RectangleShape2D" id="ClearingExitShape"]
+size = Vector2(80, 28)
 
 [node name="Forest" type="Node2D"]
 script = ExtResource("2_forest")
@@ -226,6 +229,24 @@ offset_left = 800.0
 offset_top = 360.0
 offset_right = 880.0
 offset_bottom = 460.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="SpurMouth" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 520.0
+offset_top = 250.0
+offset_right = 700.0
+offset_bottom = 310.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="SpurNeck" type="ColorRect" parent="Paths"]
+z_index = -1
+offset_left = 600.0
+offset_top = 120.0
+offset_right = 700.0
+offset_bottom = 270.0
 mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
@@ -484,5 +505,23 @@ offset_left = -20.0
 offset_top = -28.0
 offset_right = 20.0
 offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
+
+[node name="ClearingExitTrigger" type="Area2D" parent="."]
+position = Vector2(650, 142)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClearingExitTrigger"]
+shape = SubResource("ClearingExitShape")
+
+[node name="Visible" type="ColorRect" parent="ClearingExitTrigger"]
+z_index = 2
+offset_left = -40.0
+offset_top = -14.0
+offset_right = 40.0
+offset_bottom = 14.0
 mouse_filter = 2
 color = Color(0.878431, 0.764706, 0.415686, 1)

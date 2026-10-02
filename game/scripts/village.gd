@@ -8,8 +8,8 @@ extends Node2D
 ## select CollisionTiles, stamp or right-click-erase the magenta tile, save.
 ## The paint is hidden while playing unless show_collision_paint is on.
 ##
-## HouseDoorWest leads to the house interior. HouseDoorCenter and HouseDoorEast
-## remain visible testing markers until their destinations are chosen.
+## HouseDoorWest leads to the house interior. HouseDoorEast opens after nine
+## boards. HouseDoorCenter remains a visible testing marker.
 
 const MAP_ORIGIN := Vector2(0, -192)
 const MAP := Vector2(1024, 576)
@@ -21,6 +21,12 @@ const NORTHERN_ROUTE := Rect2(432, -192, 160, 192)
 const GREEN_RETURN := Vector2(512, -162)
 const FOREST_RETURN := Vector2(454, 362)
 const HOUSE_WEST_RETURN := Vector2(192, 180)
+const HOUSE_EAST_RETURN := Vector2(832, 186)
+const EAST_SCENE := "res://scenes/house_east_interior.tscn"
+const EAST_BOARDS := 9
+const REACH := 48.0
+
+const Keeper = preload("res://scripts/keeper.gd")
 
 static var return_spawn := Vector2.ZERO
 
@@ -36,8 +42,55 @@ func _ready() -> void:
 	$SouthExitTrigger.body_entered.connect(_on_south_exit_body_entered)
 	$NorthExitTrigger.body_entered.connect(_on_north_exit_body_entered)
 	$HouseDoorWest.body_entered.connect(_on_house_door_west_body_entered)
+	$HouseDoorEast.body_entered.connect(_on_house_door_east_body_entered)
 	var view := get_viewport().get_visible_rect().size
 	print("Village v1. WASD or stick to walk. View %dx%d (design 640x360)." % [int(view.x), int(view.y)])
+
+
+func _process(_delta: float) -> void:
+	_refresh_prompt()
+	if InputSource.is_attack_just_pressed():
+		try_use()
+
+
+func work_position(id: String) -> Vector2:
+	if id == "east_door":
+		return $HouseDoorEast.position
+	return Vector2.ZERO
+
+
+func action_prompt() -> String:
+	if Keeper.east_door_open:
+		return ""
+	if $Player.position.distance_to($HouseDoorEast.position) > REACH:
+		return ""
+	if Keeper.boards < EAST_BOARDS:
+		return "Need 9 boards"
+	return "Fix the door"
+
+
+func try_use() -> void:
+	if Keeper.east_door_open:
+		return
+	if $Player.position.distance_to($HouseDoorEast.position) > REACH:
+		return
+	if Keeper.boards < EAST_BOARDS:
+		return
+	Keeper.boards -= EAST_BOARDS
+	Keeper.east_door_open = true
+	_sync_carry()
+
+
+func _refresh_prompt() -> void:
+	var message := get_node_or_null("Player/Message")
+	if message != null and message.has_method("set_line"):
+		message.set_line(action_prompt())
+
+
+func _sync_carry() -> void:
+	var hud := get_node_or_null("Player/CarryHud")
+	if hud != null and hud.has_method("refresh"):
+		hud.refresh()
 
 
 func _apply_return_spawn() -> void:
@@ -67,6 +120,13 @@ func _on_house_door_west_body_entered(body: Node2D) -> void:
 		return
 	_leaving = true
 	SceneFade.change_to("res://scenes/house_west_interior.tscn")
+
+
+func _on_house_door_east_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving or not Keeper.east_door_open:
+		return
+	_leaving = true
+	SceneFade.change_to(EAST_SCENE)
 
 
 func camera_limits() -> Rect2:

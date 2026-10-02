@@ -15,6 +15,7 @@ const DOOR_RETURN := Vector2(130, 194)
 const HOME := Vector2(300, 160)
 const REACH := 40.0
 const BOARDS_PER_SMALL_LOG := 3
+const BOARDS_PER_LARGE_LOG := 6
 
 const WOOD := Color("#8b5e3c")
 const STONE := Color("#7a7568")
@@ -98,8 +99,11 @@ func try_use() -> void:
 				Keeper.axe = "restored"
 				Keeper.forge_lit = true
 				_show_forge_lit()
+			elif Keeper.axe == "restored" and Keeper.has_better_iron:
+				Keeper.has_better_iron = false
+				Keeper.axe = "improved"
 		"tree":
-			if Keeper.axe == "restored":
+			if Keeper.axe == "restored" or Keeper.axe == "improved":
 				var tree_id := String(spot["id"])
 				if tree_id not in Keeper.felled:
 					Keeper.felled.append(tree_id)
@@ -107,7 +111,10 @@ func try_use() -> void:
 					_hide_spot(spot)
 					_stump(spot["pos"])
 		"saw":
-			if Keeper.logs > 0:
+			if Keeper.large_logs > 0:
+				Keeper.large_logs -= 1
+				Keeper.boards += BOARDS_PER_LARGE_LOG
+			elif Keeper.logs > 0:
 				Keeper.logs -= 1
 				Keeper.boards += BOARDS_PER_SMALL_LOG
 	_sync_carry()
@@ -144,13 +151,17 @@ func _prompt_for(spot: Dictionary) -> String:
 				return "The axe is too rusty"
 			return "Chop"
 		"saw":
-			if Keeper.logs <= 0:
+			if Keeper.logs + Keeper.large_logs <= 0:
 				return "Need a log"
 			return "Saw"
 	return ""
 
 
 func _forge_prompt() -> String:
+	if Keeper.axe == "improved":
+		return ""
+	if Keeper.axe == "restored" and Keeper.has_better_iron:
+		return "Improve the axe"
 	if Keeper.forge_lit:
 		return ""
 	if Keeper.axe != "rusty":

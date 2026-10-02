@@ -52,6 +52,10 @@ After your role instructions, a generated section titled "Places that exist now"
   The yard's axe, stones, and iron on the ground use those pictures. The
   top-right corner shows what he is carrying, with a count beside logs and
   boards. That row is not a hotbar.
+  The east cottage door takes 9 boards and opens the east cottage, where the
+  better iron is. The forge then improves the axe once. Two larger trees on
+  a forest spur block the clearing until that axe cuts them. A large log
+  saws into 6 boards. The center cottage door stays unwired. No neighbor yet.
   The player body is collision layer 2. A trigger that must detect the player
   uses collision_mask 2.
 - A trigger the player touches to change scene or area has a child `ColorRect`

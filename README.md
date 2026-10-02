@@ -311,8 +311,9 @@ modern 19.5:9 screens. The desktop window is a larger iPhone-aspect
 preview so laptop tests are not a tiny 640×360 postage stamp.
 
 What you can play starts in the cabin yard: a rusty axe, a cold forge,
-three small trees, and a sawhorse. The village and the places around it
-are already walkable.
+three small trees, and a sawhorse. Nine boards from those trees fix the
+east cottage door. The iron inside improves the axe, and that axe can cut
+the two larger trees that block a quiet corner of the forest.
 
 How to run the studio without letting it cook unsupervised is
 `docs/how-we-run.md`.

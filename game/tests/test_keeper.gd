@@ -143,3 +143,107 @@ func _count(yard, id: String) -> String:
 
 func _stand(yard, id: String) -> void:
 	yard.get_node("Player").position = yard.work_position(id)
+
+
+func test_the_east_door_takes_nine_boards_and_the_iron_improves_the_axe() -> void:
+	Keeper.reset()
+	Keeper.boards = 8
+	var village = await in_tree(load("res://scenes/village.tscn"))
+	var player = village.get_node("Player")
+	player.position = village.work_position("east_door")
+	await physics_frames(2)
+	assert_false(village._leaving, "a shut door does not open when he walks into it")
+	assert_eq(village.action_prompt(), "Need 9 boards", "eight boards are not enough")
+	village.try_use()
+	assert_false(Keeper.east_door_open, "the door stays shut")
+	Keeper.boards = 9
+	assert_eq(village.action_prompt(), "Fix the door", "nine boards fix the east cottage")
+	village.try_use()
+	assert_true(Keeper.east_door_open, "the east door is open")
+	assert_eq(Keeper.boards, 0, "the repair spends the boards")
+	player.position = village.work_position("east_door") + Vector2(0, 80)
+	await physics_frames(1)
+	player.position = village.work_position("east_door")
+	await physics_frames(2)
+	assert_true(village._leaving, "the open door leads inside")
+	village.queue_free()
+
+	var interior = await in_tree(load("res://scenes/house_east_interior.tscn"))
+	assert_eq(interior.get_meta("area_size"), Vector2(640, 360), "the east cottage is one screen")
+	assert_true(str(interior.get_node("Iron").texture.resource_path).ends_with("iron.png"), "the better iron is the iron picture")
+	interior.get_node("Player").position = interior.work_position("iron")
+	assert_eq(interior.action_prompt(), "Take the iron", "the iron can be taken")
+	interior.try_use()
+	assert_true(Keeper.has_better_iron, "he is carrying the better iron")
+	assert_false(interior.get_node("Iron").visible, "the iron is no longer on the floor")
+	interior.queue_free()
+
+	Keeper.axe = "restored"
+	Keeper.forge_lit = true
+	var yard = await in_tree(load("res://scenes/cabin.tscn"))
+	_stand(yard, "forge")
+	assert_eq(yard.action_prompt(), "Improve the axe", "the forge can take the better iron")
+	yard.try_use()
+	assert_eq(Keeper.axe, "improved", "the axe is improved once")
+	assert_false(Keeper.has_better_iron, "the better iron is spent")
+	assert_true(_carried(yard, "Axe").ends_with("axe_restored.png"), "the improved axe keeps the restored picture")
+	_stand(yard, "small_1")
+	assert_eq(yard.action_prompt(), "Chop", "the improved axe still cuts a small tree")
+	yard.try_use()
+	assert_eq(Keeper.logs, 1, "the small tree still becomes a log")
+	yard.queue_free()
+
+
+func test_two_larger_trees_block_the_clearing_until_the_axe_is_improved() -> void:
+	Keeper.reset()
+	var forest = await in_tree(load("res://scenes/forest.tscn"))
+	var player = forest.get_node("Player")
+	player.position = forest.work_position("large_1")
+	assert_eq(forest.action_prompt(), "Need an axe", "the larger trees need an axe")
+	Keeper.axe = "restored"
+	forest._refresh_prompt()
+	assert_eq(forest.action_prompt(), "The axe is too small", "the restored axe cannot cut them")
+	forest.try_use()
+	assert_eq(Keeper.large_logs, 0, "a restored axe takes no large log")
+	assert_false(forest.path_is_open(), "both trees are still standing")
+	player.position = Vector2(650, 268)
+	assert_true(player.test_move(player.global_transform, Vector2(0, -118)), "the trees block the spur")
+	player.position = forest.get_node("ClearingExitTrigger").position + Vector2(0, 50)
+	await physics_frames(1)
+	player.position = forest.get_node("ClearingExitTrigger").position
+	await physics_frames(2)
+	assert_false(forest._leaving, "the clearing stays shut")
+	Keeper.axe = "improved"
+	player.position = forest.work_position("large_1")
+	forest._refresh_prompt()
+	assert_eq(forest.action_prompt(), "Chop", "the improved axe can cut the first tree")
+	forest.try_use()
+	player.position = forest.work_position("large_2")
+	forest.try_use()
+	assert_true(forest.path_is_open(), "both trees are down")
+	assert_eq(Keeper.large_logs, 2, "two large trees, two logs")
+	await physics_frames(2)
+	player.position = Vector2(650, 268)
+	assert_false(player.test_move(player.global_transform, Vector2(0, -118)), "the spur is open")
+	player.position = forest.get_node("ClearingExitTrigger").position + Vector2(0, 50)
+	await physics_frames(1)
+	player.position = forest.get_node("ClearingExitTrigger").position
+	await physics_frames(2)
+	assert_true(forest._leaving, "the open spur enters the clearing")
+	forest.queue_free()
+
+	var yard = await in_tree(load("res://scenes/cabin.tscn"))
+	_stand(yard, "saw")
+	yard.try_use()
+	assert_eq(Keeper.large_logs, 1, "one large log is sawn")
+	assert_eq(Keeper.boards, 6, "a large log is six boards")
+	yard.queue_free()
+
+	var clearing = await in_tree(load("res://scenes/clearing.tscn"))
+	assert_eq(clearing.get_meta("area_size"), Vector2(640, 360), "the clearing is one screen")
+	clearing.get_node("Player").position = clearing.get_node("SouthExitTrigger").position
+	await physics_frames(2)
+	assert_true(clearing._leaving, "the south edge returns to the forest")
+	var forest_script: Script = load("res://scripts/forest.gd")
+	assert_eq(forest_script.return_spawn, forest_script.CLEARING_RETURN, "the return stands on the spur")
+	clearing.queue_free()

@@ -66,22 +66,29 @@ func refresh() -> void:
 		child.free()
 	if Keeper.axe == "rusty":
 		_add_picture("Axe", AXE_RUSTY)
-	elif Keeper.axe == "restored":
+	elif Keeper.axe == "restored" or Keeper.axe == "improved":
 		_add_picture("Axe", AXE_RESTORED)
 	if Keeper.has_stones:
 		_add_picture("Stones", STONES)
-	if Keeper.has_iron:
+	if Keeper.has_iron or Keeper.has_better_iron:
 		_add_picture("Iron", IRON)
-	if Keeper.logs > 0:
-		_add_stack("Logs", LOG, Keeper.logs)
+	var carried_logs := Keeper.logs + Keeper.large_logs
+	if carried_logs > 0:
+		_add_stack("Logs", LOG, carried_logs)
 	if Keeper.boards > 0:
 		_add_stack("Boards", BOARDS, Keeper.boards)
 	_plate.visible = _bar.get_child_count() > 0
 
 
 func _held() -> String:
-	return "%s|%s|%s|%d|%d" % [
-		Keeper.axe, Keeper.has_stones, Keeper.has_iron, Keeper.logs, Keeper.boards
+	return "%s|%s|%s|%s|%d|%d|%d" % [
+		Keeper.axe,
+		Keeper.has_stones,
+		Keeper.has_iron,
+		Keeper.has_better_iron,
+		Keeper.logs,
+		Keeper.large_logs,
+		Keeper.boards,
 	]
 
 
