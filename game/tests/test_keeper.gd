@@ -147,6 +147,7 @@ func _stand(yard, id: String) -> void:
 
 func test_the_east_door_takes_nine_boards_and_the_iron_improves_the_axe() -> void:
 	Keeper.reset()
+	Keeper.has_wood_hammer = true
 	Keeper.boards = 8
 	var village = await in_tree(load("res://scenes/village.tscn"))
 	var player = village.get_node("Player")
@@ -251,6 +252,7 @@ func test_two_larger_trees_block_the_clearing_until_the_axe_is_improved() -> voi
 
 func test_the_bridge_is_built_from_the_clearing_the_chapel_and_the_forge() -> void:
 	Keeper.reset()
+	Keeper.has_wood_hammer = true
 	Keeper.boards = 11
 	var clearing = await in_tree(load("res://scenes/clearing.tscn"))
 	var player = clearing.get_node("Player")
@@ -423,4 +425,156 @@ func test_the_bridge_is_built_from_the_clearing_the_chapel_and_the_forge() -> vo
 	await physics_frames(2)
 	var shore_script: Script = load("res://scripts/lakeside.gd")
 	assert_eq(shore_script.return_spawn, shore_script.HUT_RETURN, "the return stands outside the open cabin")
+	hut.queue_free()
+
+
+func test_the_wood_hammer_comes_before_repairs_and_the_boat_brings_the_stone_hammer() -> void:
+	Keeper.reset()
+	Keeper.boards = 9
+	Keeper.has_building_stone = true
+	Keeper.timbers = 1
+	Keeper.straps = 2
+	var village = await in_tree(load("res://scenes/village.tscn"))
+	var player = village.get_node("Player")
+	player.position = village.work_position("east_door")
+	assert_eq(village.action_prompt(), "Need the wood hammer", "the east door needs the hammer before the boards")
+	village.try_use()
+	assert_false(Keeper.east_door_open, "boards alone do not open the east door")
+	assert_eq(Keeper.boards, 9, "the boards stay in hand")
+	player.position = village.work_position("center_door")
+	assert_eq(village.action_prompt(), "Need the wood hammer", "the center door needs the hammer before the stone")
+	village.try_use()
+	assert_false(Keeper.center_door_open, "stone alone does not open the center door")
+	village.queue_free()
+
+	var clearing = await in_tree(load("res://scenes/clearing.tscn"))
+	clearing.get_node("Player").position = clearing.work_position("walk")
+	assert_eq(clearing.action_prompt(), "Need the wood hammer", "the walk needs the hammer before the boards")
+	clearing.try_use()
+	assert_false(Keeper.clearing_walk, "boards alone do not lay the walk")
+	clearing.queue_free()
+
+	var glade = await in_tree(load("res://scenes/glade.tscn"))
+	glade.get_node("Player").position = glade.work_position("chapel")
+	assert_eq(glade.action_prompt(), "Need the wood hammer", "the chapel frame needs the hammer before the timber")
+	glade.try_use()
+	assert_false(Keeper.chapel_open, "a timber alone does not shore the chapel")
+	glade.queue_free()
+
+	var river = await in_tree(load("res://scenes/river.tscn"))
+	river.get_node("Player").position = river.work_position("bridge")
+	assert_eq(river.action_prompt(), "Need the wood hammer", "the bridge needs the hammer before the timber and straps")
+	river.try_use()
+	assert_false(Keeper.bridge_repaired, "the pieces alone do not repair the bridge")
+	river.queue_free()
+
+	var shore = await in_tree(load("res://scenes/lakeside.tscn"))
+	player = shore.get_node("Player")
+	player.position = shore.work_position("dock")
+	assert_eq(shore.get_node("Dock").color, Color("#5c4030"), "the dock starts broken")
+	assert_true(shore.get_node_or_null("Boat") != null, "a boat is already tied there")
+	assert_eq(shore.action_prompt(), "Need the wood hammer", "the dock needs the wood hammer")
+	shore.try_use()
+	assert_false(Keeper.dock_repaired, "the dock stays broken")
+	await physics_frames(2)
+	assert_false(shore._leaving, "the boat stays tied until the dock is repaired")
+	shore.queue_free()
+
+	var west = await in_tree(load("res://scenes/house_west_interior.tscn"))
+	player = west.get_node("Player")
+	player.position = west.work_position("hammer")
+	assert_eq(west.action_prompt(), "Take the hammer", "the wood hammer is on the desk")
+	west.try_use()
+	assert_true(Keeper.has_wood_hammer, "he is carrying the wood hammer")
+	assert_false(west.get_node("WoodHammer").visible, "the hammer leaves the desk")
+	assert_true(_carried(west, "WoodHammer").ends_with("wood_hammer.png"), "the wood hammer shows in the corner")
+	west.queue_free()
+
+	shore = await in_tree(load("res://scenes/lakeside.tscn"))
+	player = shore.get_node("Player")
+	player.position = shore.work_position("dock")
+	assert_eq(shore.action_prompt(), "Repair the dock", "the planks are already there")
+	shore.try_use()
+	assert_true(Keeper.dock_repaired, "the wood hammer repairs the dock")
+	assert_eq(Keeper.boards, 9, "the dock spends no boards")
+	assert_eq(shore.get_node("Dock").color, Color(0.545098, 0.368627, 0.235294, 1), "the repaired dock is wood again")
+	player.position = shore.work_position("dock") + Vector2(-80, 0)
+	await physics_frames(1)
+	player.position = shore.get_node("BoatExitTrigger").position
+	await physics_frames(2)
+	assert_true(shore._leaving, "the repaired dock is the way across")
+	shore.queue_free()
+
+	Keeper.has_building_stone = false
+	var island = await in_tree(load("res://scenes/island.tscn"))
+	assert_eq(island.get_meta("area_size"), Vector2(640, 360), "the island is one screen")
+	player = island.get_node("Player")
+	player.position = island.work_position("hammer")
+	assert_eq(island.action_prompt(), "Take the stone hammer", "the stone hammer is on the island")
+	island.try_use()
+	assert_true(Keeper.has_stone_hammer, "he is carrying the stone hammer")
+	assert_true(Keeper.has_wood_hammer, "the wood hammer stays in hand")
+	assert_false(island.get_node("StoneHammer").visible, "the stone hammer leaves the ground")
+	assert_true(_carried(island, "StoneHammer").ends_with("stone_hammer.png"), "the stone hammer shows in the corner")
+	player.position = island.work_position("stone")
+	assert_eq(island.action_prompt(), "Take the stone", "one stack of stone is with the hammer")
+	island.try_use()
+	assert_true(Keeper.has_building_stone, "he is carrying the island's stone")
+	player.position = island.get_node("DoorExitTrigger").position
+	await physics_frames(2)
+	var shore_script: Script = load("res://scripts/lakeside.gd")
+	assert_eq(shore_script.return_spawn, shore_script.BOAT_RETURN, "the boat returns beside the dock")
+	island.queue_free()
+
+	var chapel = await in_tree(load("res://scenes/chapel_interior.tscn"))
+	player = chapel.get_node("Player")
+	player.position = chapel.work_position("wall")
+	Keeper.has_stone_hammer = false
+	assert_eq(chapel.action_prompt(), "Need the stone hammer", "the wall needs the stone hammer")
+	Keeper.has_stone_hammer = true
+	Keeper.has_building_stone = false
+	assert_eq(chapel.action_prompt(), "Need stone", "the wall needs the island's stone")
+	Keeper.has_building_stone = true
+	assert_eq(chapel.action_prompt(), "Set the wall", "hammer and stone set the wall")
+	chapel.try_use()
+	assert_true(Keeper.chapel_restored, "the chapel wall is set")
+	assert_false(Keeper.has_building_stone, "the island's stone is spent")
+	assert_true(Keeper.has_stone_hammer, "the stone hammer stays in hand")
+	assert_true(Keeper.has_wood_hammer, "the wood hammer is not the stone hammer")
+	player.position = chapel.get_node("BackExitTrigger").position
+	await physics_frames(2)
+	assert_true(chapel._leaving, "the set wall opens the way out the back")
+	chapel.queue_free()
+
+	var garden = await in_tree(load("res://scenes/chapel_garden.tscn"))
+	assert_eq(garden.get_meta("area_size"), Vector2(640, 360), "the garden is one screen")
+	garden.get_node("Player").position = garden.get_node("DoorExitTrigger").position
+	await physics_frames(2)
+	var chapel_script: Script = load("res://scripts/chapel_interior.gd")
+	assert_eq(chapel_script.return_spawn, chapel_script.GARDEN_RETURN, "the garden returns inside the chapel")
+	garden.queue_free()
+
+	shore = await in_tree(load("res://scenes/lakeside.tscn"))
+	player = shore.get_node("Player")
+	player.position = shore.work_position("hut_b")
+	Keeper.has_stone_hammer = false
+	assert_eq(shore.action_prompt(), "Need the stone hammer", "the second cabin needs the stone hammer")
+	shore.try_use()
+	assert_false(Keeper.hut_b_open, "the cabin stays shut")
+	Keeper.has_stone_hammer = true
+	assert_eq(shore.action_prompt(), "Set the stones", "the stones are already in the wall")
+	shore.try_use()
+	assert_true(Keeper.hut_b_open, "the stone hammer sets the second cabin")
+	player.position = shore.work_position("hut_b") + Vector2(0, 80)
+	await physics_frames(1)
+	player.position = shore.get_node("HutDoorB").position
+	await physics_frames(2)
+	assert_true(shore._leaving, "the second cabin opens")
+	shore.queue_free()
+
+	var hut = await in_tree(load("res://scenes/hut_b_interior.tscn"))
+	assert_eq(hut.get_meta("area_size"), Vector2(640, 360), "the second cabin is one screen")
+	hut.get_node("Player").position = hut.get_node("DoorExitTrigger").position
+	await physics_frames(2)
+	assert_eq(shore_script.return_spawn, shore_script.HUT_B_RETURN, "the return stands outside the second cabin")
 	hut.queue_free()

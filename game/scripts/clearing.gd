@@ -54,7 +54,7 @@ func try_use() -> void:
 		return
 	match String(spot["kind"]):
 		"walk":
-			if Keeper.clearing_walk or Keeper.boards < BOARDS:
+			if not Keeper.has_wood_hammer or Keeper.clearing_walk or Keeper.boards < BOARDS:
 				return
 			Keeper.boards -= BOARDS
 			Keeper.clearing_walk = true
@@ -96,6 +96,8 @@ func _nearest() -> Dictionary:
 func _prompt_for(spot: Dictionary) -> String:
 	match String(spot["kind"]):
 		"walk":
+			if not Keeper.has_wood_hammer:
+				return "Need the wood hammer"
 			if Keeper.boards < BOARDS:
 				return "Need 12 boards"
 			return "Lay the walk"

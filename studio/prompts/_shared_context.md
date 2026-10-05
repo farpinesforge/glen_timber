@@ -59,8 +59,13 @@ After your role instructions, a generated section titled "Places that exist now"
   there opens the center cottage, where the saw blade is. Fitted once, the
   saw turns two long trunks into bridge timbers. One timber opens the chapel.
   The iron inside becomes two straps at the forge. The last timber and the
-  straps repair the river bridge, which is out until then. The lakeside is
-  past that bridge. One cabin opens. The other stays shut. No neighbor yet.
+  straps repair the river bridge, which is out until then. Every wood repair
+  also needs the wood hammer from the desk in the west cottage. Chopping,
+  the forge, and the saw do not. The wood hammer then repairs the lakeside
+  dock, which spends no boards. The boat tied there is a door to one island.
+  The stone hammer and one stack of stone are on that island. They set the
+  chapel's cracked wall and open a quiet garden behind it. The stone hammer
+  also sets the second lakeside cabin. Both cabins are empty. No neighbor yet.
   The player body is collision layer 2. A trigger that must detect the player
   uses collision_mask 2.
 - A trigger the player touches to change scene or area has a child `ColorRect`

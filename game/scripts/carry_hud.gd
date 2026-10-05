@@ -21,6 +21,8 @@ const BOARDS := preload("res://assets/sprites/items/materials/boards.png")
 const TIMBER := preload("res://assets/sprites/items/materials/timber.png")
 const STRAPS := preload("res://assets/sprites/items/materials/straps.png")
 const BLADE := preload("res://assets/sprites/items/tools/saw_blade.png")
+const WOOD_HAMMER := preload("res://assets/sprites/items/tools/wood_hammer.png")
+const STONE_HAMMER := preload("res://assets/sprites/items/tools/stone_hammer.png")
 
 var _plate: PanelContainer
 var _bar: HBoxContainer
@@ -73,6 +75,10 @@ func refresh() -> void:
 		_add_picture("Axe", AXE_RUSTY)
 	elif Keeper.axe == "restored" or Keeper.axe == "improved":
 		_add_picture("Axe", AXE_RESTORED)
+	if Keeper.has_wood_hammer:
+		_add_picture("WoodHammer", WOOD_HAMMER)
+	if Keeper.has_stone_hammer:
+		_add_picture("StoneHammer", STONE_HAMMER)
 	if Keeper.has_stones:
 		_add_picture("Stones", STONES)
 	if Keeper.has_building_stone:
@@ -96,8 +102,10 @@ func refresh() -> void:
 
 
 func _held() -> String:
-	return "%s|%s|%s|%s|%s|%s|%s|%d|%d|%d|%d|%d|%d" % [
+	return "%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%d|%d|%d|%d" % [
 		Keeper.axe,
+		Keeper.has_wood_hammer,
+		Keeper.has_stone_hammer,
 		Keeper.has_stones,
 		Keeper.has_building_stone,
 		Keeper.has_iron,

@@ -2,7 +2,7 @@ extends Node2D
 
 ## The first cabin on the lakeside. One viewport, so it does not scroll.
 ## It opens because the bridge is in. Nothing else is here. The south
-## door returns to the shore. The next cabin stays shut.
+## door returns to the shore.
 
 
 const LAKESIDE_SCENE := "res://scenes/lakeside.tscn"

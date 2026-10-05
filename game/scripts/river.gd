@@ -1,9 +1,10 @@
 extends Node2D
 
 ## East of the forest. 960×360, one and a half viewports wide and one tall.
-## A path runs left to right. The bridge is out until one timber and two
-## straps go in. Until then the channel blocks the far bank. The lakeside
-## is that far bank. Walking off the left edge returns to the forest.
+## A path runs left to right. The bridge is out until the wood hammer,
+## one timber, and two straps go in. Until then the channel blocks the
+## far bank. The lakeside is that far bank. Walking off the left edge
+## returns to the forest.
 
 
 const FOREST_SCENE := "res://scenes/forest.tscn"
@@ -59,6 +60,8 @@ func action_prompt() -> String:
 		return ""
 	if $Player.position.distance_to(work_position("bridge")) > REACH:
 		return ""
+	if not Keeper.has_wood_hammer:
+		return "Need the wood hammer"
 	if Keeper.timbers < 1 and Keeper.straps < 2:
 		return "Need timbers and straps"
 	if Keeper.timbers < 1:
@@ -73,7 +76,7 @@ func try_use() -> void:
 		return
 	if $Player.position.distance_to(work_position("bridge")) > REACH:
 		return
-	if Keeper.timbers < 1 or Keeper.straps < 2:
+	if not Keeper.has_wood_hammer or Keeper.timbers < 1 or Keeper.straps < 2:
 		return
 	Keeper.timbers -= 1
 	Keeper.straps = 0

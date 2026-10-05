@@ -45,6 +45,9 @@ size = Vector2(36, 36)
 [sub_resource type="RectangleShape2D" id="HutDoorBShape"]
 size = Vector2(36, 28)
 
+[sub_resource type="RectangleShape2D" id="BoatExitShape"]
+size = Vector2(48, 24)
+
 [node name="Lakeside" type="Node2D"]
 script = ExtResource("1_lakeside")
 metadata/area_size = Vector2(960, 360)
@@ -86,6 +89,14 @@ offset_left = 560.0
 offset_top = 248.0
 offset_right = 720.0
 offset_bottom = 280.0
+mouse_filter = 2
+color = Color(0.545098, 0.368627, 0.235294, 1)
+
+[node name="Boat" type="ColorRect" parent="."]
+offset_left = 656.0
+offset_top = 252.0
+offset_right = 712.0
+offset_bottom = 272.0
 mouse_filter = 2
 color = Color(0.545098, 0.368627, 0.235294, 1)
 
@@ -312,5 +323,23 @@ offset_left = -16.0
 offset_top = -36.0
 offset_right = 16.0
 offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
+
+[node name="BoatExitTrigger" type="Area2D" parent="."]
+position = Vector2(680, 260)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoatExitTrigger"]
+shape = SubResource("BoatExitShape")
+
+[node name="Visible" type="ColorRect" parent="BoatExitTrigger"]
+z_index = 2
+offset_left = -24.0
+offset_top = -12.0
+offset_right = 24.0
+offset_bottom = 12.0
 mouse_filter = 2
 color = Color(0.878431, 0.764706, 0.415686, 1)

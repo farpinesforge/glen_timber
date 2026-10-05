@@ -1,7 +1,7 @@
 extends Node2D
 
 ## West of the forest's lower-left fork. One viewport. A small stone chapel
-## in the trees. Its door stays shut until one bridge timber shores the
+## in the trees. Its door stays shut until the wood hammer and one timber shore the
 ## rotten frame. The right edge returns to that fork.
 
 
@@ -42,6 +42,8 @@ func action_prompt() -> String:
 		return ""
 	if $Player.position.distance_to($ChapelDoor.position) > REACH:
 		return ""
+	if not Keeper.has_wood_hammer:
+		return "Need the wood hammer"
 	if Keeper.timbers < 1:
 		return "The frame is rotten"
 	return "Shore the door"
@@ -52,7 +54,7 @@ func try_use() -> void:
 		return
 	if $Player.position.distance_to($ChapelDoor.position) > REACH:
 		return
-	if Keeper.timbers < 1:
+	if not Keeper.has_wood_hammer or Keeper.timbers < 1:
 		return
 	Keeper.timbers -= 1
 	Keeper.chapel_open = true

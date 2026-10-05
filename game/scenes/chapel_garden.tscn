@@ -1,0 +1,113 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/chapel_garden.gd" id="1_garden"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="WallLeftShape"]
+size = Vector2(24, 360)
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(640, 24)
+
+[sub_resource type="RectangleShape2D" id="WallRightShape"]
+size = Vector2(24, 360)
+
+[sub_resource type="RectangleShape2D" id="WallBottomLeftShape"]
+size = Vector2(272, 24)
+
+[sub_resource type="RectangleShape2D" id="WallBottomRightShape"]
+size = Vector2(272, 24)
+
+[sub_resource type="RectangleShape2D" id="DoorExitShape"]
+size = Vector2(96, 32)
+
+[node name="ChapelGarden" type="Node2D"]
+script = ExtResource("1_garden")
+metadata/area_size = Vector2(640, 360)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -2
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.486275, 0.721569, 0.415686, 1)
+
+[node name="Basin" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 240.0
+offset_top = 120.0
+offset_right = 400.0
+offset_bottom = 220.0
+mouse_filter = 2
+color = Color(0.478431, 0.458824, 0.407843, 1)
+
+[node name="Pool" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 264.0
+offset_top = 144.0
+offset_right = 376.0
+offset_bottom = 196.0
+mouse_filter = 2
+color = Color(0.415686, 0.619608, 0.780392, 1)
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
+position = Vector2(12, 180)
+shape = SubResource("WallLeftShape")
+
+[node name="WallTop" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop"]
+position = Vector2(320, 12)
+shape = SubResource("WallTopShape")
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
+position = Vector2(628, 180)
+shape = SubResource("WallRightShape")
+
+[node name="WallBottomLeft" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomLeft"]
+position = Vector2(136, 348)
+shape = SubResource("WallBottomLeftShape")
+
+[node name="WallBottomRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomRight"]
+position = Vector2(504, 348)
+shape = SubResource("WallBottomRightShape")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+z_index = 1
+position = Vector2(320, 280)
+
+[node name="DoorExitTrigger" type="Area2D" parent="."]
+position = Vector2(320, 340)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DoorExitTrigger"]
+shape = SubResource("DoorExitShape")
+
+[node name="Visible" type="ColorRect" parent="DoorExitTrigger"]
+z_index = 2
+offset_left = -48.0
+offset_top = -16.0
+offset_right = 48.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)

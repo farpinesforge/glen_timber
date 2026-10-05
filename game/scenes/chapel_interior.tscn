@@ -7,7 +7,13 @@
 size = Vector2(24, 360)
 
 [sub_resource type="RectangleShape2D" id="WallTopShape"]
-size = Vector2(640, 24)
+size = Vector2(256, 24)
+
+[sub_resource type="RectangleShape2D" id="WallTopRightShape"]
+size = Vector2(256, 24)
+
+[sub_resource type="RectangleShape2D" id="BackExitShape"]
+size = Vector2(80, 36)
 
 [sub_resource type="RectangleShape2D" id="WallRightShape"]
 size = Vector2(24, 360)
@@ -54,8 +60,16 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop"]
-position = Vector2(320, 12)
+position = Vector2(128, 12)
 shape = SubResource("WallTopShape")
+
+[node name="WallTopRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTopRight"]
+position = Vector2(512, 12)
+shape = SubResource("WallTopRightShape")
 
 [node name="WallRight" type="StaticBody2D" parent="."]
 collision_layer = 1
@@ -100,5 +114,23 @@ offset_left = -48.0
 offset_top = -16.0
 offset_right = 48.0
 offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
+
+[node name="BackExitTrigger" type="Area2D" parent="."]
+position = Vector2(320, 20)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BackExitTrigger"]
+shape = SubResource("BackExitShape")
+
+[node name="Visible" type="ColorRect" parent="BackExitTrigger"]
+z_index = 2
+offset_left = -40.0
+offset_top = -18.0
+offset_right = 40.0
+offset_bottom = 18.0
 mouse_filter = 2
 color = Color(0.878431, 0.764706, 0.415686, 1)

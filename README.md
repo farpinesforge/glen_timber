@@ -311,12 +311,15 @@ modern 19.5:9 screens. The desktop window is a larger iPhone-aspect
 preview so laptop tests are not a tiny 640×360 postage stamp.
 
 What you can play starts in the cabin yard: a rusty axe, a cold forge,
-three small trees, and a sawhorse. Nine boards from those trees fix the
-east cottage door. The iron inside improves the axe, and that axe can cut
+three small trees, and a sawhorse. The wood hammer is on the desk in the
+west cottage, and the repairs wait for it. Nine boards from those trees fix
+the east cottage door. The iron inside improves the axe, and that axe can cut
 the two larger trees that block a quiet corner of the forest. Twelve boards
 from those larger trees lay a walk there. The stone past it opens the center
 cottage, the blade there wakes the saw, and the pieces that follow repair
-the river bridge. The lakeside is on the far side of that bridge.
+the river bridge. The lakeside is on the far side of that bridge. The same
+hammer repairs the dock, a boat crosses to one island, and the stone hammer
+there restores the chapel wall and opens the second cabin.
 
 How to run the studio without letting it cook unsupervised is
 `docs/how-we-run.md`.

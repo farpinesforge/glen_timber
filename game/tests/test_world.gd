@@ -181,6 +181,7 @@ func test_the_glade_has_a_chapel_and_returns_to_the_forest() -> void:
 
 func test_the_river_east_enters_the_lakeside() -> void:
 	var Keeper = load("res://scripts/keeper.gd")
+	Keeper.has_wood_hammer = true
 	Keeper.bridge_repaired = false
 	var river := await in_tree(load("res://scenes/river.tscn"))
 	if river == null:
@@ -214,8 +215,13 @@ func test_the_lakeside_has_huts_and_returns_west() -> void:
 	if live == null:
 		assert_true(false, "lakeside loaded")
 		return
+	var Keeper = load("res://scripts/keeper.gd")
+	Keeper.hut_b_open = false
 	assert_eq(live.get_node("HutDoorA").body_entered.get_connections().size(), 1, "the first cabin opens")
-	assert_eq(live.get_node("HutDoorB").body_entered.get_connections().size(), 0, "the second cabin stays shut")
+	assert_eq(live.get_node("HutDoorB").body_entered.get_connections().size(), 1, "the second cabin is a door")
+	live.get_node("Player").position = live.get_node("HutDoorB").position
+	await physics_frames(2)
+	assert_false(live._leaving, "the second cabin stays shut until the stones are set")
 	live.get_node("Player").position = live.get_node("LeftExitTrigger").position
 	await physics_frames(2)
 	assert_true(live._leaving, "walking west of the lakeside starts the return")

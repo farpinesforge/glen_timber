@@ -7,6 +7,8 @@ extends RefCounted
 
 
 static var axe := "none"  # none, rusty, restored, improved
+static var has_wood_hammer := false
+static var has_stone_hammer := false
 static var has_stones := false
 static var has_iron := false
 static var has_better_iron := false
@@ -26,12 +28,17 @@ static var chapel_open := false
 static var has_rough_iron := false
 static var straps := 0
 static var bridge_repaired := false
+static var dock_repaired := false
+static var chapel_restored := false
+static var hut_b_open := false
 static var felled: Array[String] = []
 static var trunks_gone: Array[String] = []
 
 
 static func reset() -> void:
 	axe = "none"
+	has_wood_hammer = false
+	has_stone_hammer = false
 	has_stones = false
 	has_iron = false
 	has_better_iron = false
@@ -51,6 +58,9 @@ static func reset() -> void:
 	has_rough_iron = false
 	straps = 0
 	bridge_repaired = false
+	dock_repaired = false
+	chapel_restored = false
+	hut_b_open = false
 	felled.clear()
 	trunks_gone.clear()
 
@@ -61,6 +71,10 @@ static func carrying() -> String:
 		parts.append("rusty axe")
 	elif axe == "restored" or axe == "improved":
 		parts.append("axe")
+	if has_wood_hammer:
+		parts.append("wood hammer")
+	if has_stone_hammer:
+		parts.append("stone hammer")
 	if has_stones:
 		parts.append("stones")
 	if has_iron:

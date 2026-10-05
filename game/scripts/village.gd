@@ -68,10 +68,14 @@ func work_position(id: String) -> Vector2:
 func action_prompt() -> String:
 	match _repair_target():
 		"east":
+			if not Keeper.has_wood_hammer:
+				return "Need the wood hammer"
 			if Keeper.boards < EAST_BOARDS:
 				return "Need 9 boards"
 			return "Fix the door"
 		"center":
+			if not Keeper.has_wood_hammer:
+				return "Need the wood hammer"
 			if not Keeper.has_building_stone:
 				return "Need stone"
 			return "Fix the door"
@@ -81,12 +85,12 @@ func action_prompt() -> String:
 func try_use() -> void:
 	match _repair_target():
 		"east":
-			if Keeper.boards < EAST_BOARDS:
+			if not Keeper.has_wood_hammer or Keeper.boards < EAST_BOARDS:
 				return
 			Keeper.boards -= EAST_BOARDS
 			Keeper.east_door_open = true
 		"center":
-			if not Keeper.has_building_stone:
+			if not Keeper.has_wood_hammer or not Keeper.has_building_stone:
 				return
 			Keeper.has_building_stone = false
 			Keeper.center_door_open = true
