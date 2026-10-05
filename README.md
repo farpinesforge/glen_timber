@@ -313,7 +313,10 @@ preview so laptop tests are not a tiny 640×360 postage stamp.
 What you can play starts in the cabin yard: a rusty axe, a cold forge,
 three small trees, and a sawhorse. Nine boards from those trees fix the
 east cottage door. The iron inside improves the axe, and that axe can cut
-the two larger trees that block a quiet corner of the forest.
+the two larger trees that block a quiet corner of the forest. Twelve boards
+from those larger trees lay a walk there. The stone past it opens the center
+cottage, the blade there wakes the saw, and the pieces that follow repair
+the river bridge. The lakeside is on the far side of that bridge.
 
 How to run the studio without letting it cook unsupervised is
 `docs/how-we-run.md`.

@@ -15,7 +15,19 @@ static var large_logs := 0
 static var boards := 0
 static var forge_lit := false
 static var east_door_open := false
+static var has_building_stone := false
+static var clearing_walk := false
+static var center_door_open := false
+static var has_blade := false
+static var saw_fitted := false
+static var trunks := 0
+static var timbers := 0
+static var chapel_open := false
+static var has_rough_iron := false
+static var straps := 0
+static var bridge_repaired := false
 static var felled: Array[String] = []
+static var trunks_gone: Array[String] = []
 
 
 static func reset() -> void:
@@ -28,7 +40,19 @@ static func reset() -> void:
 	boards = 0
 	forge_lit = false
 	east_door_open = false
+	has_building_stone = false
+	clearing_walk = false
+	center_door_open = false
+	has_blade = false
+	saw_fitted = false
+	trunks = 0
+	timbers = 0
+	chapel_open = false
+	has_rough_iron = false
+	straps = 0
+	bridge_repaired = false
 	felled.clear()
+	trunks_gone.clear()
 
 
 static func carrying() -> String:
@@ -43,9 +67,21 @@ static func carrying() -> String:
 		parts.append("old iron")
 	if has_better_iron:
 		parts.append("better iron")
+	if has_building_stone:
+		parts.append("stone")
+	if has_blade:
+		parts.append("saw blade")
+	if has_rough_iron:
+		parts.append("rough iron")
 	var carried_logs := logs + large_logs
 	if carried_logs > 0:
 		parts.append("logs %d" % carried_logs)
+	if trunks > 0:
+		parts.append("trunks %d" % trunks)
 	if boards > 0:
 		parts.append("boards %d" % boards)
+	if timbers > 0:
+		parts.append("timbers %d" % timbers)
+	if straps > 0:
+		parts.append("straps %d" % straps)
 	return ", ".join(parts)

@@ -57,7 +57,7 @@ func test_farmer_home_marker_is_in_northern_area() -> void:
 	village.queue_free()
 
 
-func test_cottage_doors_are_marked_and_the_center_door_stays_unwired() -> void:
+func test_cottage_doors_are_marked_and_wired() -> void:
 	var village := await _scene_in_tree()
 	if village == null:
 		return
@@ -68,8 +68,7 @@ func test_cottage_doors_are_marked_and_the_center_door_stays_unwired() -> void:
 		assert_true(door != null, "%s is on the village" % door_name)
 		if door == null:
 			continue
-		var expected_connections := 0 if door_name == "HouseDoorCenter" else 1
-		assert_eq(door.body_entered.get_connections().size(), expected_connections, "%s wiring matches its destination" % door_name)
+		assert_eq(door.body_entered.get_connections().size(), 1, "%s wiring matches its destination" % door_name)
 		var visible := door.get_node("Visible") as ColorRect
 		assert_eq(visible.color, Color(0.878431, 0.764706, 0.415686, 1), "%s is the gold test colour" % door_name)
 		var shape := door.get_node("CollisionShape2D").shape as RectangleShape2D

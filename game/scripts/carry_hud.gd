@@ -13,9 +13,14 @@ const Keeper = preload("res://scripts/keeper.gd")
 const AXE_RUSTY := preload("res://assets/sprites/items/tools/axe_rusty.png")
 const AXE_RESTORED := preload("res://assets/sprites/items/tools/axe_restored.png")
 const STONES := preload("res://assets/sprites/items/materials/stones.png")
+const BUILDING_STONE := preload("res://assets/sprites/items/materials/building_stone.png")
 const IRON := preload("res://assets/sprites/items/materials/iron.png")
 const LOG := preload("res://assets/sprites/items/materials/log.png")
+const TRUNK := preload("res://assets/sprites/items/materials/trunk.png")
 const BOARDS := preload("res://assets/sprites/items/materials/boards.png")
+const TIMBER := preload("res://assets/sprites/items/materials/timber.png")
+const STRAPS := preload("res://assets/sprites/items/materials/straps.png")
+const BLADE := preload("res://assets/sprites/items/tools/saw_blade.png")
 
 var _plate: PanelContainer
 var _bar: HBoxContainer
@@ -70,25 +75,41 @@ func refresh() -> void:
 		_add_picture("Axe", AXE_RESTORED)
 	if Keeper.has_stones:
 		_add_picture("Stones", STONES)
-	if Keeper.has_iron or Keeper.has_better_iron:
+	if Keeper.has_building_stone:
+		_add_picture("Stone", BUILDING_STONE)
+	if Keeper.has_iron or Keeper.has_better_iron or Keeper.has_rough_iron:
 		_add_picture("Iron", IRON)
+	if Keeper.has_blade:
+		_add_picture("Blade", BLADE)
 	var carried_logs := Keeper.logs + Keeper.large_logs
 	if carried_logs > 0:
 		_add_stack("Logs", LOG, carried_logs)
+	if Keeper.trunks > 0:
+		_add_stack("Trunks", TRUNK, Keeper.trunks)
 	if Keeper.boards > 0:
 		_add_stack("Boards", BOARDS, Keeper.boards)
+	if Keeper.timbers > 0:
+		_add_stack("Timbers", TIMBER, Keeper.timbers)
+	if Keeper.straps > 0:
+		_add_stack("Straps", STRAPS, Keeper.straps)
 	_plate.visible = _bar.get_child_count() > 0
 
 
 func _held() -> String:
-	return "%s|%s|%s|%s|%d|%d|%d" % [
+	return "%s|%s|%s|%s|%s|%s|%s|%d|%d|%d|%d|%d|%d" % [
 		Keeper.axe,
 		Keeper.has_stones,
+		Keeper.has_building_stone,
 		Keeper.has_iron,
 		Keeper.has_better_iron,
+		Keeper.has_rough_iron,
+		Keeper.has_blade,
 		Keeper.logs,
 		Keeper.large_logs,
 		Keeper.boards,
+		Keeper.trunks,
+		Keeper.timbers,
+		Keeper.straps,
 	]
 
 

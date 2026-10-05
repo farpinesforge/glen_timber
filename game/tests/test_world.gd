@@ -180,11 +180,22 @@ func test_the_glade_has_a_chapel_and_returns_to_the_forest() -> void:
 
 
 func test_the_river_east_enters_the_lakeside() -> void:
+	var Keeper = load("res://scripts/keeper.gd")
+	Keeper.bridge_repaired = false
 	var river := await in_tree(load("res://scenes/river.tscn"))
 	if river == null:
 		assert_true(false, "river loaded")
 		return
-	river.get_node("Player").position = river.get_node("RightExitTrigger").position
+	var player = river.get_node("Player")
+	player.position = Vector2(360, 196)
+	assert_true(player.test_move(player.global_transform, Vector2(80, 0)), "the broken bridge blocks the channel")
+	Keeper.timbers = 1
+	Keeper.straps = 2
+	river.try_use()
+	await physics_frames(2)
+	player.position = Vector2(360, 196)
+	assert_false(player.test_move(player.global_transform, Vector2(80, 0)), "the repaired bridge opens the channel")
+	player.position = river.get_node("RightExitTrigger").position
 	await physics_frames(2)
 	assert_true(river._leaving, "walking east of the river starts the lakeside")
 	river.queue_free()
@@ -203,6 +214,8 @@ func test_the_lakeside_has_huts_and_returns_west() -> void:
 	if live == null:
 		assert_true(false, "lakeside loaded")
 		return
+	assert_eq(live.get_node("HutDoorA").body_entered.get_connections().size(), 1, "the first cabin opens")
+	assert_eq(live.get_node("HutDoorB").body_entered.get_connections().size(), 0, "the second cabin stays shut")
 	live.get_node("Player").position = live.get_node("LeftExitTrigger").position
 	await physics_frames(2)
 	assert_true(live._leaving, "walking west of the lakeside starts the return")

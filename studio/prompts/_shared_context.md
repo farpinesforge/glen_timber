@@ -55,7 +55,12 @@ After your role instructions, a generated section titled "Places that exist now"
   The east cottage door takes 9 boards and opens the east cottage, where the
   better iron is. The forge then improves the axe once. Two larger trees on
   a forest spur block the clearing until that axe cuts them. A large log
-  saws into 6 boards. The center cottage door stays unwired. No neighbor yet.
+  saws into 6 boards. Twelve boards lay a walk in the clearing. The stone
+  there opens the center cottage, where the saw blade is. Fitted once, the
+  saw turns two long trunks into bridge timbers. One timber opens the chapel.
+  The iron inside becomes two straps at the forge. The last timber and the
+  straps repair the river bridge, which is out until then. The lakeside is
+  past that bridge. One cabin opens. The other stays shut. No neighbor yet.
   The player body is collision layer 2. A trigger that must detect the player
   uses collision_mask 2.
 - A trigger the player touches to change scene or area has a child `ColorRect`

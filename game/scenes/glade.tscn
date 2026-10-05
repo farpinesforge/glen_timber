@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/glade.gd" id="1_glade"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
@@ -23,6 +23,9 @@ size = Vector2(120, 96)
 
 [sub_resource type="RectangleShape2D" id="RightExitShape"]
 size = Vector2(32, 72)
+
+[sub_resource type="RectangleShape2D" id="ChapelDoorShape"]
+size = Vector2(40, 32)
 
 [node name="Glade" type="Node2D"]
 script = ExtResource("1_glade")
@@ -180,6 +183,24 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallRightLower"]
 position = Vector2(632, 288)
 shape = SubResource("WallRightLowerShape")
+
+[node name="ChapelDoor" type="Area2D" parent="."]
+position = Vector2(140, 150)
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChapelDoor"]
+shape = SubResource("ChapelDoorShape")
+
+[node name="Visible" type="ColorRect" parent="ChapelDoor"]
+z_index = 2
+offset_left = -20.0
+offset_top = -16.0
+offset_right = 20.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.878431, 0.764706, 0.415686, 1)
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 z_index = 1

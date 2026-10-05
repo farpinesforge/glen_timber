@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-10-02 (east cottage, improved axe, forest spur)
+Last updated: 2026-10-05 (clearing walk, center cottage, bridge)
 
 ---
 
@@ -167,23 +167,44 @@ workshop.
    has a log. The sawmill and lumber pile already in the yard are part of the
    picture. They are not a second station and not a second recipe. One small log
    saws into 3 boards. One large log saws into 6 boards. A large log is not
-   required for the first repair. If the sawhorse ever needs a better blade,
-   that is one later upgrade, once, and only after the owner asks for a wood
-   the current blade cannot cut. Do not give the saw its own level track.
+   required for the first repair. One saw blade, found later, is fitted once.
+   After that, a long trunk saws into one bridge timber. Do not add another
+   saw rank.
 5. **The hammer is the button at the east cottage door.** It is not a found
    item and not a forge tier. The door is the gold marker already on the
    village painting, `HouseDoorEast`. It costs 9 boards, the whole yield of
    the three small trees. With those boards, the player fixes it. The door
    then opens `house_east_interior`, one screen. The better piece of iron is
-   on the floor there. The center door stays a marker. The west cottage stays
-   as it is. No one moves in yet. Do not name that neighbor.
+   on the floor there. The west cottage stays as it is. No one moves in yet.
+   Do not name that neighbor.
 6. **The axe is improved once.** Bring that iron to the forge. The axe can
    then cut large trees, and it can still cut the small ones. Two large trees
    stand on a short spur of the forest path, between the walk to the cabin
    and the fork to the river. They block `clearing`, one quiet screen. The
-   cabin, river, meadow, and glade paths stay open. Each large log saws into
-   6 boards. The upgrade does not add a percentage. It changes which trees
-   can fall. Do not turn the rest of the forest into resource nodes.
+   cabin, meadow, and glade paths stay open, and so does the walk up to the
+   river. Each large log saws into 6 boards. The upgrade does not add a
+   percentage. It changes which trees can fall. Do not turn the rest of the
+   forest into resource nodes.
+7. **Twelve boards lay a walk in the clearing.** That is both large logs.
+   The gap is the back of that quiet corner. Past it, on the ground, are one
+   stack of building stone and two long trunks the last work left behind.
+   The trunks are already felled. The axe does not cut them.
+8. **The stone opens the center cottage.** The door is the gold marker
+   `HouseDoorCenter` on the village painting. Wood cannot fix it. The stone
+   can. Inside is one screen and a saw blade on the table. The house is fit
+   for someone. Nobody moves in until the owner names them and gives one line.
+9. **The saw takes that blade once.** Bring it to the sawhorse. Ordinary logs
+   still become boards. Each long trunk becomes one bridge timber. There is
+   no saw level after this.
+10. **One timber shores the chapel door.** The glade itself stays open. The
+    door's frame is rotten. Inside, kept dry, is a bundle of rough iron.
+11. **The forge makes two straps.** One button, once. The rough iron is
+    spent. The axe does not change. This is not a tool rank.
+12. **The river bridge takes the last timber and both straps.** From the
+    first visit the gap says it needs timbers and straps. Until it is
+    repaired, the channel blocks the lakeside. After it, the far bank opens.
+    The first cabin there opens because he arrived. The second cabin stays
+    shut. Do not invent that next repair.
 
 A third axe rank waits until the owner names a tree the improved axe cannot
 cut. Do not invent that tree, that region, or that rank.
@@ -335,6 +356,13 @@ Materials in that ladder:
 - **Logs**, one per tree. A small tree's log saws into 3 boards. A large
   tree's log saws into 6 boards.
 - **Boards**, made only at the sawhorse, one log at a time.
+- **One stack of building stone**, found past the clearing walk. It opens
+  the center cottage. It is not the stones that restore the axe.
+- **One saw blade**, found in the center cottage. Fitted once.
+- **Two long trunks**, already felled past the clearing walk. Each saws into
+  one bridge timber after the blade is fitted.
+- **One bundle of rough iron**, found in the chapel. The forge turns it into
+  two straps, once. It does not change the axe.
 - **One better piece of iron**, found only after the first hammer repair
   opens the way. It improves the axe once. It is not smelted.
 
@@ -346,8 +374,9 @@ Rules:
 - The axe is found rusty, then restored, then improved once. Using it does
   not fill a bar.
 - Tools do not wear out. There is no tool XP, no durability, and no
-  blacksmith career. The forge has two jobs: restore the axe, then improve
-  it once.
+  blacksmith career. The forge restores the axe, improves it once, and
+  later turns the chapel's rough iron into two straps. It does not gain
+  more jobs than those.
 - The sawhorse is the saw. The hammer is the repair button. Neither is a
   carried tool with ranks.
 - A new material earns a place only when it makes a new kind of project
@@ -587,11 +616,11 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 - There is **one interaction button**, bottom-right, under the right thumb.
   What it does depends on what the player is standing next to:
   - a pickup: take it
-  - the forge, with the scraps or the better iron in hand: restore or improve the axe
+  - the forge, with the scraps or the better iron in hand: restore or improve the axe; with the rough iron: forge the straps
   - a small tree, with the restored or improved axe: chop
   - a large tree, with the improved axe: chop
-  - the sawhorse, with a log: saw
-  - a marked repair, with the boards it asks for: hammer
+  - the sawhorse, with the blade: fit it; with a long trunk after that, or with a log: saw
+  - a marked repair, with the boards, stone, timber, or straps it asks for: hammer
 - If the tool or the material is missing, that same button says what is
   missing, in one line. It does not open a menu.
 - Do not add a hotbar, a tool cycler, or a second action button.
@@ -616,19 +645,26 @@ Use button sits bottom-right in every place. Three small trees stand in the
 yard. A restored axe cuts them. Nine boards from those trees fix the east
 cottage door. The better iron is on the floor inside. A second trip to the
 forge improves the axe once. Two larger trees on a forest spur block the
-clearing until that axe cuts them. A large log saws into 6 boards.
+clearing until that axe cuts them. A large log saws into 6 boards. Twelve
+of those boards lay a walk in the clearing. The stone past it opens the
+center cottage. The blade there lets the saw turn two long trunks into
+bridge timbers. One timber opens the chapel. The iron inside becomes two
+straps at the forge. The last timber and the straps repair the river
+bridge. The lakeside is past that bridge. One cabin opens. The next stays
+shut.
 
 The village, `game/scenes/village.tscn`, is the heart of the region. The
 painted map is `assets/backgrounds/village_v1.png`. The camera follows. South
 leads to the forest, north to the village green, and the west cottage door to
 `house_west_interior`. The east cottage door opens `house_east_interior`
-after the repair. The center cottage door is a visible marker and is not
-wired. Do not invent a destination for it.
+after nine boards. The center cottage door opens `house_center_interior`
+after the clearing's stone. No one lives there yet.
 
 Already reachable from those places: the green (north to the overlook, door
 to the inn), the forest (cabin, river, meadow, glade, and, once the two
-large trees are down, the clearing), the cabin yard and its interior, and
-the river's far side at the lakeside. These are the current countryside.
+large trees are down, the clearing), the cabin yard and its interior, the
+chapel once its door is shored, and the lakeside once the bridge is in.
+These are the current countryside.
 Do not add another place, and do not treat one of them as an unfinished
 task, until the owner asks.
 
@@ -641,29 +677,28 @@ sawhorse is the saw. The sawmill and the lumber pile are only the picture.
 The forge stays outdoors. Do not resize the village painting to hold any of
 this.
 
-The east cottage repair, the better iron, and the two large trees are in
-the scenes. The clearing past those trees is a quiet corner with nothing
-else in it yet.
+The east cottage, the center cottage, the clearing walk, the chapel, the
+straps, and the river bridge are in the scenes. The second lakeside cabin
+stays shut.
 
 ---
 
 ## Next step — not chosen yet
 
-The east door, the better iron, the improved axe, the two large trees, and
-the quiet clearing are in the game. The clearing has no further use yet.
-The boards from the large logs have nowhere to go yet. The first neighbor
-is still unnamed.
+The bridge, the center cottage, and the first lakeside cabin are in the
+game. The second lakeside cabin has no repair yet. The first neighbor is
+still unnamed. Do not invent either.
 
 Do not write tasks for a feature this file has not chosen.
 
 Before a plan adds any of the following, the Director asks the owner and waits:
 
 - a change to a map's size or edges
-- a new place beyond the clearing
+- a new place beyond the lakeside
 - a material, station, or tool rank that is not in the early ladder
 - a villager, including their name and their line
 - a shop, coins, an arrival, or any other unlock
-- a use for the boards from the large logs
+- a repair for the second lakeside cabin
 
 The owner names the thing. Agents do not pick a fence, a bridge, a field, or
 a neighbor because it would fit the pillars.
@@ -697,14 +732,14 @@ The exact monetization model is still open.
 - Tile-by-tile city building, zoning, worker assignment
 - Smelting, fuel, nails, ingots, or a second crafting station
 - Extra wood grades, ore tiers, or a third axe rank
-- Tool durability, a tool XP bar, and a saw or hammer upgrade track
+- Tool durability, a tool XP bar, or another saw rank after the one blade
 - Farming, gardens, crops, and farming-sim systems
 - Puzzle locks, riddles, obscure logic gates
 - Deep friendship meters, romance, marriage, elaborate NPC schedules
 - Naming the land. The player is Leaf. The working title Oak Hamlet does not name the land
 - A tragic or violent reason the region went quiet. The work simply stopped
-- Another building interior. The cabin, the west cottage, and the east
-  cottage already exist
+- Another building interior. The cabin, the west cottage, the east cottage,
+  the center cottage, the chapel, and one lakeside cabin already exist
 - Coins, until the owner asks for a shopkeeper
 - New pixel-art sprites, sound, and music
 - Chrono Trigger–quality animation

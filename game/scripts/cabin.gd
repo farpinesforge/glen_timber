@@ -93,7 +93,10 @@ func try_use() -> void:
 				Keeper.has_iron = true
 				_hide_spot(spot)
 		"forge":
-			if Keeper.axe == "rusty" and Keeper.has_stones and Keeper.has_iron and not Keeper.forge_lit:
+			if Keeper.has_rough_iron and Keeper.straps == 0:
+				Keeper.has_rough_iron = false
+				Keeper.straps = 2
+			elif Keeper.axe == "rusty" and Keeper.has_stones and Keeper.has_iron and not Keeper.forge_lit:
 				Keeper.has_stones = false
 				Keeper.has_iron = false
 				Keeper.axe = "restored"
@@ -111,7 +114,14 @@ func try_use() -> void:
 					_hide_spot(spot)
 					_stump(spot["pos"])
 		"saw":
-			if Keeper.large_logs > 0:
+			if Keeper.has_blade and not Keeper.saw_fitted:
+				Keeper.has_blade = false
+				Keeper.saw_fitted = true
+				_show_saw_fitted()
+			elif Keeper.trunks > 0 and Keeper.saw_fitted:
+				Keeper.trunks -= 1
+				Keeper.timbers += 1
+			elif Keeper.large_logs > 0:
 				Keeper.large_logs -= 1
 				Keeper.boards += BOARDS_PER_LARGE_LOG
 			elif Keeper.logs > 0:
@@ -151,13 +161,25 @@ func _prompt_for(spot: Dictionary) -> String:
 				return "The axe is too rusty"
 			return "Chop"
 		"saw":
-			if Keeper.logs + Keeper.large_logs <= 0:
-				return "Need a log"
-			return "Saw"
+			return _saw_prompt()
 	return ""
 
 
+func _saw_prompt() -> String:
+	if Keeper.has_blade and not Keeper.saw_fitted:
+		return "Fit the blade"
+	if Keeper.trunks > 0 and Keeper.saw_fitted:
+		return "Saw"
+	if Keeper.logs + Keeper.large_logs > 0:
+		return "Saw"
+	if Keeper.trunks > 0:
+		return "The saw is too small"
+	return "Need a log"
+
+
 func _forge_prompt() -> String:
+	if Keeper.has_rough_iron and Keeper.straps == 0:
+		return "Forge the straps"
 	if Keeper.axe == "improved":
 		return ""
 	if Keeper.axe == "restored" and Keeper.has_better_iron:
@@ -208,6 +230,8 @@ func _build_workshop() -> void:
 		"node": $Sawhorse,
 		"gone": false,
 	})
+	if Keeper.saw_fitted:
+		_show_saw_fitted()
 
 
 func _add_forge(at: Vector2) -> void:
@@ -227,6 +251,12 @@ func _add_forge(at: Vector2) -> void:
 		"node": forge,
 		"gone": false,
 	})
+
+
+func _show_saw_fitted() -> void:
+	var beam := get_node_or_null("Sawhorse/Beam") as ColorRect
+	if beam != null:
+		beam.color = GOLD
 
 
 func _show_forge_lit() -> void:

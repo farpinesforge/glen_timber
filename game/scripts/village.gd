@@ -9,7 +9,8 @@ extends Node2D
 ## The paint is hidden while playing unless show_collision_paint is on.
 ##
 ## HouseDoorWest leads to the house interior. HouseDoorEast opens after nine
-## boards. HouseDoorCenter remains a visible testing marker.
+## boards. HouseDoorCenter opens after the clearing's stone. Nobody lives
+## there yet.
 
 const MAP_ORIGIN := Vector2(0, -192)
 const MAP := Vector2(1024, 576)
@@ -22,7 +23,9 @@ const GREEN_RETURN := Vector2(512, -162)
 const FOREST_RETURN := Vector2(454, 362)
 const HOUSE_WEST_RETURN := Vector2(192, 188)
 const HOUSE_EAST_RETURN := Vector2(832, 186)
+const HOUSE_CENTER_RETURN := Vector2(560, 168)
 const EAST_SCENE := "res://scenes/house_east_interior.tscn"
+const CENTER_SCENE := "res://scenes/house_center_interior.tscn"
 const EAST_BOARDS := 9
 const REACH := 48.0
 
@@ -43,6 +46,7 @@ func _ready() -> void:
 	$NorthExitTrigger.body_entered.connect(_on_north_exit_body_entered)
 	$HouseDoorWest.body_entered.connect(_on_house_door_west_body_entered)
 	$HouseDoorEast.body_entered.connect(_on_house_door_east_body_entered)
+	$HouseDoorCenter.body_entered.connect(_on_house_door_center_body_entered)
 	var view := get_viewport().get_visible_rect().size
 	print("Village v1. WASD or stick to walk. View %dx%d (design 640x360)." % [int(view.x), int(view.y)])
 
@@ -56,29 +60,53 @@ func _process(_delta: float) -> void:
 func work_position(id: String) -> Vector2:
 	if id == "east_door":
 		return $HouseDoorEast.position
+	if id == "center_door":
+		return $HouseDoorCenter.position
 	return Vector2.ZERO
 
 
 func action_prompt() -> String:
-	if Keeper.east_door_open:
-		return ""
-	if $Player.position.distance_to($HouseDoorEast.position) > REACH:
-		return ""
-	if Keeper.boards < EAST_BOARDS:
-		return "Need 9 boards"
-	return "Fix the door"
+	match _repair_target():
+		"east":
+			if Keeper.boards < EAST_BOARDS:
+				return "Need 9 boards"
+			return "Fix the door"
+		"center":
+			if not Keeper.has_building_stone:
+				return "Need stone"
+			return "Fix the door"
+	return ""
 
 
 func try_use() -> void:
-	if Keeper.east_door_open:
-		return
-	if $Player.position.distance_to($HouseDoorEast.position) > REACH:
-		return
-	if Keeper.boards < EAST_BOARDS:
-		return
-	Keeper.boards -= EAST_BOARDS
-	Keeper.east_door_open = true
+	match _repair_target():
+		"east":
+			if Keeper.boards < EAST_BOARDS:
+				return
+			Keeper.boards -= EAST_BOARDS
+			Keeper.east_door_open = true
+		"center":
+			if not Keeper.has_building_stone:
+				return
+			Keeper.has_building_stone = false
+			Keeper.center_door_open = true
 	_sync_carry()
+
+
+func _repair_target() -> String:
+	var best := ""
+	var best_distance := REACH
+	var player := $Player as Node2D
+	if not Keeper.east_door_open:
+		var east_distance := player.position.distance_to(($HouseDoorEast as Node2D).position)
+		if east_distance <= best_distance:
+			best = "east"
+			best_distance = east_distance
+	if not Keeper.center_door_open:
+		var center_distance := player.position.distance_to(($HouseDoorCenter as Node2D).position)
+		if center_distance <= best_distance:
+			best = "center"
+	return best
 
 
 func _refresh_prompt() -> void:
@@ -129,6 +157,14 @@ func _on_house_door_east_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving or not Keeper.east_door_open:
 		return
 	if not SceneFade.change_to(EAST_SCENE):
+		return
+	_leaving = true
+
+
+func _on_house_door_center_body_entered(body: Node2D) -> void:
+	if body != $Player or _leaving or not Keeper.center_door_open:
+		return
+	if not SceneFade.change_to(CENTER_SCENE):
 		return
 	_leaving = true
 
