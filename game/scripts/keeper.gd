@@ -1,9 +1,28 @@
 extends RefCounted
 
-## What Leaf is carrying, and which small trees are already down.
+## What Leaf remembers while the game is open.
 ##
-## Static on purpose: a scene change reloads the yard, and the logs have to
-## come with him. Nothing here is a level, a coin, or a tool that wears out.
+## Static on purpose. Changing scene reloads the place, and these fields
+## have to still be true. Quitting the game clears them. There is no save
+## file here. Nothing here is a level, a coin, or a tool that wears out.
+##
+## Three kinds of fact, and no fourth:
+## - A tool that stays: `axe` ("none", "rusty", "restored", "improved"),
+##   `has_wood_hammer`, `has_stone_hammer`. Using one does not spend it.
+## - A stack, or one finite lump: the counts (`logs`, `large_logs`,
+##   `boards`, `trunks`, `timbers`, `straps`) and the bools that flip off
+##   when spent (`has_stones`, `has_iron`, `has_better_iron`,
+##   `has_building_stone`, `has_blade`, `has_rough_iron`).
+##   `has_building_stone` is the one stack he can carry. The clearing pile
+##   and the island pile both use it, because the first is spent before
+##   the second exists.
+## - A specific thing in the world: a tree id in `felled`, a trunk id in
+##   `trunks_gone`, or one bool per repair (`east_door_open` and the rest).
+##   Those ids are unique across the whole game.
+##
+## A place rebuilds from these fields in `_ready`. Hiding a node only in
+## the live scene brings it back on the next visit. Tests call `reset()`
+## because one Godot process keeps the statics.
 
 
 static var axe := "none"  # none, rusty, restored, improved

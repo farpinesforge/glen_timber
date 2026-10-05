@@ -182,9 +182,15 @@ func _ready() -> void:
 func _on_south_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
+	if not SceneFade.change_to("res://scenes/forest.tscn"):
+		return
 	_leaving = true
-	SceneFade.change_to("res://scenes/forest.tscn")
 ```
+
+`change_to` returns false when a fade is already running. Set `_leaving`
+only after a true return. A false return is not a departure, and treating
+it as one locks that scene's exits. A door that is still shut returns
+before the call, the way `HouseDoorEast` checks `Keeper.east_door_open`.
 
 Headless test runs skip the fade and the scene swap. Facing is still
 recorded. A test that only checks `_leaving` does not wait on the picture.
@@ -259,15 +265,58 @@ Godot exits 0 in plenty of failing cases, so read the text, not just the code.
 A scene that boots is not a scene that works. Most failures in this project
 so far printed nothing at all.
 
+## What Leaf remembers
+
+Carry, repairs, and which trees are down live in `game/scripts/keeper.gd`.
+The fields are static. They survive a scene change and they die when the
+game quits. There is no save file. Do not add one, and do not add a second
+inventory, an autoload, a hotbar, or a tool cycler.
+
+Copy the field that already matches the fact:
+
+- A tool he keeps is a bool, or the `axe` string (`none`, `rusty`,
+  `restored`, `improved`). The wood hammer and the stone hammer are not
+  spent by a repair, and one does not become the other. Chopping, the
+  forge, and the saw do not ask for a hammer.
+- A stack of the same material is a count: `logs`, `large_logs`, `boards`,
+  `trunks`, `timbers`, `straps`. Boards are not individual items.
+- One finite lump is a bool that turns off when it is spent: the forge
+  scraps, the better iron, the blade, the rough iron, and
+  `has_building_stone`. That last bool is the one stack of building stone
+  he can carry. The clearing pile and the island pile both use it.
+- A specific tree is its id in `felled` (`small_1`, `large_1`). A specific
+  long trunk is its id in `trunks_gone`. Those ids are unique across the
+  whole game. Two scenes must not reuse one.
+- A door or a repair is its own bool: `east_door_open`, `clearing_walk`,
+  `center_door_open`, `chapel_open`, `bridge_repaired`, `dock_repaired`,
+  `chapel_restored`, `hut_b_open`.
+
+The scene file does not remember any of this. `_ready` reads `Keeper` and
+builds the place again: a taken object stays hidden, a felled tree comes
+back as a stump, a repaired door lets him through. Hiding a node only in
+the scene that is running brings it back on the next visit.
+
+A new repair says what is missing, and it spends nothing until the line is
+the verb. A wood job checks `has_wood_hammer` first, then the material. A
+stone job checks `has_stone_hammer` first. Then it spends the material and
+sets the bool.
+
+A new carried thing needs a field, a line in `reset()`, a picture in
+`carry_hud.gd` (and in `_held()`, or the corner will not refresh), the
+place that gives it, and the place that spends it. A test calls
+`Keeper.reset()` before it sets flags. One Godot process keeps the statics,
+so a later test otherwise inherits the last one.
+
 ## Not decided — ask, do not invent
 
 The bible leaves these open. There is no pattern here to copy because the
 project has deliberately not built one. Adding any of them without being
 asked is inventing scope:
 
-inventory, save and load, tool selection or tool UI, dialogue, NPC
-behaviour, farming, crafting, combat beyond what exists, day/night,
-`AnimatedSprite2D` walk cycles, `TileSet` terrain painting, and menus.
+save and load, tool selection or tool UI, dialogue, NPC behaviour, farming,
+a crafting menu beyond the forge and the sawhorse, combat beyond what
+exists, day/night, `AnimatedSprite2D` walk cycles, `TileSet` terrain
+painting, and menus.
 
 If a task seems to need one, `ask_human` and stop.
 
