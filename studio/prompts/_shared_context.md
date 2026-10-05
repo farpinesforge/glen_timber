@@ -68,14 +68,19 @@ After your role instructions, a generated section titled "Places that exist now"
   also sets the second lakeside cabin. Both cabins are empty. No neighbor yet.
   The player body is collision layer 2. A trigger that must detect the player
   uses collision_mask 2.
-- What he is carrying, which trees are down, and which repairs are done
-  lives on `game/scripts/keeper.gd`. The fields are static. A scene change
-  keeps them. Quitting the game clears them. Do not add a save file, a
-  second inventory, or a hotbar. A specific tree is its id in `felled`.
-  A specific door or repair is its own bool. A stack of the same material
-  is a count. A tool he keeps is a bool, or the axe string. Copy that.
-  Tests call `Keeper.reset()` first, because one Godot process keeps the
-  statics. The handbook section "What Leaf remembers" is the rest of the rule.
+- What he is carrying, which trees are down, which repairs are done, and
+  where he is standing lives on `game/scripts/keeper.gd` and in
+  `user://savegame.save`. The fields are static, so a scene change keeps
+  them. The file is written when those facts change, when he changes
+  scene, and when the app is paused or closed. The next launch opens that
+  scene and puts him back. Headless runs do not read or write the file.
+  Do not add a second save, a second inventory, or a hotbar. A specific
+  tree is its id in `felled`. A specific door or repair is its own bool.
+  A stack of the same material is a count. A tool he keeps is a bool, or
+  the axe string. A new fact has to be added to the save snapshot or it
+  will not survive quitting. Tests call `Keeper.reset()` first, because
+  one Godot process keeps the statics. The handbook section "What Leaf
+  remembers" is the rest of the rule.
 - A trigger the player touches to change scene or area has a child `ColorRect`
   named `Visible`, colour `#e0c36a`, the same rectangle as its collision shape.
   Leave it easy to see. Make it transparent only when the owner asks.

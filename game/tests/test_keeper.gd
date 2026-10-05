@@ -578,3 +578,37 @@ func test_the_wood_hammer_comes_before_repairs_and_the_boat_brings_the_stone_ham
 	await physics_frames(2)
 	assert_eq(shore_script.return_spawn, shore_script.HUT_B_RETURN, "the return stands outside the second cabin")
 	hut.queue_free()
+
+
+func test_a_save_roundtrip_keeps_the_work_and_the_place() -> void:
+	Keeper.reset()
+	Keeper.axe = "improved"
+	assert_false(Keeper.restore_text("nope"), "a broken save is left alone")
+	assert_eq(Keeper.axe, "improved", "a broken save does not wipe the axe")
+	Keeper.has_wood_hammer = true
+	Keeper.boards = 4
+	Keeper.felled.append("small_1")
+	Keeper.felled.append("large_2")
+	Keeper.east_door_open = true
+	var data := Keeper.snapshot()
+	assert_false(data.has("scene"), "walking is not one of the facts that rewrite the file")
+	data["scene"] = "res://scenes/glade.tscn"
+	data["pos_x"] = 140.0
+	data["pos_y"] = 190.0
+	var text := JSON.stringify(data)
+	Keeper.reset()
+	assert_true(Keeper.restore_text(text), "the save text loads")
+	assert_eq(Keeper.axe, "improved", "the axe rank comes back")
+	assert_true(Keeper.has_wood_hammer, "the wood hammer comes back")
+	assert_eq(Keeper.boards, 4, "the board count comes back")
+	assert_true(Keeper.felled.has("small_1") and Keeper.felled.has("large_2"), "the felled trees come back")
+	assert_true(Keeper.east_door_open, "the east door stays open")
+	assert_eq(Keeper.resume_scene, "res://scenes/glade.tscn", "he returns to the glade")
+	assert_eq(Keeper.resume_position, Vector2(140, 190), "he returns to where he stood")
+	assert_true(Keeper.has_resume, "the next launch uses that place")
+	assert_true(Keeper.restore_text('{"axe":"rusty"}'), "an older save still loads")
+	assert_eq(Keeper.axe, "rusty", "the older save keeps the axe")
+	assert_false(Keeper.has_wood_hammer, "a missing tool stays absent")
+	assert_eq(Keeper.boards, 0, "a missing count stays empty")
+	assert_false(Keeper.has_resume, "an older save with no place starts fresh")
+	Keeper.reset()

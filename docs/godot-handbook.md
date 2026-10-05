@@ -267,10 +267,15 @@ so far printed nothing at all.
 
 ## What Leaf remembers
 
-Carry, repairs, and which trees are down live in `game/scripts/keeper.gd`.
-The fields are static. They survive a scene change and they die when the
-game quits. There is no save file. Do not add one, and do not add a second
-inventory, an autoload, a hotbar, or a tool cycler.
+Carry, repairs, which trees are down, and where he is standing live in
+`game/scripts/keeper.gd`. The fields are static, so a scene change keeps
+them. The same facts are written to `user://savegame.save` when they
+change, when he arrives in a scene, and when the app is paused or the
+window closes. The next launch opens that scene and puts him back. The
+`SaveGame` autoload loads the file before the yard builds. Headless runs,
+including the suite, do not read or write it. Do not add a second save, a
+second inventory, a hotbar, or a tool cycler. Do not walk the scene tree
+looking for nodes to persist. The place rebuilds from `Keeper`.
 
 Copy the field that already matches the fact:
 
@@ -301,11 +306,13 @@ the verb. A wood job checks `has_wood_hammer` first, then the material. A
 stone job checks `has_stone_hammer` first. Then it spends the material and
 sets the bool.
 
-A new carried thing needs a field, a line in `reset()`, a picture in
-`carry_hud.gd` (and in `_held()`, or the corner will not refresh), the
-place that gives it, and the place that spends it. A test calls
-`Keeper.reset()` before it sets flags. One Godot process keeps the statics,
-so a later test otherwise inherits the last one.
+A new carried thing needs a field, a line in `reset()`, the same keys in
+`snapshot()` and `_apply()`, a picture in `carry_hud.gd` (and in `_held()`,
+or the corner will not refresh), the place that gives it, and the place
+that spends it. A fact missing from the snapshot is forgotten on quit. A
+test calls `Keeper.reset()` before it sets flags. One Godot process keeps
+the statics, so a later test otherwise inherits the last one. `reset()`
+does not write the file.
 
 ## Not decided — ask, do not invent
 
@@ -313,7 +320,7 @@ The bible leaves these open. There is no pattern here to copy because the
 project has deliberately not built one. Adding any of them without being
 asked is inventing scope:
 
-save and load, tool selection or tool UI, dialogue, NPC behaviour, farming,
+tool selection or tool UI, dialogue, NPC behaviour, farming,
 a crafting menu beyond the forge and the sawhorse, combat beyond what
 exists, day/night, `AnimatedSprite2D` walk cycles, `TileSet` terrain
 painting, and menus.

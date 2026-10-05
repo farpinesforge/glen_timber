@@ -40,8 +40,18 @@ func _ready() -> void:
 		_apply_return_spawn()
 	elif get_tree().current_scene == self:
 		# The scene's authored position is the forest arrival. The game
-		# itself opens with Leaf at home, clear of that exit.
-		$Player.position = HOME
+		# itself opens with Leaf at home, clear of that exit, unless a
+		# save already put him somewhere.
+		if DisplayServer.get_name() != "headless" and Keeper.has_resume and Keeper.resume_scene != scene_file_path:
+			if ResourceLoader.exists(Keeper.resume_scene):
+				SceneFade.cover()
+				call_deferred("_resume_elsewhere", Keeper.resume_scene)
+			else:
+				Keeper.has_resume = false
+				$Player.position = HOME
+		elif not Keeper.resume_applied:
+			$Player.position = HOME
+		Keeper.resume_applied = false
 	$RightExitTrigger.body_entered.connect(_on_right_exit_body_entered)
 	$DoorExitTrigger.body_entered.connect(_on_door_exit_body_entered)
 	_refresh_prompt()
@@ -52,6 +62,14 @@ func _process(_delta: float) -> void:
 	_refresh_prompt()
 	if InputSource.is_attack_just_pressed():
 		try_use()
+
+
+func _resume_elsewhere(path: String) -> void:
+	if SceneFade.change_to(path, true):
+		return
+	SceneFade.uncover()
+	Keeper.has_resume = false
+	$Player.position = HOME
 
 
 func _apply_return_spawn() -> void:

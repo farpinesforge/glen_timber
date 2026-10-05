@@ -11,6 +11,8 @@ extends CanvasLayer
 const FADE_OUT := 0.22
 const FADE_IN := 0.28
 
+const Keeper = preload("res://scripts/keeper.gd")
+
 var _busy: bool = false
 var _cover: ColorRect
 
@@ -24,9 +26,21 @@ func _ready() -> void:
 	add_child(_cover)
 
 
-func change_to(path: String) -> bool:
+func cover() -> void:
+	if _cover != null:
+		_cover.color.a = 1.0
+
+
+func uncover() -> void:
+	if _cover != null:
+		_cover.color.a = 0.0
+
+
+func change_to(path: String, covered: bool = false) -> bool:
 	## False when a fade is already running. Callers must not treat that as
 	## a departure, or the scene they are standing in stays locked.
+	## covered skips the fade-out. The resume at launch uses it so the yard
+	## does not flash before the saved place.
 	if _busy:
 		return false
 	_carry_player_facing()
@@ -36,7 +50,7 @@ func change_to(path: String) -> bool:
 		return true
 	_busy = true
 	InputSource.set_blocked(true)
-	_play(path)
+	_play(path, covered)
 	return true
 
 
@@ -51,12 +65,18 @@ func _carry_player_facing() -> void:
 	player_script.carried_facing = direction
 
 
-func _play(path: String) -> void:
-	var fade_out := create_tween()
-	fade_out.tween_property(_cover, "color:a", 1.0, FADE_OUT)
-	await fade_out.finished
+func _play(path: String, covered: bool) -> void:
+	if covered:
+		_cover.color.a = 1.0
+	else:
+		var fade_out := create_tween()
+		fade_out.tween_property(_cover, "color:a", 1.0, FADE_OUT)
+		await fade_out.finished
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
+	if get_tree().current_scene == null or get_tree().current_scene.scene_file_path != path:
+		await get_tree().process_frame
+	Keeper.save_current(get_tree())
 	var fade_in := create_tween()
 	fade_in.tween_property(_cover, "color:a", 0.0, FADE_IN)
 	await fade_in.finished

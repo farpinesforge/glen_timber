@@ -6,6 +6,8 @@ extends CharacterBody2D
 ## The place he is standing in handles the one use button. This body does
 ## not swing a weapon.
 
+const Keeper = preload("res://scripts/keeper.gd")
+
 const POSE_DOWN := 0
 const POSE_UP := 1
 const POSE_SIDE := 2
@@ -42,6 +44,20 @@ func _ready() -> void:
 		facing = carried_facing
 		carried_facing = Vector2.ZERO
 	_apply_pose()
+	_apply_resume()
+
+
+func _apply_resume() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if not Keeper.has_resume or get_tree().current_scene == null:
+		return
+	var here := String(get_tree().current_scene.scene_file_path)
+	if here != Keeper.resume_scene:
+		return
+	position = Keeper.resume_position
+	Keeper.has_resume = false
+	Keeper.resume_applied = true
 
 
 func _physics_process(_delta: float) -> void:

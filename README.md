@@ -319,7 +319,8 @@ from those larger trees lay a walk there. The stone past it opens the center
 cottage, the blade there wakes the saw, and the pieces that follow repair
 the river bridge. The lakeside is on the far side of that bridge. The same
 hammer repairs the dock, a boat crosses to one island, and the stone hammer
-there restores the chapel wall and opens the second cabin.
+there restores the chapel wall and opens the second cabin. Closing the
+game keeps the work and the place. Opening it again puts him back.
 
 How to run the studio without letting it cook unsupervised is
 `docs/how-we-run.md`.

@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-10-05 (wood hammer, dock, island, chapel stone)
+Last updated: 2026-10-05 (the work is kept when the game closes)
 
 ---
 
@@ -661,6 +661,9 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
 - If the tool or the material is missing, that same button says what is
   missing, in one line. It does not open a menu.
 - Do not add a hotbar, a tool cycler, or a second action button.
+- Closing the game keeps what he has done and where he is standing. The
+  next launch puts him back there. The file is `user://savegame.save` on
+  every platform, including iPhone, and it stays on that device.
 - The top of the screen stays clear of both thumbs. Top-left is one message
   on a dark panel (`#3a2a20`) in cream (`#f3ead4`): the hint, or the one line
   for what the button will do. Later, one line of speech uses that same panel.
@@ -693,6 +696,10 @@ and the boat tied there crosses to one island. The stone hammer and one
 stack of stone are on that island. They set the chapel's cracked wall and
 open a quiet garden behind it. The stone hammer also sets the second
 lakeside cabin. Both cabins are empty. No neighbor yet.
+
+Closing the game writes that progress, and the place he was standing, to
+`user://savegame.save`. Opening it again puts him back. The headless suite
+does not read or write that file.
 
 The village, `game/scenes/village.tscn`, is the heart of the region. The
 painted map is `assets/backgrounds/village_v1.png`. The camera follows. South
