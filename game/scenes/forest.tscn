@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/forest.gd" id="2_forest"]
@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/tree_great.png" id="4_great"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/tree_pine.png" id="5_pine"]
 
+[ext_resource type="Material" path="res://shaders/grass_fill.tres" id="gf_grass"]
+[ext_resource type="Material" path="res://shaders/dirt_fill.tres" id="gf_dirt"]
 [sub_resource type="RectangleShape2D" id="NorthExitShape"]
 size = Vector2(112, 32)
 
@@ -29,6 +31,7 @@ script = ExtResource("2_forest")
 metadata/area_size = Vector2(960, 1080)
 
 [node name="Ground" type="ColorRect" parent="."]
+material = ExtResource("gf_grass")
 z_index = -2
 offset_right = 960.0
 offset_bottom = 1080.0
@@ -38,6 +41,7 @@ color = Color(0.486275, 0.721569, 0.415686, 1)
 [node name="Paths" type="Node2D" parent="."]
 
 [node name="MainNorth" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 432.0
 offset_top = 0.0
@@ -47,6 +51,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainBendWest" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 360.0
 offset_top = 110.0
@@ -56,6 +61,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainWestRun" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 340.0
 offset_top = 130.0
@@ -65,6 +71,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainCrossEast" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 400.0
 offset_top = 270.0
@@ -74,6 +81,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainEastRun" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 500.0
 offset_top = 280.0
@@ -83,6 +91,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainCrossCenter" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 420.0
 offset_top = 410.0
@@ -92,6 +101,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainNarrow" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 400.0
 offset_top = 430.0
@@ -101,6 +111,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainCrossSouth" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 430.0
 offset_top = 580.0
@@ -110,6 +121,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainSouthEast" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 480.0
 offset_top = 600.0
@@ -119,6 +131,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainSouthCross" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 400.0
 offset_top = 730.0
@@ -128,6 +141,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainSouthWest" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 360.0
 offset_top = 750.0
@@ -137,6 +151,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainSouthJog" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 300.0
 offset_top = 820.0
@@ -146,6 +161,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="MainSouthEnd" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 320.0
 offset_top = 850.0
@@ -155,6 +171,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="LeftForkA1" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 180.0
 offset_top = 190.0
@@ -164,6 +181,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="LeftForkA2" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 100.0
 offset_top = 160.0
@@ -173,6 +191,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="LeftForkA3" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 60.0
 offset_top = 210.0
@@ -182,6 +201,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="LeftForkB1" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 160.0
 offset_top = 800.0
@@ -191,6 +211,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="LeftForkB2" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 140.0
 offset_top = 840.0
@@ -200,6 +221,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="LeftForkB3" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 80.0
 offset_top = 780.0
@@ -209,6 +231,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="RightFork1" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 580.0
 offset_top = 340.0
@@ -218,6 +241,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="RightFork2" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 740.0
 offset_top = 300.0
@@ -227,6 +251,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="RightFork3" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 800.0
 offset_top = 360.0
@@ -236,6 +261,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="SpurMouth" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 520.0
 offset_top = 250.0
@@ -245,6 +271,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="SpurNeck" type="ColorRect" parent="Paths"]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 600.0
 offset_top = 120.0

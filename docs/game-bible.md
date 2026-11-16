@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-11-16 (fuller round tree crowns)
+Last updated: 2026-11-16 (grass and dirt fills)
 
 ---
 
@@ -610,6 +610,13 @@ clumps sit across the top, the underside is darker, and a short trunk
 comes out of the middle and widens at the ground. The pine stays the
 narrow tiered tree.
 
+Grass and dirt fills are `assets/sprites/ground/grass.png` and `dirt.png`.
+The grass picture is 128×128, so the blades stay large enough to read as
+grass. The dirt picture is 64×64. Each repeats. Neighboring rectangles
+share one alignment, so a path made of several pieces reads as one surface.
+Do not flatten those fills back to a solid color, and do not retile the
+village painting.
+
 Other props stay `ColorRect`s until a picture exists for that prop. Do not
 invent a texture path for a file that is not in `game/assets/`. Do not
 redraw the player sheet.
@@ -714,8 +721,9 @@ open a quiet garden behind it. The stone hammer also sets the second
 lakeside cabin. Both cabins are empty. No neighbor yet.
 
 The standing trees are pictures: a round yard tree, a larger round tree,
-and a pine. Chopping one leaves the matching stump. The village painting
-is unchanged.
+and a pine. Chopping one leaves the matching stump. Grass and dirt fills
+are the repeating pictures in `assets/sprites/ground/`. The village
+painting is unchanged.
 
 Closing the game writes that progress, and the place he was standing, to
 `user://savegame.save`. Opening it again puts him back. The headless suite
@@ -813,7 +821,7 @@ The exact monetization model is still open.
   the center cottage, the chapel, the chapel garden, the island, and both
   lakeside cabins already exist
 - Coins, until the owner asks for a shopkeeper
-- Sound and music. Further pixel-art sprites beyond the trees in `sprites/props/`
+- Sound and music. Further pixel-art sprites beyond the trees in `sprites/props/` and the grass and dirt fills in `sprites/ground/`
 - Chrono Trigger–quality animation
 - Online multiplayer or social systems
 - Energy timers, pay-to-wait, or frustration-based monetization

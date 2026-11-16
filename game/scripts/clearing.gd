@@ -13,6 +13,7 @@ const PATH := Color(0.768627, 0.647059, 0.454902, 1)
 const TRENCH := Color("#5c4030")
 
 const Keeper = preload("res://scripts/keeper.gd")
+const DIRT_FILL := preload("res://shaders/dirt_fill.tres")
 const STONE_TEX := preload("res://assets/sprites/items/materials/building_stone.png")
 
 var _leaving: bool = false
@@ -147,6 +148,7 @@ func _planks() -> void:
 	planks.position = Vector2(272, 148)
 	planks.size = Vector2(96, 32)
 	planks.color = PATH
+	planks.material = DIRT_FILL
 	planks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(planks)
 

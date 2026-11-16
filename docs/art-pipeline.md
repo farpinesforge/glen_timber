@@ -12,7 +12,7 @@ files already in use stay where they are: `sprites/player_facing.png`
 and `backgrounds/village_v1.png`. Gameplay may stay on colored rectangles
 until a file that matches the sizes below exists.
 
-Last updated: 2026-11-16
+Last updated: 2026-11-16 (grass and dirt fills)
 
 ---
 
@@ -172,6 +172,13 @@ top, darker leaves underneath, a short trunk coming out of the middle
 and widening at the ground. The pine is the narrow tiered tree. Do not
 turn them back into rectangles.
 
+Grass and dirt already in the scenes are `sprites/ground/grass.png`
+(128×128) and `dirt.png` (64×64), both seamless. A scene samples one of them across
+a rectangle, aligned to the world, so several path pieces read as one
+surface. Do not paint a new ground image over them, and do not turn them
+back into a flat color. The village painting stays
+`backgrounds/village_v1.png`.
+
 Shared rules for ground and props:
 
 - Same 3/4 SNES town view, daytime cream sky `#f3ead4` where sky shows
@@ -185,6 +192,8 @@ Shared rules for ground and props:
 ## A place's ground (when asked)
 
 One PNG for that place, saved under `backgrounds/places/<place>/`.
+This is a painted place, when one is asked for. It does not replace
+`sprites/ground/grass.png` and `dirt.png`.
 Friendly and close. **Not** a deep dark forest, **not** a maze, **not**
 a dungeon. Daytime, same world as the village. No fog, no eyes in the
 dark, no monsters, **no people**.

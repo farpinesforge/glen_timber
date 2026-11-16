@@ -1,8 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/island.gd" id="1_island"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 
+[ext_resource type="Material" path="res://shaders/grass_fill.tres" id="gf_grass"]
+[ext_resource type="Material" path="res://shaders/dirt_fill.tres" id="gf_dirt"]
 [sub_resource type="RectangleShape2D" id="WallLeftShape"]
 size = Vector2(24, 280)
 
@@ -26,6 +28,7 @@ script = ExtResource("1_island")
 metadata/area_size = Vector2(640, 360)
 
 [node name="Ground" type="ColorRect" parent="."]
+material = ExtResource("gf_grass")
 z_index = -2
 offset_right = 640.0
 offset_bottom = 360.0
@@ -33,6 +36,7 @@ mouse_filter = 2
 color = Color(0.486275, 0.721569, 0.415686, 1)
 
 [node name="Shore" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 272.0
 offset_top = 240.0

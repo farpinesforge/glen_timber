@@ -228,3 +228,22 @@ func test_the_lakeside_has_huts_and_returns_west() -> void:
 	var river_script: Script = load("res://scripts/river.gd")
 	assert_eq(river_script.return_spawn, river_script.LAKESIDE_RETURN, "the return lands on the east bank")
 	live.queue_free()
+
+
+func test_grass_and_dirt_share_one_repeating_fill() -> void:
+	var grass: ShaderMaterial = load("res://shaders/grass_fill.tres")
+	var dirt: ShaderMaterial = load("res://shaders/dirt_fill.tres")
+	var grass_tex: Texture2D = grass.get_shader_parameter("pattern")
+	var dirt_tex: Texture2D = dirt.get_shader_parameter("pattern")
+	assert_eq(grass_tex.resource_path, "res://assets/sprites/ground/grass.png", "grass fill uses the grass picture")
+	assert_eq(dirt_tex.resource_path, "res://assets/sprites/ground/dirt.png", "dirt fill uses the dirt picture")
+	assert_eq(grass.get_shader_parameter("tile_px"), 128.0, "the grass picture repeats every 128 pixels")
+	assert_eq(dirt.get_shader_parameter("tile_px"), 64.0, "the dirt picture repeats every 64 pixels")
+	var cabin: Node = load("res://scenes/cabin.tscn").instantiate()
+	assert_eq(cabin.get_node("Ground").material, grass, "the yard grass uses the shared fill")
+	assert_eq(cabin.get_node("Assembly").material, dirt, "the yard pad uses the shared fill")
+	cabin.free()
+	var forest: Node = load("res://scenes/forest.tscn").instantiate()
+	assert_eq(forest.get_node("Ground").material, grass, "the woods use the same grass fill")
+	assert_eq(forest.get_node("Paths/MainNorth").material, dirt, "a forest path uses the same dirt fill")
+	forest.free()

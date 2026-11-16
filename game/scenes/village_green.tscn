@@ -1,8 +1,10 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/village_green.gd" id="1_green"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 
+[ext_resource type="Material" path="res://shaders/grass_fill.tres" id="gf_grass"]
+[ext_resource type="Material" path="res://shaders/dirt_fill.tres" id="gf_dirt"]
 [sub_resource type="RectangleShape2D" id="WallLeftShape"]
 size = Vector2(16, 360)
 
@@ -44,6 +46,7 @@ script = ExtResource("1_green")
 metadata/area_size = Vector2(960, 360)
 
 [node name="Ground" type="ColorRect" parent="."]
+material = ExtResource("gf_grass")
 z_index = -2
 offset_right = 960.0
 offset_bottom = 360.0
@@ -51,6 +54,7 @@ mouse_filter = 2
 color = Color(0.486275, 0.721569, 0.415686, 1)
 
 [node name="PathSouth" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 408.0
 offset_top = 200.0
@@ -60,6 +64,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="PathMid" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 360.0
 offset_top = 140.0
@@ -69,6 +74,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="PathNorth" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 420.0
 offset_right = 540.0
@@ -131,6 +137,7 @@ mouse_filter = 2
 color = Color(0.545098, 0.368627, 0.235294, 1)
 
 [node name="Opening" type="ColorRect" parent="Stables"]
+material = ExtResource("gf_dirt")
 offset_left = 56.0
 offset_top = 48.0
 offset_right = 120.0

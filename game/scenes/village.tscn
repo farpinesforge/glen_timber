@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="Script" uid="uid://ctmyvmrhtv515" path="res://scripts/hud.gd" id="4_hud"]
 
+[ext_resource type="Material" path="res://shaders/grass_fill.tres" id="gf_grass"]
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_south_exit"]
 size = Vector2(64, 32)
 
@@ -36,6 +37,7 @@ tile_set = ExtResource("3_mv8fa")
 [node name="Colliders" type="Node2D" parent="." unique_id=1030217261]
 
 [node name="NorthernArea" type="ColorRect" parent="."]
+material = ExtResource("gf_grass")
 offset_left = 0.0
 offset_top = -192.0
 offset_right = 1024.0

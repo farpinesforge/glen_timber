@@ -88,15 +88,24 @@ game/
                         later walk and use sheets
   assets/sprites/items/ materials and tool icons
   assets/sprites/props/ objects the player can walk behind
+  assets/sprites/ground/ grass.png and dirt.png, the repeating fills
   assets/ui/            the Use button and the prompt. No hotbar.
   assets/tiles/         the hidden collision stamp only
+  shaders/              ground_fill.gdshader and the two fill materials
   scenes/               .tscn, one per screen or reusable object
   scripts/              .gd, named to match its scene
   tests/                test_*.gd, plus the runners
 ```
 
 `game/assets/README.md` is the list. Do not invent a texture path, and do
-not drop a new PNG next to `player_facing.png`. The corner row of what Leaf
+not drop a new PNG next to `player_facing.png`. Grass and dirt are one
+`ColorRect` each, with `shaders/grass_fill.tres` or
+`shaders/dirt_fill.tres`. The shader samples the picture in world pixels,
+one texel per pixel. Grass repeats every 128, dirt every 64, so rectangles
+that meet stay in step. That is one quad per rectangle. Do not replace it
+with a `TileMapLayer` of cells, and do not
+drop the material. Wood, stone, water, and the gold `Visible` marks stay
+flat color. The village painting stays a painting. The corner row of what Leaf
 is carrying is drawn on the player from `sprites/items/`. It is not a hotbar.
 The phone is held landscape. The thumb stick is bottom-left and the one Use
 button is bottom-right, both on the player, in every place. The top-left

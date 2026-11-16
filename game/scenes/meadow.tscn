@@ -1,10 +1,12 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/meadow.gd" id="1_meadow"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/tree_round.png" id="3_round"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/tree_great.png" id="4_great"]
 
+[ext_resource type="Material" path="res://shaders/grass_fill.tres" id="gf_grass"]
+[ext_resource type="Material" path="res://shaders/dirt_fill.tres" id="gf_dirt"]
 [sub_resource type="RectangleShape2D" id="WallLeftShape"]
 size = Vector2(16, 360)
 
@@ -28,6 +30,7 @@ script = ExtResource("1_meadow")
 metadata/area_size = Vector2(960, 360)
 
 [node name="Ground" type="ColorRect" parent="."]
+material = ExtResource("gf_grass")
 z_index = -2
 offset_right = 960.0
 offset_bottom = 360.0
@@ -35,6 +38,7 @@ mouse_filter = 2
 color = Color(0.486275, 0.721569, 0.415686, 1)
 
 [node name="PathNorth" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 400.0
 offset_right = 520.0
@@ -43,6 +47,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="PathBend" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 360.0
 offset_top = 110.0
@@ -52,6 +57,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="PathEast" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 500.0
 offset_top = 150.0
@@ -61,6 +67,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="PathSouth" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 620.0
 offset_top = 190.0

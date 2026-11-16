@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/ground_fill.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ground/grass.png" id="2_tex"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/pattern = ExtResource("2_tex")
+shader_parameter/tile_px = 128.0

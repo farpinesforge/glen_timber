@@ -51,8 +51,11 @@ After your role instructions, a generated section titled "Places that exist now"
   back into rectangles. Ground that never covers him:
   `assets/backgrounds/places/<place>/`. The village painting stays
   `assets/backgrounds/village_v1.png`. `assets/tiles/` is the hidden collision
-  stamp only.
-  The yard's axe, stones, and iron on the ground use those pictures. The
+  stamp only. Grass and dirt already in the scenes are
+  `assets/sprites/ground/grass.png` and `dirt.png`, repeated in place by
+  `shaders/grass_fill.tres` and `shaders/dirt_fill.tres`. Do not flatten
+  those fills, and do not build a tile map for them.
+  The yard's axe, stones, and iron on the ground use the item pictures. The
   top-right corner shows what he is carrying, with a count beside logs and
   boards. That row is not a hotbar.
   The east cottage door takes 9 boards and opens the east cottage, where the

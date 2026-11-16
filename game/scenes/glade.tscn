@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/glade.gd" id="1_glade"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/tree_great.png" id="4_great"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/tree_pine.png" id="5_pine"]
 
+[ext_resource type="Material" path="res://shaders/grass_fill.tres" id="gf_grass"]
+[ext_resource type="Material" path="res://shaders/dirt_fill.tres" id="gf_dirt"]
 [sub_resource type="RectangleShape2D" id="WallLeftShape"]
 size = Vector2(16, 360)
 
@@ -35,6 +37,7 @@ script = ExtResource("1_glade")
 metadata/area_size = Vector2(640, 360)
 
 [node name="Ground" type="ColorRect" parent="."]
+material = ExtResource("gf_grass")
 z_index = -2
 offset_right = 640.0
 offset_bottom = 360.0
@@ -42,6 +45,7 @@ mouse_filter = 2
 color = Color(0.486275, 0.721569, 0.415686, 1)
 
 [node name="Path" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 200.0
 offset_top = 164.0
@@ -51,6 +55,7 @@ mouse_filter = 2
 color = Color(0.768627, 0.647059, 0.454902, 1)
 
 [node name="PathToChapel" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 160.0
 offset_top = 80.0

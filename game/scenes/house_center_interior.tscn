@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/house_center_interior.gd" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 
+[ext_resource type="Material" path="res://shaders/dirt_fill.tres" id="gf_dirt"]
 [sub_resource type="RectangleShape2D" id="WallLeftShape"]
 size = Vector2(24, 360)
 
@@ -33,6 +34,7 @@ mouse_filter = 2
 color = Color(0.545098, 0.368627, 0.235294, 1)
 
 [node name="Floor" type="ColorRect" parent="."]
+material = ExtResource("gf_dirt")
 z_index = -1
 offset_left = 24.0
 offset_top = 24.0
