@@ -1,7 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/lakeside.gd" id="1_lakeside"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tree_round.png" id="3_round"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tree_pine.png" id="4_pine"]
 
 [sub_resource type="RectangleShape2D" id="WallTopShape"]
 size = Vector2(960, 16)
@@ -188,40 +190,19 @@ color = Color(0.545098, 0.368627, 0.235294, 1)
 [node name="TreeA" type="Node2D" parent="."]
 position = Vector2(200, 140)
 
-[node name="Canopy" type="ColorRect" parent="TreeA"]
-offset_left = -24.0
-offset_top = -40.0
-offset_right = 24.0
-offset_bottom = -12.0
-mouse_filter = 2
-color = Color(0.545098, 0.368627, 0.235294, 1)
-
-[node name="Trunk" type="ColorRect" parent="TreeA"]
-offset_left = -8.0
-offset_top = -12.0
-offset_right = 8.0
-offset_bottom = 16.0
-mouse_filter = 2
-color = Color(0.545098, 0.368627, 0.235294, 1)
+[node name="Sprite" type="Sprite2D" parent="TreeA"]
+position = Vector2(-19.5, -63)
+texture = ExtResource("4_pine")
+centered = false
 
 [node name="TreeB" type="Node2D" parent="."]
 position = Vector2(880, 140)
 
-[node name="Canopy" type="ColorRect" parent="TreeB"]
-offset_left = -28.0
-offset_top = -48.0
-offset_right = 28.0
-offset_bottom = -12.0
-mouse_filter = 2
-color = Color(0.545098, 0.368627, 0.235294, 1)
-
-[node name="Trunk" type="ColorRect" parent="TreeB"]
-offset_left = -8.0
-offset_top = -12.0
-offset_right = 8.0
-offset_bottom = 16.0
-mouse_filter = 2
-color = Color(0.545098, 0.368627, 0.235294, 1)
+[node name="Sprite" type="Sprite2D" parent="TreeB"]
+position = Vector2(-23.5, -46)
+texture = ExtResource("3_round")
+centered = false
+flip_h = true
 
 [node name="WallTop" type="StaticBody2D" parent="."]
 collision_layer = 1

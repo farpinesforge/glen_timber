@@ -23,7 +23,7 @@ not the next step. `tiles/` stays the collision stamp.
 | A named person | `sprites/characters/villagers/<name>/` | Empty until the owner names that person. |
 | Something he carries | `sprites/items/materials/` | `log.png`, `stones.png`, `building_stone.png`, `iron.png`, `boards.png`, `trunk.png`, `timber.png`, `straps.png`. Each is 32×32. |
 | A tool icon | `sprites/items/tools/` | `axe_rusty.png`, `axe_restored.png`, `saw_blade.png`, `wood_hammer.png`, `stone_hammer.png`. Each is 32×32. The improved axe reuses the restored picture. |
-| An object he can walk behind | `sprites/props/` | Forge, small tree, stump, axe on the ground, a cottage front, a bridge that gets repaired. |
+| An object he can walk behind | `sprites/props/` | `tree_round.png` (48×64), `tree_great.png` (64×80), `tree_pine.png` (40×80), `stump_round.png`, `stump_great.png`. Later: forge, a cottage front, a bridge that gets repaired. |
 | Ground for one place | `backgrounds/places/<place>/` | Grass, path, water, and buildings that are only the picture. One image. He is always drawn on top of it. |
 | The Use button, the prompt | `ui/` | No hotbar, no bars, no coin icon. |
 | Collision stamp | `tiles/` | The hidden magenta tile only. |

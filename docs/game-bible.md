@@ -8,7 +8,7 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-10-05 (the work is kept when the game closes)
+Last updated: 2026-11-16 (fuller round tree crowns)
 
 ---
 
@@ -446,7 +446,9 @@ something was accomplished.
 - Not a side-scroller.
 - Not a grim souls-like or an open-world epic.
 - Not a high-craft Chrono Trigger / Secret of Mana sprite showcase. Those are
-  too polished for this project's intended charm and production scale.
+  too polished for this project's intended charm and production scale. A tree
+  crown may use their clumped leaves. The game does not take their animation,
+  parties, or battle craft.
 - Not Stardew's resolution or full feature set. Stardew is a modern, finer-pixel
   cousin whose warmth we like. We are not cloning its farm, romance, mines,
   schedules, or giant item catalog.
@@ -501,14 +503,17 @@ of seeing a home area become more useful and alive.
 **Leave:** the pixel density, UI chrome, giant item catalog, mines and combat,
 full farm sim, and social-schedule complexity.
 
-### Chrono Trigger / Secret of Mana (what we are not aiming at)
+### Chrono Trigger / Secret of Mana (tree crowns)
 
-**Take:** nothing as a default. They were an early "16-bit quality" reference.
-The owner finds them too high-craft for this game.
+**Take:** how their trees are built. A crown of a few round leaf clumps, a
+lighter patch on the upper left of a clump, a darker underside, and a short
+trunk. That is scenery. Earthbound and Harvest Moon still decide the people
+and the towns.
 
-**Leave:** ATB, parties, world maps, lush battle sprites. If a proposed sprite or
-scene would look at home in Chrono Trigger and out of place in Earthbound, it is
-too fancy.
+**Leave:** ATB, parties, world maps, lush battle sprites, and animation that
+needs a dozen unique frames. A person or a scene that would look at home in
+Chrono Trigger and out of place in Earthbound is too fancy. A tree may use
+those clumped crowns, and it still has to read in this palette at a glance.
 
 ### The Legend of Zelda (camera and readable world interaction only)
 
@@ -592,11 +597,22 @@ Ask the owner who that person is before anyone arrives.
 ## Look
 
 The look remains **cute, chunky, warm 16-bit SNES**, primarily inspired by
-Earthbound and Harvest Moon SNES.
+Earthbound and Harvest Moon SNES. Tree crowns also take the clumped leaves
+of Secret of Mana and Chrono Trigger, named above.
 
-Until real pixel art exists, characters and props are `ColorRect`s, plus the
-owner-supplied player sheet. Do not invent texture paths. Do not draw new
-sprites.
+Trees are pictures in `assets/sprites/props/`: `tree_round.png` (the yard
+tree), `tree_great.png` (the larger round tree), and `tree_pine.png`. A
+felled tree leaves `stump_round.png` or `stump_great.png`. The trunk's foot
+is the bottom of the file. Do not turn those back into rectangles.
+
+The two round trees are a full wide crown, not a ball on a stick. Lighter
+clumps sit across the top, the underside is darker, and a short trunk
+comes out of the middle and widens at the ground. The pine stays the
+narrow tiered tree.
+
+Other props stay `ColorRect`s until a picture exists for that prop. Do not
+invent a texture path for a file that is not in `game/assets/`. Do not
+redraw the player sheet.
 
 Think Harvest Moon dirt paths and Earthbound skin-and-sweater colours: warm, a
 bit dusty, not neon. Forests, fields, villages, rivers, bridges, cottages, and
@@ -697,6 +713,10 @@ stack of stone are on that island. They set the chapel's cracked wall and
 open a quiet garden behind it. The stone hammer also sets the second
 lakeside cabin. Both cabins are empty. No neighbor yet.
 
+The standing trees are pictures: a round yard tree, a larger round tree,
+and a pine. Chopping one leaves the matching stump. The village painting
+is unchanged.
+
 Closing the game writes that progress, and the place he was standing, to
 `user://savegame.save`. Opening it again puts him back. The headless suite
 does not read or write that file.
@@ -793,7 +813,7 @@ The exact monetization model is still open.
   the center cottage, the chapel, the chapel garden, the island, and both
   lakeside cabins already exist
 - Coins, until the owner asks for a shopkeeper
-- New pixel-art sprites, sound, and music
+- Sound and music. Further pixel-art sprites beyond the trees in `sprites/props/`
 - Chrono Trigger–quality animation
 - Online multiplayer or social systems
 - Energy timers, pay-to-wait, or frustration-based monetization

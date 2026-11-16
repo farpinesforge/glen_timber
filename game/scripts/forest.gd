@@ -18,10 +18,13 @@ const MEADOW_RETURN := Vector2(365, 922)
 const GLADE_RETURN := Vector2(132, 815)
 const CLEARING_SCENE := "res://scenes/clearing.tscn"
 const CLEARING_RETURN := Vector2(650, 268)
-const WOOD := Color("#8b5e3c")
-const GRASS := Color("#7cb86a")
-
 const Keeper = preload("res://scripts/keeper.gd")
+const TREE_GREAT := preload("res://assets/sprites/props/tree_great.png")
+const STUMP_GREAT := preload("res://assets/sprites/props/stump_great.png")
+## Trunk foot inside each picture, so the sprite stands on the same ground
+## as the wide block that closes the spur.
+const GREAT_FEET := Vector2(31.5, 78.0)
+const STUMP_FEET := Vector2(11.0, 13.0)
 
 static var return_spawn := Vector2.ZERO
 
@@ -158,8 +161,13 @@ func _add_large_tree(id: String, visual_at: Vector2, block: Rect2, stand_at: Vec
 	tree.name = id
 	tree.position = visual_at
 	add_child(tree)
-	_box(tree, Vector2(-4, 22), Vector2(14, 28), WOOD)
-	_box(tree, Vector2(-22, -8), Vector2(48, 32), GRASS)
+	var sprite := Sprite2D.new()
+	sprite.texture = TREE_GREAT
+	sprite.centered = false
+	sprite.position = Vector2(3, 50) - GREAT_FEET
+	sprite.flip_h = id == "large_2"
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tree.add_child(sprite)
 	var body := StaticBody2D.new()
 	body.name = "Block"
 	body.collision_layer = 1
@@ -219,21 +227,12 @@ func _fell(spot: Dictionary) -> void:
 
 
 func _stump(at: Vector2) -> void:
-	var stump := ColorRect.new()
-	stump.position = at + Vector2(-2, 42)
-	stump.size = Vector2(16, 8)
-	stump.color = WOOD
-	stump.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stump := Sprite2D.new()
+	stump.texture = STUMP_GREAT
+	stump.centered = false
+	stump.position = at + Vector2(3, 50) - STUMP_FEET
+	stump.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(stump)
-
-
-func _box(parent: Node2D, at: Vector2, size: Vector2, color: Color) -> void:
-	var rect := ColorRect.new()
-	rect.position = at
-	rect.size = size
-	rect.color = color
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(rect)
 
 
 func _refresh_prompt() -> void:

@@ -45,7 +45,10 @@ After your role instructions, a generated section titled "Places that exist now"
   New pictures go in the folders in `game/assets/README.md`, not beside that
   file. Leaf's later sheets: `assets/sprites/characters/leaf/`. Carry icons:
   `assets/sprites/items/materials/` and `assets/sprites/items/tools/`. An object
-  he can walk behind: `assets/sprites/props/`. Ground that never covers him:
+  he can walk behind: `assets/sprites/props/`. The standing trees are
+  `tree_round.png`, `tree_great.png`, and `tree_pine.png` there. A felled
+  tree leaves `stump_round.png` or `stump_great.png`. Do not turn those
+  back into rectangles. Ground that never covers him:
   `assets/backgrounds/places/<place>/`. The village painting stays
   `assets/backgrounds/village_v1.png`. `assets/tiles/` is the hidden collision
   stamp only.

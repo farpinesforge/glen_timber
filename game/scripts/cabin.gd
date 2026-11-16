@@ -20,9 +20,13 @@ const BOARDS_PER_LARGE_LOG := 6
 const WOOD := Color("#8b5e3c")
 const STONE := Color("#7a7568")
 const GOLD := Color("#e0c36a")
-const GRASS := Color("#7cb86a")
 
 const Keeper = preload("res://scripts/keeper.gd")
+const TREE_ROUND := preload("res://assets/sprites/props/tree_round.png")
+const STUMP_ROUND := preload("res://assets/sprites/props/stump_round.png")
+## Trunk foot inside each picture, so the sprite stands where the old box stood.
+const ROUND_FEET := Vector2(23.5, 62.0)
+const STUMP_FEET := Vector2(8.0, 11.0)
 const AXE_RUSTY := preload("res://assets/sprites/items/tools/axe_rusty.png")
 const STONES_TEX := preload("res://assets/sprites/items/materials/stones.png")
 const IRON_TEX := preload("res://assets/sprites/items/materials/iron.png")
@@ -327,8 +331,13 @@ func _add_trees() -> void:
 		tree.name = id
 		tree.position = at
 		add_child(tree)
-		_box(tree, Vector2(10, 16), Vector2(8, 18), WOOD)
-		_box(tree, Vector2(0, 0), Vector2(28, 20), GRASS)
+		var sprite := Sprite2D.new()
+		sprite.texture = TREE_ROUND
+		sprite.centered = false
+		sprite.position = Vector2(14, 34) - ROUND_FEET
+		sprite.flip_h = id == "small_2"
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tree.add_child(sprite)
 		_solid(at + Vector2(8, 16), Vector2(12, 16))
 		_spots.append({
 			"id": id,
@@ -340,11 +349,11 @@ func _add_trees() -> void:
 
 
 func _stump(at: Vector2) -> void:
-	var stump := ColorRect.new()
-	stump.position = at + Vector2(8, 26)
-	stump.size = Vector2(12, 6)
-	stump.color = WOOD
-	stump.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stump := Sprite2D.new()
+	stump.texture = STUMP_ROUND
+	stump.centered = false
+	stump.position = at + Vector2(14, 34) - STUMP_FEET
+	stump.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(stump)
 
 

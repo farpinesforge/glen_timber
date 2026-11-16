@@ -12,7 +12,7 @@ files already in use stay where they are: `sprites/player_facing.png`
 and `backgrounds/village_v1.png`. Gameplay may stay on colored rectangles
 until a file that matches the sizes below exists.
 
-Last updated: 2026-10-02
+Last updated: 2026-11-16
 
 ---
 
@@ -55,9 +55,11 @@ plots.
 
 ### Leave (do not aim at these)
 
-- **Chrono Trigger / Secret of Mana:** too lush, too many unique frames,
-  too “wow.” If it would look at home in Chrono Trigger and weird in
-  Earthbound, it is too fancy.
+- **Chrono Trigger / Secret of Mana, except their trees:** too lush, too
+  many unique frames, too “wow.” A person or a scene that would look at
+  home in Chrono Trigger and weird in Earthbound is too fancy. A tree
+  crown may use their clumped leaves: a few round lobes, a lighter patch
+  on the upper left, a darker underside, a short trunk.
 - **Zelda:** no sword, no dungeons, no green tunic hero, no heart HUD
 - **Dark fantasy / Souls / gothic:** no.
 - **Anime, realistic 3D, oil painting, HD pixel-overdraw**
@@ -163,6 +165,13 @@ a bridge that later gets repaired. Put the picture's feet (the trunk
 base, the wall bottom) at the bottom of the file, so the canopy or the
 roof hangs above that point and can cover him.
 
+The trees already exist. `tree_round.png` is 48×64, `tree_great.png` is
+64×80, `tree_pine.png` is 40×80. Chopping leaves `stump_round.png` or
+`stump_great.png`. The round crowns are wide ovals: lighter clumps on
+top, darker leaves underneath, a short trunk coming out of the middle
+and widening at the ground. The pine is the narrow tiered tree. Do not
+turn them back into rectangles.
+
 Shared rules for ground and props:
 
 - Same 3/4 SNES town view, daytime cream sky `#f3ead4` where sky shows
@@ -215,7 +224,7 @@ color. Idle is enough. No weapons.
 | Later Leaf sheets | **32×48** cells | `sprites/characters/leaf/` |
 | Village ground (exists) | **1024×384** | `village_v1.png`. Do not resize or retile. |
 | Other ground | one image | `backgrounds/places/<place>/` |
-| A prop | its own PNG | `sprites/props/`. Feet at the bottom of the file. |
+| A prop | its own PNG | `sprites/props/`. Feet at the bottom of the file. Trees: `tree_round` 48×64, `tree_great` 64×80, `tree_pine` 40×80. |
 | An item icon | **32×32** | `sprites/items/materials/` or `tools/`. The six carry icons are already there. |
 | Collision stamp | **16×16** | `tiles/` only. Not scenery. |
 
