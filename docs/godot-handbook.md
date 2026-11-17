@@ -143,6 +143,12 @@ room is already fully visible and does not.
 - Set limits from the area size in `_ready()` and call `make_current()`.
 - `position_smoothing_enabled = true`, speed `8.0`.
 
+Leaf and the props he can walk in front of or behind share one sort.
+`scripts/depth.gd` turns it on when he enters a place. Do not set his
+`z_index` above those props. A tree is two pieces of one picture: the
+trunk sorts at the top of the stump and the crown at the bottom of the
+leaves. Ground, water, and the village painting stay behind him.
+
 ```gdscript
 func _ready() -> void:
 	var cam := $Player/Camera2D as Camera2D

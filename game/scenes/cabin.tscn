@@ -207,7 +207,6 @@ position = Vector2(320, 352)
 shape = SubResource("WallBottomShape")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-z_index = 1
 position = Vector2(596, 180)
 
 [node name="RightExitTrigger" type="Area2D" parent="."]

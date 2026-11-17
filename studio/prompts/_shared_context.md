@@ -48,7 +48,11 @@ After your role instructions, a generated section titled "Places that exist now"
   he can walk behind: `assets/sprites/props/`. The standing trees are
   `tree_round.png`, `tree_great.png`, and `tree_pine.png` there. A felled
   tree leaves `stump_round.png` or `stump_great.png`. Do not turn those
-  back into rectangles. Ground that never covers him:
+  back into rectangles. `scripts/depth.gd` sorts him with those props.
+  A tree is split into crown and trunk, so the stump stays behind his
+  legs and the leaves can cover him. Do not set his z_index above the
+  props. The village painting stays one picture behind him.
+  Ground that never covers him:
   `assets/backgrounds/places/<place>/`. The village painting stays
   `assets/backgrounds/village_v1.png`. `assets/tiles/` is the hidden collision
   stamp only. Grass and dirt already in the scenes are

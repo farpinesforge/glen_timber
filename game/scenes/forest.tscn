@@ -366,7 +366,6 @@ mouse_filter = 2
 color = Color(0.545098, 0.368627, 0.235294, 1)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-z_index = 1
 position = Vector2(488, 46)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]

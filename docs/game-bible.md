@@ -603,7 +603,10 @@ of Secret of Mana and Chrono Trigger, named above.
 Trees are pictures in `assets/sprites/props/`: `tree_round.png` (the yard
 tree), `tree_great.png` (the larger round tree), and `tree_pine.png`. A
 felled tree leaves `stump_round.png` or `stump_great.png`. The trunk's foot
-is the bottom of the file. Do not turn those back into rectangles.
+is the bottom of the file. Leaf stays in front of that trunk and can walk
+behind the crown. Other things he can walk in front of and behind sort at
+their feet. The village painting stays one picture behind him. Do not turn
+those trees back into rectangles.
 
 The two round trees are a full wide crown, not a ball on a stick. Lighter
 clumps sit across the top, the underside is darker, and a short trunk

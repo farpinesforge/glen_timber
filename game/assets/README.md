@@ -14,7 +14,9 @@ Two files are already in use. Leave them here until a task moves them:
 ## Where a new file goes
 
 Ground never covers Leaf. An object he can walk behind is its own picture,
-sorted with him by the position of its feet. Grass and dirt already in the
+sorted with him by the position of its feet. A tree is that picture twice:
+the trunk sorts at the top of the stump and the crown at the bottom of the
+leaves. Grass and dirt already in the
 scenes are two repeating pictures, filled by one shared material each.
 `tiles/` stays the collision stamp. Do not build a tile map for the grass
 or the dirt, and do not flatten those fills back to a solid color.

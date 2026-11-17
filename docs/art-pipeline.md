@@ -163,7 +163,11 @@ Anything he can walk behind, or that appears and disappears, is its own
 PNG under `sprites/props/`: a tree, a stump, the forge, a cottage front,
 a bridge that later gets repaired. Put the picture's feet (the trunk
 base, the wall bottom) at the bottom of the file, so the canopy or the
-roof hangs above that point and can cover him.
+roof hangs above that point and can cover him. A tree is that picture
+twice: the trunk sorts at the top of the stump, so his legs stay in
+front of it, and the crown sorts at the bottom of the leaves. A cottage
+or a crate is one piece, sorted at its feet. The village painting is
+not split.
 
 The trees already exist. `tree_round.png` is 48×64, `tree_great.png` is
 64×80, `tree_pine.png` is 40×80. Chopping leaves `stump_round.png` or

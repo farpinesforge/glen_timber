@@ -247,3 +247,44 @@ func test_grass_and_dirt_share_one_repeating_fill() -> void:
 	assert_eq(forest.get_node("Ground").material, grass, "the woods use the same grass fill")
 	assert_eq(forest.get_node("Paths/MainNorth").material, dirt, "a forest path uses the same dirt fill")
 	forest.free()
+
+
+func test_leaf_stands_in_front_of_a_trunk_and_behind_its_crown() -> void:
+	var Keeper = load("res://scripts/keeper.gd")
+	Keeper.reset()
+	var cabin := await in_tree(load("res://scenes/cabin.tscn"))
+	if cabin == null:
+		assert_true(false, "cabin loaded")
+		return
+	await physics_frames(1)
+	var player := cabin.get_node("Player") as CanvasItem
+	assert_eq(player.z_index, 0, "Leaf shares a layer with the trees")
+	assert_true(cabin.y_sort_enabled, "the yard sorts by feet")
+	var crown := cabin.get_node("small_1/Crown/Sprite") as Sprite2D
+	var trunk := cabin.get_node("small_1/Trunk/Sprite") as Sprite2D
+	var whole: Sprite2D = null
+	for child in cabin.get_node("small_1").get_children():
+		if child is Sprite2D and not (child as CanvasItem).visible:
+			whole = child
+	assert_true(whole != null, "the unsplit picture is not drawn twice")
+	assert_almost_eq(crown.global_position.y, 36.0, "the crown stays where the picture was planted")
+	assert_almost_eq(trunk.global_position.y, 80.0, "the trunk starts where the leaves end")
+	assert_almost_eq(crown.region_rect.size.y + trunk.region_rect.size.y, crown.texture.get_height(), "the two parts make the whole tree")
+	assert_true(cabin.get_node("small_1/Crown").position.y > cabin.get_node("small_1/Trunk").position.y, "the leaves sort south of the stump")
+	var wall := cabin.get_node("House/Wall") as Control
+	assert_almost_eq(wall.global_position.y, 56.0, "the cottage wall stays put")
+	assert_true(cabin.get_node("House").position.y > 140.0, "the cottage sorts at the foot of the wall")
+	assert_eq(cabin.get_node("CabinBody").position, Vector2(40, 28), "the cottage collision stays put")
+	var saw := cabin.get_node("Sawhorse/CollisionShape2D") as Node2D
+	assert_almost_eq(saw.global_position.y, 234.0, "the sawhorse collision stays put")
+	cabin.queue_free()
+
+	var woods := await in_tree(load("res://scenes/forest.tscn"))
+	if woods == null:
+		assert_true(false, "forest loaded")
+		return
+	await physics_frames(1)
+	var pine := woods.get_node("Trees/TreeA/Crown/Sprite") as Sprite2D
+	assert_almost_eq(pine.global_position.y, 57.0, "a scenic pine stays where it was planted")
+	assert_true(woods.get_node("Trees/TreeA/Crown").global_position.y > woods.get_node("Trees/TreeA/Trunk").global_position.y, "a scenic crown sorts south of its trunk")
+	woods.queue_free()

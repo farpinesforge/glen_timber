@@ -7,6 +7,7 @@ extends CharacterBody2D
 ## not swing a weapon.
 
 const Keeper = preload("res://scripts/keeper.gd")
+const Depth = preload("res://scripts/depth.gd")
 
 const POSE_DOWN := 0
 const POSE_UP := 1
@@ -45,6 +46,15 @@ func _ready() -> void:
 		carried_facing = Vector2.ZERO
 	_apply_pose()
 	_apply_resume()
+	# The scene script adds its trees during its own _ready, which runs
+	# after this one. Sort once those exist.
+	call_deferred("_share_depth")
+
+
+func _share_depth() -> void:
+	var here := get_parent()
+	if here is Node2D:
+		Depth.prepare(here)
 
 
 func _apply_resume() -> void:
