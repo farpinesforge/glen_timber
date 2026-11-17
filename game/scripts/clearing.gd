@@ -98,14 +98,14 @@ func _prompt_for(spot: Dictionary) -> String:
 	match String(spot["kind"]):
 		"walk":
 			if not Keeper.has_wood_hammer:
-				return "Need the wood hammer"
+				return "The wood hammer is in the west cottage."
 			if Keeper.boards < BOARDS:
-				return "Need 12 boards"
-			return "Lay the walk"
+				return "Need 12 boards from the large trees."
+			return "Lay the walk with 12 boards."
 		"stone":
-			return "Take the stone"
+			return "Take the building stone."
 		"trunk":
-			return "Take the trunk"
+			return "Take the long trunk."
 	return ""
 
 

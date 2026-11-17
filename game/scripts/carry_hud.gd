@@ -6,16 +6,17 @@ extends CanvasLayer
 
 
 const ICON := Vector2(32, 32)
-const CREAM := Color("#f3ead4")
-const INK := Color("#3a2a20", 0.88)
 
+const UiStyle = preload("res://scripts/ui_style.gd")
 const Keeper = preload("res://scripts/keeper.gd")
 const AXE_RUSTY := preload("res://assets/sprites/items/tools/axe_rusty.png")
 const AXE_RESTORED := preload("res://assets/sprites/items/tools/axe_restored.png")
+const AXE_IMPROVED := preload("res://assets/sprites/items/tools/axe_improved.png")
 const STONES := preload("res://assets/sprites/items/materials/stones.png")
 const BUILDING_STONE := preload("res://assets/sprites/items/materials/building_stone.png")
 const IRON := preload("res://assets/sprites/items/materials/iron.png")
 const LOG := preload("res://assets/sprites/items/materials/log.png")
+const LARGE_LOG := preload("res://assets/sprites/items/materials/large_log.png")
 const TRUNK := preload("res://assets/sprites/items/materials/trunk.png")
 const BOARDS := preload("res://assets/sprites/items/materials/boards.png")
 const TIMBER := preload("res://assets/sprites/items/materials/timber.png")
@@ -42,20 +43,14 @@ func _ready() -> void:
 	_plate.offset_bottom = 8.0
 	_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_plate.grow_vertical = Control.GROW_DIRECTION_END
-	var backing := StyleBoxFlat.new()
-	backing.bg_color = INK
-	backing.content_margin_left = 8
-	backing.content_margin_right = 8
-	backing.content_margin_top = 4
-	backing.content_margin_bottom = 4
-	_plate.add_theme_stylebox_override("panel", backing)
+	_plate.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.WOOD, 8, 6))
 	add_child(_plate)
 
 	_bar = HBoxContainer.new()
 	_bar.name = "Bar"
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.alignment = BoxContainer.ALIGNMENT_END
-	_bar.add_theme_constant_override("separation", 12)
+	_bar.add_theme_constant_override("separation", 10)
 	_plate.add_child(_bar)
 	refresh()
 
@@ -73,8 +68,10 @@ func refresh() -> void:
 		child.free()
 	if Keeper.axe == "rusty":
 		_add_picture("Axe", AXE_RUSTY)
-	elif Keeper.axe == "restored" or Keeper.axe == "improved":
+	elif Keeper.axe == "restored":
 		_add_picture("Axe", AXE_RESTORED)
+	elif Keeper.axe == "improved":
+		_add_picture("Axe", AXE_IMPROVED)
 	if Keeper.has_wood_hammer:
 		_add_picture("WoodHammer", WOOD_HAMMER)
 	if Keeper.has_stone_hammer:
@@ -87,9 +84,10 @@ func refresh() -> void:
 		_add_picture("Iron", IRON)
 	if Keeper.has_blade:
 		_add_picture("Blade", BLADE)
-	var carried_logs := Keeper.logs + Keeper.large_logs
-	if carried_logs > 0:
-		_add_stack("Logs", LOG, carried_logs)
+	if Keeper.logs > 0:
+		_add_stack("Logs", LOG, Keeper.logs)
+	if Keeper.large_logs > 0:
+		_add_stack("LargeLogs", LARGE_LOG, Keeper.large_logs)
 	if Keeper.trunks > 0:
 		_add_stack("Trunks", TRUNK, Keeper.trunks)
 	if Keeper.boards > 0:
@@ -131,15 +129,15 @@ func _add_stack(id: String, texture: Texture2D, amount: int) -> void:
 	var row := HBoxContainer.new()
 	row.name = id
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 2)
+	row.add_theme_constant_override("separation", 6)
 	row.add_child(_icon(texture))
 	var count := Label.new()
 	count.name = "Count"
 	count.text = str(amount)
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	count.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	count.add_theme_color_override("font_color", CREAM)
-	count.add_theme_font_size_override("font_size", 16)
+	UiStyle.apply(count, UiStyle.CREAM)
 	row.add_child(count)
 	_bar.add_child(row)
 
@@ -152,4 +150,19 @@ func _icon(texture: Texture2D) -> TextureRect:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var well := ColorRect.new()
+	well.name = "Slot"
+	well.color = UiStyle.WOOD
+	well.position = Vector2(-2, -2)
+	well.size = ICON + Vector2(4, 4)
+	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	well.show_behind_parent = true
+	var seat := ColorRect.new()
+	seat.color = UiStyle.INK_SOLID
+	seat.position = Vector2.ZERO
+	seat.size = ICON
+	seat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	seat.show_behind_parent = true
+	icon.add_child(well)
+	icon.add_child(seat)
 	return icon

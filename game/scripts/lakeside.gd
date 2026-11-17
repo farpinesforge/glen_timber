@@ -52,12 +52,12 @@ func action_prompt() -> String:
 	match _job():
 		"dock":
 			if not Keeper.has_wood_hammer:
-				return "Need the wood hammer"
-			return "Repair the dock"
+				return "The wood hammer repairs this dock."
+			return "Put the dock planks back."
 		"hut_b":
 			if not Keeper.has_stone_hammer:
-				return "Need the stone hammer"
-			return "Set the stones"
+				return "The stone hammer is on the island."
+			return "Set the stones in this wall."
 	return ""
 
 

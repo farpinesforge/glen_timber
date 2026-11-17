@@ -3,15 +3,18 @@ extends CanvasLayer
 ## The top-left line. One message at a time, on a dark panel, so cream
 ## text stays readable over grass, sky, and the village painting.
 ## An empty line falls back to the walk hint. Later, one line of speech
-## uses this same panel.
+## uses this same panel. With nothing in reach, the line names the next
+## step. An action turns the wood edge gold.
 
 
-const HINT := "WASD or stick to walk. Space to use."
-const INK := Color("#3a2a20", 0.88)
-const CREAM := Color("#f3ead4")
+const UiStyle = preload("res://scripts/ui_style.gd")
+const Guide = preload("res://scripts/guide.gd")
+
 const MAX_WIDTH := 280.0
 
 var _label: Label
+var _box: StyleBoxFlat
+var _acting := false
 
 
 func _ready() -> void:
@@ -20,35 +23,28 @@ func _ready() -> void:
 	panel.name = "Panel"
 	panel.position = Vector2(12, 8)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", _backing())
+	_box = UiStyle.panel(UiStyle.WOOD, 12, 8)
+	panel.add_theme_stylebox_override("panel", _box)
 	add_child(panel)
 
 	_label = Label.new()
 	_label.name = "Line"
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.add_theme_color_override("font_color", CREAM)
-	_label.add_theme_font_size_override("font_size", 14)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiStyle.apply(_label, UiStyle.CREAM)
 	panel.add_child(_label)
 	set_line("")
 
 
 func set_line(text: String) -> void:
-	var line := text if text != "" else HINT
-	if _label.text == line:
+	var acting := text != ""
+	var line := text if acting else Guide.line()
+	if _label.text == line and _acting == acting:
 		return
+	_acting = acting
 	_label.text = line
-	var font := _label.get_theme_default_font()
-	var font_size := _label.get_theme_default_font_size()
-	var width := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	_box.border_color = UiStyle.GOLD if acting else UiStyle.WOOD
+	var width := _label.get_theme_font("font").get_string_size(
+		line, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.FONT_SIZE
+	).x
 	_label.custom_minimum_size = Vector2(minf(width, MAX_WIDTH), 0)
-
-
-func _backing() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = INK
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 6
-	box.content_margin_bottom = 6
-	return box

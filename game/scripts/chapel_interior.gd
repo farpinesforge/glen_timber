@@ -49,13 +49,13 @@ func work_position(id: String) -> Vector2:
 func action_prompt() -> String:
 	match _job():
 		"iron":
-			return "Take the iron"
+			return "Take the rough iron."
 		"wall":
 			if not Keeper.has_stone_hammer:
-				return "Need the stone hammer"
+				return "Need the stone hammer."
 			if not Keeper.has_building_stone:
-				return "Need stone"
-			return "Set the wall"
+				return "Need the stone from the island."
+			return "Set the cracked wall."
 	return ""
 
 

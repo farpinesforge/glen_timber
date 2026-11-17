@@ -204,12 +204,12 @@ func _nearest() -> Dictionary:
 
 func _prompt_for(spot: Dictionary) -> String:
 	if Keeper.axe == "none":
-		return "Need an axe"
+		return "An axe from the yard cuts this."
 	if Keeper.axe == "rusty":
-		return "The axe is too rusty"
+		return "Restore the axe before this tree."
 	if Keeper.axe == "restored":
-		return "The axe is too small"
-	return "Chop"
+		return "Improve the axe before this tree."
+	return "Chop for a large log."
 
 
 func _fell(spot: Dictionary) -> void:

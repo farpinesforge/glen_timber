@@ -38,7 +38,7 @@ func action_prompt() -> String:
 		return ""
 	if $Player.position.distance_to(_iron_pos) > REACH:
 		return ""
-	return "Take the iron"
+	return "Take the better iron."
 
 
 func try_use() -> void:

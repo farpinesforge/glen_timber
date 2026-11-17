@@ -402,7 +402,10 @@ stone. Do not add a material because a building might someday need it.
 Rules:
 
 - The axe is found rusty, then restored, then improved once. Using it does
-  not fill a bar.
+  not fill a bar. Each of those three states has its own picture. The
+  improved picture is a broader head on the same axe, not a third axe.
+  A small log, a large log, a long trunk, a timber, and a stack of boards
+  each have their own picture, so the carry row can tell them apart.
 - Tools do not wear out. There is no tool XP, no durability, and no
   blacksmith career. The forge restores the axe, improves it once, and
   later turns the chapel's rough iron into two straps. It does not gain
@@ -641,7 +644,9 @@ roads should feel pleasant to revisit.
 | Sky / HUD text | `#f3ead4` | cream, never pure white |
 
 Nearest-neighbour scaling. Chunky rectangles. No gradients, glow, modern HD
-pixel overdraw, or dramatic combat posing.
+pixel overdraw, or dramatic combat posing. The HUD is the same idea: a wood
+edge on the dark panels, a stone ring for the thumb stick, a gold plate for
+Use, and a chunky pixel font. Those pictures are in `game/assets/ui/`.
 
 The player should read as an **ordinary resident**, not as a warrior and not
 necessarily as a carpenter. The current sheet is
@@ -691,11 +696,19 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
   next launch puts him back there. The file is `user://savegame.save` on
   every platform, including iPhone, and it stays on that device.
 - The top of the screen stays clear of both thumbs. Top-left is one message
-  on a dark panel (`#3a2a20`) in cream (`#f3ead4`): the hint, or the one line
-  for what the button will do. Later, one line of speech uses that same panel.
+  on a dark panel (`#3a2a20`) in cream (`#f3ead4`). When he is not standing
+  at something, that line names the next step. Standing at something replaces
+  it with what the button will do, including what is missing. It stays one
+  line. It does not become a list. Later, one line of speech uses that same panel.
   Top-right shows the picture of each thing he is carrying, on the same dark
   backing. Logs and boards have their count beside the picture. That row does
   not choose a tool. The one button still decides the action.
+- The thumb stick is a stone ring with a gold knob. The Use button is a gold
+  plate with the word Use in ink. Both pictures, and the pixel font for the
+  words, are in `game/assets/ui/`. The message panel and the carry row keep
+  the dark backing and have a wood edge. When the message is an action, that
+  edge is gold. Each carried picture sits in a small wood slot. Do not turn
+  these back into flat rectangles.
 
 ---
 

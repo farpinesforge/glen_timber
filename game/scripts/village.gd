@@ -69,16 +69,16 @@ func action_prompt() -> String:
 	match _repair_target():
 		"east":
 			if not Keeper.has_wood_hammer:
-				return "Need the wood hammer"
+				return "The wood hammer is in the west cottage."
 			if Keeper.boards < EAST_BOARDS:
-				return "Need 9 boards"
-			return "Fix the door"
+				return "Need 9 boards from the yard trees."
+			return "Fix the door with 9 boards."
 		"center":
 			if not Keeper.has_wood_hammer:
-				return "Need the wood hammer"
+				return "The wood hammer is in the west cottage."
 			if not Keeper.has_building_stone:
-				return "Need stone"
-			return "Fix the door"
+				return "Need the stone from the clearing."
+			return "Fix the door with that stone."
 	return ""
 
 

@@ -61,7 +61,11 @@ After your role instructions, a generated section titled "Places that exist now"
   those fills, and do not build a tile map for them.
   The yard's axe, stones, and iron on the ground use the item pictures. The
   top-right corner shows what he is carrying, with a count beside logs and
-  boards. That row is not a hotbar.
+  boards. A small log and a large log are separate pictures, and so are a
+  trunk, a timber, and boards. The improved axe has its own picture. That
+  row is not a hotbar. The stick is a stone ring, Use is a gold
+  plate, and the panels have a wood edge. Pictures are in `game/assets/ui/`.
+  Do not flatten them back to plain rectangles.
   The east cottage door takes 9 boards and opens the east cottage, where the
   better iron is. The forge then improves the axe once. Two larger trees on
   a forest spur block the clearing until that axe cuts them. A large log
@@ -115,8 +119,10 @@ After your role instructions, a generated section titled "Places that exist now"
 - The left thumb uses the stick, bottom-left. The right thumb uses the one
   Use button, bottom-right. Both are on the player in every place. Do not
   add a second stick or a second button.
-- The top-left message sits on a dark panel. Top-right is what he is
-  carrying. That row is not a hotbar.
+- The top-left message sits on a dark panel with a wood edge. With nothing
+  in reach it names the next step, in one line. Top-right is what he is
+  carrying, each picture in a small wood slot. That row is not a hotbar.
+  The stick, the Use plate, and the pixel font are in `game/assets/ui/`.
 - The game starts at `game/scenes/cabin.tscn`, Leaf's yard. The old sword room is not the product.
 
 ## Product constraints

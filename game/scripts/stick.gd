@@ -2,36 +2,45 @@ extends CanvasLayer
 
 ## The bottom-left thumb stick. It lives on Leaf, so every place has it.
 ## A mouse drag stands in for a thumb. Movement goes through InputSource.
+## The ring and the knob are pictures. The travel is unchanged.
 
 
 const STICK_RADIUS := 36.0
+const RING := preload("res://assets/ui/stick_ring.png")
+const KNOB := preload("res://assets/ui/stick_knob.png")
 
-var _base: ColorRect
-var _knob: ColorRect
+var _base: TextureRect
+var _knob: TextureRect
 var _dragging: bool = false
 var _origin: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	layer = 30
-	_base = ColorRect.new()
+	_base = TextureRect.new()
 	_base.name = "StickBase"
+	_base.texture = RING
+	_base.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_base.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_base.stretch_mode = TextureRect.STRETCH_SCALE
 	_base.anchor_top = 1.0
 	_base.anchor_bottom = 1.0
 	_base.offset_left = 16.0
 	_base.offset_top = -104.0
 	_base.offset_right = 104.0
 	_base.offset_bottom = -16.0
-	_base.color = Color(1, 1, 1, 0.18)
 	_base.gui_input.connect(_on_stick_input)
 	add_child(_base)
 
-	_knob = ColorRect.new()
+	_knob = TextureRect.new()
 	_knob.name = "Knob"
-	_knob.position = Vector2(28, 28)
-	_knob.size = Vector2(32, 32)
+	_knob.texture = KNOB
+	_knob.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_knob.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_knob.stretch_mode = TextureRect.STRETCH_SCALE
 	_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_knob.color = Color(0.239, 0.494, 0.651, 0.85)
+	_knob.position = Vector2(30, 30)
+	_knob.size = Vector2(28, 28)
 	_base.add_child(_knob)
 	_origin = _knob.position
 

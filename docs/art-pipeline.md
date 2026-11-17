@@ -213,9 +213,11 @@ Old-fashioned only. Wood and a little straw-gold metal `#e0c36a`.
 No chainsaw, no gun, no magic staff.
 
 One PNG per icon, transparent, under `sprites/items/tools/`
-(`axe_rusty`, `axe_restored`) or `sprites/items/materials/` (log, stones,
-old iron, boards). Do not draw a third axe. The hammer is not an icon:
-when he swings it, that frame lives on his use sheet. The sawhorse is
+(`axe_rusty`, `axe_restored`, `axe_improved`) or `sprites/items/materials/`
+(log, large_log, stones, old iron, boards, trunk, timber). Do not draw a
+third axe rank. The improved picture is the same axe with a broader head.
+The swing of a hammer is not an icon: that frame lives on his use sheet.
+The sawhorse is
 part of the cabin picture, not a carried tool.
 
 ---
@@ -290,10 +292,10 @@ full list.
 ```
 game/assets/sprites/characters/leaf/          later walk and use sheets
 game/assets/sprites/items/materials/          log, stones, iron, boards
-game/assets/sprites/items/tools/              axe_rusty, axe_restored
+game/assets/sprites/items/tools/              axe_rusty, axe_restored, axe_improved
 game/assets/sprites/props/                    tree, forge, stump, a bridge
 game/assets/backgrounds/places/<place>/       ground that never covers him
-game/assets/ui/                               Use button, prompt
+game/assets/ui/                               stick ring, Use plate, pixel font
 ```
 
 Ground stays behind him. A tree, a cottage front, the forge, and a bridge

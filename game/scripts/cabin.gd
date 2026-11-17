@@ -178,10 +178,10 @@ func _prompt_for(spot: Dictionary) -> String:
 			return _forge_prompt()
 		"tree":
 			if Keeper.axe == "none":
-				return "Need an axe"
+				return "The rusty axe is by the forge."
 			if Keeper.axe == "rusty":
-				return "The axe is too rusty"
-			return "Chop"
+				return "Restore it at the forge first."
+			return "Chop for a small log."
 		"saw":
 			return _saw_prompt()
 	return ""
@@ -189,34 +189,36 @@ func _prompt_for(spot: Dictionary) -> String:
 
 func _saw_prompt() -> String:
 	if Keeper.has_blade and not Keeper.saw_fitted:
-		return "Fit the blade"
+		return "Fit the saw blade."
 	if Keeper.trunks > 0 and Keeper.saw_fitted:
-		return "Saw"
-	if Keeper.logs + Keeper.large_logs > 0:
-		return "Saw"
+		return "Saw this trunk into timber."
+	if Keeper.large_logs > 0:
+		return "Saw this large log into 6 boards."
+	if Keeper.logs > 0:
+		return "Saw this log into 3 boards."
 	if Keeper.trunks > 0:
-		return "The saw is too small"
-	return "Need a log"
+		return "Fit the blade before a trunk."
+	return "Bring a log from the yard trees."
 
 
 func _forge_prompt() -> String:
 	if Keeper.has_rough_iron and Keeper.straps == 0:
-		return "Forge the straps"
+		return "Forge two straps from this iron."
 	if Keeper.axe == "improved":
 		return ""
 	if Keeper.axe == "restored" and Keeper.has_better_iron:
-		return "Improve the axe"
+		return "Improve the axe with this iron."
 	if Keeper.forge_lit:
 		return ""
 	if Keeper.axe != "rusty":
-		return "Need the rusty axe"
+		return "Bring the rusty axe here."
 	if not Keeper.has_stones and not Keeper.has_iron:
-		return "Need stones and old iron"
+		return "Need the stones and the old iron."
 	if not Keeper.has_stones:
-		return "Need stones"
+		return "Need the stones by the forge."
 	if not Keeper.has_iron:
-		return "Need old iron"
-	return "Restore the axe"
+		return "Need the old iron by the forge."
+	return "Restore the axe with these."
 
 
 func _hide_spot(spot: Dictionary) -> void:

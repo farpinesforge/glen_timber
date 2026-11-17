@@ -25,12 +25,12 @@ or the dirt, and do not flatten those fills back to a solid color.
 |---|---|---|
 | Leaf's later sheets | `sprites/characters/leaf/` | Walk, pick-up, swing. Same facing trick as the idle sheet. Not one file per direction. |
 | A named person | `sprites/characters/villagers/<name>/` | Empty until the owner names that person. |
-| Something he carries | `sprites/items/materials/` | `log.png`, `stones.png`, `building_stone.png`, `iron.png`, `boards.png`, `trunk.png`, `timber.png`, `straps.png`. Each is 32×32. |
-| A tool icon | `sprites/items/tools/` | `axe_rusty.png`, `axe_restored.png`, `saw_blade.png`, `wood_hammer.png`, `stone_hammer.png`. Each is 32×32. The improved axe reuses the restored picture. |
+| Something he carries | `sprites/items/materials/` | `log.png`, `large_log.png`, `stones.png`, `building_stone.png`, `iron.png`, `boards.png`, `trunk.png`, `timber.png`, `straps.png`. Each is 32×32. A small log, a large log, a trunk, a timber, and boards do not share a picture. |
+| A tool icon | `sprites/items/tools/` | `axe_rusty.png`, `axe_restored.png`, `axe_improved.png`, `saw_blade.png`, `wood_hammer.png`, `stone_hammer.png`. Each is 32×32. The improved axe is a broader head, not a third axe. |
 | An object he can walk behind | `sprites/props/` | `tree_round.png` (48×64), `tree_great.png` (64×80), `tree_pine.png` (40×80), `stump_round.png`, `stump_great.png`. Later: forge, a cottage front, a bridge that gets repaired. |
 | Grass and dirt | `sprites/ground/` | `grass.png` is 128×128 and `dirt.png` is 64×64, both seamless. Scenes sample them through `shaders/grass_fill.tres` and `shaders/dirt_fill.tres`, one rectangle at a time. |
 | Ground for one place | `backgrounds/places/<place>/` | Grass, path, water, and buildings that are only the picture. One image. He is always drawn on top of it. |
-| The Use button, the prompt | `ui/` | No hotbar, no bars, no coin icon. |
+| The stick, Use, and the words | `ui/` | `stick_ring.png`, `stick_knob.png`, `use_plate.png`, `use_plate_down.png`, `font.png`. No hotbar, no bars, no coin icon. |
 | Collision stamp | `tiles/` | The hidden magenta tile only. |
 
 Place folders that exist: `cabin`, `cabin_interior`, `village`, `village_green`,

@@ -43,9 +43,9 @@ func work_position(id: String) -> Vector2:
 func action_prompt() -> String:
 	match _nearest():
 		"hammer":
-			return "Take the stone hammer"
+			return "Take the stone hammer."
 		"stone":
-			return "Take the stone"
+			return "Take the building stone."
 	return ""
 
 

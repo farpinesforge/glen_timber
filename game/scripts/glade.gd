@@ -43,10 +43,10 @@ func action_prompt() -> String:
 	if $Player.position.distance_to($ChapelDoor.position) > REACH:
 		return ""
 	if not Keeper.has_wood_hammer:
-		return "Need the wood hammer"
+		return "The wood hammer is in the west cottage."
 	if Keeper.timbers < 1:
-		return "The frame is rotten"
-	return "Shore the door"
+		return "Need a timber from the sawhorse."
+	return "Shore the door with a timber."
 
 
 func try_use() -> void:

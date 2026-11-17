@@ -61,14 +61,14 @@ func action_prompt() -> String:
 	if $Player.position.distance_to(work_position("bridge")) > REACH:
 		return ""
 	if not Keeper.has_wood_hammer:
-		return "Need the wood hammer"
+		return "The wood hammer is in the west cottage."
 	if Keeper.timbers < 1 and Keeper.straps < 2:
-		return "Need timbers and straps"
+		return "Need a timber and both straps."
 	if Keeper.timbers < 1:
-		return "Need a timber"
+		return "Need one timber for the bridge."
 	if Keeper.straps < 2:
-		return "Need iron straps"
-	return "Repair the bridge"
+		return "Need both iron straps."
+	return "Repair the bridge with both."
 
 
 func try_use() -> void:
