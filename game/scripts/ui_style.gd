@@ -9,6 +9,8 @@ const INK_SOLID := Color("#3a2a20")
 const CREAM := Color("#f3ead4")
 const WOOD := Color("#8b5e3c")
 const GOLD := Color("#e0c36a")
+## The stick and the Use plate sit over the ground, so they stay partly see-through.
+const CONTROL_ALPHA := 0.6
 
 const CELL_W := 12
 const CELL_H := 16

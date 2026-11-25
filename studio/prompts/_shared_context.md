@@ -122,7 +122,8 @@ After your role instructions, a generated section titled "Places that exist now"
 - The top-left message sits on a dark panel with a wood edge. With nothing
   in reach it names the next step, in one line. Top-right is what he is
   carrying, each picture in a small wood slot. That row is not a hotbar.
-  The stick, the Use plate, and the pixel font are in `game/assets/ui/`.
+  The stick and the Use plate are partly see-through. Those pictures, and
+  the pixel font, are in `game/assets/ui/`.
 - The game starts at `game/scenes/cabin.tscn`, Leaf's yard. The old sword room is not the product.
 
 ## Product constraints

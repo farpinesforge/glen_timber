@@ -704,7 +704,8 @@ transparent. Walls, `CollisionTiles`, and other solids stay invisible.
   backing. Logs and boards have their count beside the picture. That row does
   not choose a tool. The one button still decides the action.
 - The thumb stick is a stone ring with a gold knob. The Use button is a gold
-  plate with the word Use in ink. Both pictures, and the pixel font for the
+  plate with the word Use in ink. Both are partly see-through, so the ground
+  shows through them. Both pictures, and the pixel font for the
   words, are in `game/assets/ui/`. The message panel and the carry row keep
   the dark backing and have a wood edge. When the message is an action, that
   edge is gold. Each carried picture sits in a small wood slot. Do not turn

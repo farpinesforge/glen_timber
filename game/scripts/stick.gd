@@ -5,6 +5,7 @@ extends CanvasLayer
 ## The ring and the knob are pictures. The travel is unchanged.
 
 
+const UiStyle = preload("res://scripts/ui_style.gd")
 const STICK_RADIUS := 36.0
 const RING := preload("res://assets/ui/stick_ring.png")
 const KNOB := preload("res://assets/ui/stick_knob.png")
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_base.offset_top = -104.0
 	_base.offset_right = 104.0
 	_base.offset_bottom = -16.0
+	_base.modulate.a = UiStyle.CONTROL_ALPHA
 	_base.gui_input.connect(_on_stick_input)
 	add_child(_base)
 

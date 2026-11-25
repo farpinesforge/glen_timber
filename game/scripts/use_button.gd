@@ -26,6 +26,7 @@ func _ready() -> void:
 	_button.offset_top = -64.0
 	_button.offset_right = -16.0
 	_button.offset_bottom = -16.0
+	_button.modulate.a = UiStyle.CONTROL_ALPHA
 	_button.gui_input.connect(_on_use)
 	add_child(_button)
 

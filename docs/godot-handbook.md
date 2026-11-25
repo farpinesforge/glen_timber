@@ -110,8 +110,8 @@ is carrying is drawn on the player from `sprites/items/`. It is not a hotbar.
 The phone is held landscape. The thumb stick is bottom-left and the one Use
 button is bottom-right, both on the player, in every place. The top-left
 message sits on a dark panel with a wood edge. With nothing in reach it
-names the next step, in one line, and an action turns that edge gold. The stick, the Use plate, and
-the pixel font are pictures in `assets/ui/`. Do not replace them with flat
+names the next step, in one line, and an action turns that edge gold. The stick and the Use plate are partly see-through. Those pictures, and
+the pixel font, are in `assets/ui/`. Do not replace them with flat
 rectangles. Do not copy the stick, the button, or a second message into a
 scene.
 

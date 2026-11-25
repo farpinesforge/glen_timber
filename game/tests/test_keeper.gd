@@ -88,6 +88,8 @@ func test_the_thumb_stick_comes_with_leaf() -> void:
 	var use: TextureRect = yard.get_node("Player/Use/UseButton")
 	assert_true(str(use.texture.resource_path).ends_with("use_plate.png"), "Use is a gold plate")
 	assert_eq(use.get_node("Caption").text, "Use", "the plate says Use")
+	assert_almost_eq(stick.modulate.a, 0.6, "the stick is partly see-through")
+	assert_almost_eq(use.modulate.a, 0.6, "Use is partly see-through")
 	_stand(yard, "axe")
 	yard._refresh_prompt()
 	assert_eq(line.text, "Take the rusty axe", "the action replaces the hint")
