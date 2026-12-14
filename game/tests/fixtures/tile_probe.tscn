@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/tile_probe.gd" id="1_probe"]
+[ext_resource type="TileSet" path="res://assets/sprites/ground/patch_tileset.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+
+[node name="TileProbe" type="Node2D"]
+script = ExtResource("1_probe")
+metadata/area_size = Vector2(640, 360)
+
+[node name="Ground" type="ColorRect" parent="."]
+z_index = -1
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.486275, 0.721569, 0.415686, 1)
+
+[node name="OldPatch" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 128.0
+offset_top = 168.0
+offset_right = 160.0
+offset_bottom = 200.0
+mouse_filter = 2
+color = Color(0.768627, 0.647059, 0.454902, 1)
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+position = Vector2(176, 168)
+tile_set = ExtResource("2_tiles")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(80, 190)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -24)

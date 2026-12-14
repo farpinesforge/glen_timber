@@ -2,15 +2,20 @@ extends Node2D
 
 ## South of the forest. 960×360. A wandering dirt path and wildflowers, not
 ## a farm. The north edge returns to the forest's south path.
+##
+## Patch is two grass cells by two, then one stone cell, on open grass.
+## It sits west of the dirt path and clear of the north return.
 
 
 const FOREST_SCENE := "res://scenes/forest.tscn"
+const GroundPatch = preload("res://scripts/ground_patch.gd")
 
 var _leaving: bool = false
 
 
 func _ready() -> void:
 	_lock_camera()
+	GroundPatch.lay($Patch)
 	$NorthExitTrigger.body_entered.connect(_on_north_exit_body_entered)
 
 
