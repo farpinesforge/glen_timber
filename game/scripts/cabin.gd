@@ -12,6 +12,7 @@ extends Node2D
 const FOREST_SCENE := "res://scenes/forest.tscn"
 const INTERIOR_SCENE := "res://scenes/cabin_interior.tscn"
 const DOOR_RETURN := Vector2(130, 194)
+const FOREST_RETURN := Vector2(596, 180)
 const HOME := Vector2(300, 160)
 const REACH := 40.0
 const BOARDS_PER_SMALL_LOG := 3
@@ -134,7 +135,8 @@ func try_use() -> void:
 					Keeper.felled.append(tree_id)
 					Keeper.logs += 1
 					_hide_spot(spot)
-					_stump(spot["pos"])
+					spot["block"].collision_layer = 0
+					_stump(spot["node"].position)
 		"saw":
 			if Keeper.has_blade and not Keeper.saw_fitted:
 				Keeper.has_blade = false
@@ -340,10 +342,11 @@ func _add_trees() -> void:
 		sprite.flip_h = id == "small_2"
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tree.add_child(sprite)
-		_solid(at + Vector2(8, 16), Vector2(12, 16))
+		var block := _solid(at + Vector2(8, 16), Vector2(12, 16))
 		_spots.append({
 			"id": id,
 			"kind": "tree",
+			"block": block,
 			"pos": at + Vector2(14, 18),
 			"node": tree,
 			"gone": false,
@@ -369,7 +372,7 @@ func _box(parent: Node2D, at: Vector2, size: Vector2, color: Color) -> ColorRect
 	return rect
 
 
-func _solid(at: Vector2, size: Vector2) -> void:
+func _solid(at: Vector2, size: Vector2) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.position = at
 	body.collision_layer = 1
@@ -381,6 +384,7 @@ func _solid(at: Vector2, size: Vector2) -> void:
 	shape.position = size * 0.5
 	body.add_child(shape)
 	add_child(body)
+	return body
 
 
 func _on_right_exit_body_entered(body: Node2D) -> void:

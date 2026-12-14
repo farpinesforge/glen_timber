@@ -227,7 +227,7 @@ mouse_filter = 2
 color = Color(0.878431, 0.764706, 0.415686, 1)
 
 [node name="RightExitTrigger" type="Area2D" parent="."]
-position = Vector2(944, 206)
+position = Vector2(944, 196)
 collision_layer = 0
 collision_mask = 2
 monitoring = true

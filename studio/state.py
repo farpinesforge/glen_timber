@@ -429,9 +429,12 @@ class Store:
         )
         self.save()
 
-    def add_test_result(self, task_id: str | None, passed: bool, summary: str) -> None:
+    def add_test_result(
+        self, task_id: str | None, passed: bool, summary: str, *, game_digest: str | None = None,
+    ) -> None:
         self.data["test_results"].append(
-            {"at": _now(), "task_id": task_id, "passed": passed, "summary": summary}
+            {"at": _now(), "task_id": task_id, "passed": passed, "summary": summary,
+             "game_digest": game_digest}
         )
         self.save()
 

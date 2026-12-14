@@ -64,6 +64,17 @@ a behavior you never asserted. After the suite:
   real save under `Glen & Timber` in Godot's app userdata. Do not reset
   game state in that process, or the save will be rewritten.
 
+## Validate the tests themselves
+
+Apply the [handbook procedure](docs/godot-handbook.md#verification-procedure).
+Recheck previous conclusions independently. For game changes include focused
+unit tests, in-tree behavior tests, actual Godot MCP execution when available,
+and a deliberate fault in a disposable copy. Record the claim, fixture,
+observations, expected failure, clean rerun and gaps. A crash, parse error
+or unrelated failure does not establish that the test detects the fault.
+Keep corresponding instructions and examples current when the workflow changes.
+Follow the repository's document ownership rules.
+
 ## Try to show it is wrong
 
 Before you call the change done, attack the claim. Pick the cases that
@@ -113,3 +124,5 @@ Do not add one, do not force-push, and do not change git config.
 
 Do not start a paid `./studio.sh run` as part of a contribution unless
 Dean asked for that run.
+
+For map changes run the [exit and route checks](docs/godot-handbook.md#repeatable-exit-verification) and review the [world handoff](docs/tile-and-collision-plan.md#exit-and-route-handoff).

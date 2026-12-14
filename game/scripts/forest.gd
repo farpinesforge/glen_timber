@@ -114,8 +114,13 @@ func _on_north_exit_body_entered(body: Node2D) -> void:
 func _on_cabin_exit_body_entered(body: Node2D) -> void:
 	if body != $Player or _leaving:
 		return
+	# A real scene swap runs the cabin's new-game branch unless it has
+	# an explicit arrival. Only set it for an accepted departure.
+	if not SceneFade.change_to("res://scenes/cabin.tscn"):
+		return
+	var yard: Script = load("res://scripts/cabin.gd")
+	yard.return_spawn = yard.FOREST_RETURN
 	_leaving = true
-	SceneFade.change_to("res://scenes/cabin.tscn")
 
 
 func _on_river_exit_body_entered(body: Node2D) -> void:

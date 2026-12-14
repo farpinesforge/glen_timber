@@ -349,6 +349,7 @@ func test_the_bridge_is_built_from_the_clearing_the_chapel_and_the_forge() -> vo
 	interior.queue_free()
 	var returned = await in_tree(load("res://scenes/village.tscn"))
 	await physics_frames(2)
+	assert_eq(returned.get_node("Player").position, village_script.HOUSE_CENTER_RETURN, "center return stays still without collision recovery")
 	assert_false(returned.get_node("HouseDoorCenter").overlaps_body(returned.get_node("Player")), "the center return is clear of the door")
 	assert_false(returned._leaving, "standing outside the center door does not lock the village")
 	returned.queue_free()
@@ -649,3 +650,39 @@ func test_a_save_roundtrip_keeps_the_work_and_the_place() -> void:
 	assert_eq(Keeper.boards, 0, "a missing count stays empty")
 	assert_false(Keeper.has_resume, "an older save with no place starts fresh")
 	Keeper.reset()
+
+
+func test_yard_trunks_block_only_until_cut_and_stumps_stay_put() -> void:
+	var yard = await _yard()
+	var player: CharacterBody2D = yard.get_node("Player")
+	var feet := [Vector2(514, 98), Vector2(562, 142), Vector2(510, 182)]
+	for foot in feet:
+		var across := Transform2D(0, foot + Vector2(-20, -6))
+		var behind := Transform2D(0, foot + Vector2(-20, -22))
+		var step := Vector2(40, 0)
+		assert_true(player.test_move(across, step), "the trunk blocks at %s" % foot)
+		assert_false(player.test_move(behind, step), "Leaf can walk behind %s" % foot)
+		player.position = foot + Vector2(0, 10)
+		Keeper.axe = "rusty"
+		yard.try_use()
+		assert_true(player.test_move(across, step), "a failed chop leaves the trunk solid")
+		Keeper.axe = "restored"
+		yard.try_use()
+		await physics_frames(2)
+		assert_false(player.test_move(across, step), "no invisible trunk after cutting %s" % foot)
+		_check_stump(yard, foot)
+	assert_eq(Keeper.logs, 3, "one log per tree")
+	yard.queue_free()
+	var again = await in_tree(load("res://scenes/cabin.tscn"))
+	for foot in feet:
+		_check_stump(again, foot)
+		assert_false(again.get_node("Player").test_move(Transform2D(0, foot + Vector2(-20, -6)), Vector2(40, 0)), "the stump remains passable")
+	again.queue_free()
+
+
+func _check_stump(yard: Node, foot: Vector2) -> void:
+	for child in yard.get_children():
+		if child is Sprite2D and child.texture == yard.STUMP_ROUND and child.visible:
+			if child.global_position + yard.STUMP_FEET == foot:
+				return
+	assert_true(false, "stump sits at the original tree foot %s" % foot)

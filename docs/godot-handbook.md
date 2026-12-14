@@ -11,16 +11,16 @@ so rather than inventing a system the project has never used.
 
 ## Definition of done
 
-A task is done when all of this is true. Writing code is step 4 of 11.
+A task is done when all of this is true. Use the verification procedure below.
 `AGENTS.md` is the same bar, with the game and the traps written out.
 
 1. Read the task, then read the files it names before you change them.
 2. Reuse what is there. A second way to do something already solved is a bug.
-3. Make the smallest change that satisfies the acceptance criteria.
+3. Define the smallest change and its observable acceptance criteria.
 4. Do not touch a file the task did not list, except the test that locks the change.
-5. Write that test so it fails if the change is removed. When the bug is reproducible, run the test once before the fix and keep the failure.
+5. Write focused tests. Reproduce the failure, save the evidence, implement the change and rerun.
 6. Try to disprove the change. Exercise the neighboring case that must stay the same, and the case that would make this change wrong.
-7. Run `run_godot_check`. The project must boot.
+7. Verify boot, then exercise the changed scenes through Godot MCP as described below.
 8. Run `check_scene` on every scene you added or changed.
 9. Run `run_tests`. Compare failures against the ones that were already there.
 10. Read the console output. A pass with errors printed is not a pass.
@@ -28,6 +28,48 @@ A task is done when all of this is true. Writing code is step 4 of 11.
 
 Never report success because the edit applied. An edit that applies and a
 game that works are different claims.
+
+## Verification procedure
+
+1. Treat earlier reports as hypotheses. Establish the starting revision and
+   local changes. Record a concrete counterexample that would invalidate
+   each claim. Debug the cause with observed state, logs and breakpoints
+   or a temporary probe. Compare an independent observation against the
+   implementation, such as measuring physical clearance instead of comparing
+   a spawn constant to itself.
+2. Test rules in isolation and effects in an instantiated scene. Drive movement
+   through InputSource. Start outside the trigger and wait for physics.
+   Inspect the destination, return, facing and idle position after settling.
+   In headless mode instantiate the destination explicitly. Recheck failures
+   with state reset between cases and repeat from restored facts.
+3. Discover Godot MCP tools and use run_project for the affected game flow.
+   Use a disposable copy containing the exact changed code, its own unique
+   Godot userdata identity and no owner save. Verify isolation before launch.
+   Never reset Keeper in a window. A temporary driver can exercise real scenes,
+   send input, log nodes and save frames after RenderingServer.frame_post_draw.
+   Check get_debug_output while active and the isolated log after exit.
+   Inspect screenshots for visible changes at design and phone widths. Look
+   for errors even when pictures exist. If MCP is unavailable or fails,
+   debug it, run the binary directly and disclose the remaining gap.
+4. Challenge the test in a separate disposable copy. First pass the clean
+   case, then introduce one realistic defect at a time, such as retaining
+   a felled trunk collider, moving a return into a wall or shifting a trigger
+   without its marker. Verify the named assertion fails for the intended
+   reason. If it survives, improve the test and retry. Discard the faulty
+   files, verify the working diff and repeat on clean code. Never inject
+   faults into the working tree, saves, safety checks or another user's run.
+5. Run the full applicable suite. Inspect diagnostics and compare against a
+   baseline. Report which versions, scenes, actions, frames and mutations
+   were actually checked and which remain uncertain. Update affected proof
+   instructions when the procedure changes, respecting document ownership.
+
+For world changes also read [the tile and collision plan](tile-and-collision-plan.md).
+Measure the playable boundary, the rendered viewport and the trigger shape
+separately. Check edges, seams, diagonals, side approaches, narrow passages,
+both directions, and blocked and repaired states. Verify visible markers
+against active shapes, and sorting against rendered frames. A clear footprint
+alone cannot establish a route. Never move a protected map edge to satisfy
+a test.
 
 ## What each check actually proves
 
@@ -242,15 +284,16 @@ when physics next ticks. `case.gd` gives you `in_tree(packed)` and
 `physics_frames(n)`:
 
 ```gdscript
-func test_walking_into_the_south_exit_leaves_the_village() -> void:
+func test_south_trigger_detects_leaf() -> void:
 	var village := await in_tree(load("res://scenes/village.tscn"))
 	var trigger := village.get_node("SouthExitTrigger")
 	village.get_node("Player").position = trigger.position
 	await physics_frames(2)
-	assert_true(village._leaving, "walking onto the south trigger starts the exit")
+	assert_true(village._leaving, "overlapping the south trigger starts the exit")
 	village.queue_free()
 ```
 
+This example checks overlap only. Pair it with real movement from a clear approach.
 Without the `await`, the assert runs before physics has done anything and the
 test proves nothing. If you call a helper that awaits, `await` the helper too.
 
@@ -362,3 +405,41 @@ the colours in a painted background; the owner paints `CollisionTiles`.
 - TileMapLayer — https://docs.godotengine.org/en/4.7/classes/class_tilemaplayer.html
 - Multiple resolutions and pixel art — https://docs.godotengine.org/en/4.7/tutorials/rendering/multiple_resolutions.html
 - Command line and headless — https://docs.godotengine.org/en/4.7/tutorials/editor/command_line_tutorial.html
+
+## Repeatable exit verification
+
+Use the repo root. Run `./studio.sh test` first so the local import cache
+exists. Run `python3 tools/test_godot_runner.py` to exercise the runner
+itself in temporary projects. Set GODOT_BIN if the Mac default differs.
+
+The suite now rejects empty discovery, files with no tests, tests that never
+call a case assertion, unloadable scripts and errors logged during test
+execution. An awaited coroutine can abort and return to the runner even
+after a passing assertion. The runner uses the [Godot Logger API](https://docs.godotengine.org/en/stable/classes/class_logger.html)
+to catch that case. Continue reading the complete log, including startup,
+imports, scene checks and shutdown outside that interval. Warnings alone
+do not fail a method.
+
+1. Run `python3 tools/prepare_exit_check.py`. Use the **printed temporary
+   project path** with Godot MCP run_project. Leave scene unspecified.
+   The staging tool copies the game and imports, assigns unique userdata
+   and replaces SaveGame with [the driver](../tools/exit_check.gd) in the
+   copy. Never install the driver in the live game.
+2. Read get_debug_output while running. Wait for EXIT CHECK PASSED and
+   inspect the staged userdata logs/godot.log even if the process has
+   already exited. On macOS the directory is under
+   `~/Library/Application Support/Godot/app_userdata/` with the same
+   glen-exits-* name as the printed project parent. Inspect the ten PNGs.
+   They show the approaches before movement, not the destinations.
+3. The driver uses selected open gate facts, sends movement through
+   InputSource, waits through both fades and checks the destination,
+   facing and departure flag at 640×360 and 1280×590. Inspect the printed
+   arrival coordinates too. It does not earn progression, check HUD text
+   or prove every interaction. Run a separate fixture for any other claim.
+4. If Vulkan fails, retain that evidence. Stage a second project with
+   `python3 tools/prepare_exit_check.py --compatibility` to isolate
+   rendering from gameplay. This is a diagnostic fallback only. Do not
+   change the shipping renderer to get a clean check.
+
+See [the world audit](tile-and-collision-plan.md#exit-and-route-handoff)
+for the faulty cases, route approximations and next work.

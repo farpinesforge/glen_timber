@@ -394,3 +394,118 @@ func test_every_exit_trigger_can_actually_detect_the_player() -> void:
 				"%s in %s watches the player's layer" % [child.name, path]
 			)
 		scene.free()
+
+
+func test_arrival_footprints_and_visible_trigger_bounds() -> void:
+	## Query the intended point, even if physics would push Leaf out on tick one.
+	const Keeper = preload("res://scripts/keeper.gd")
+	Keeper.reset()
+	for file in DirAccess.get_files_at("res://scenes"):
+		if not file.ends_with(".tscn") or file in ["main.tscn", "player.tscn"]:
+			continue
+		var scene: Node = load("res://scenes/" + file).instantiate()
+		var player := scene.get_node_or_null("Player") as CharacterBody2D
+		if player == null:
+			scene.free()
+			continue
+		var arrivals := {"authored start": player.position}
+		var constants: Dictionary = scene.get_script().get_script_constant_map()
+		for key in constants:
+			if str(key).ends_with("_RETURN") or key == "HOME":
+				arrivals[key] = constants[key]
+		tree().root.add_child(scene)
+		await physics_frames(2)
+		var feet: CollisionShape2D = player.get_node("CollisionShape2D")
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = feet.shape
+		query.exclude = [player.get_rid()]
+		query.collision_mask = player.collision_mask
+		var space := player.get_world_2d().direct_space_state
+		for key in arrivals:
+			var label := "%s %s at %s" % [file, key, arrivals[key]]
+			var origin := player.global_transform
+			origin.origin = scene.to_global(arrivals[key])
+			query.transform = origin * feet.transform
+			assert_true(space.intersect_shape(query, 1).is_empty(), label + " clears solids")
+			for area in scene.get_children():
+				if area is Area2D and area.collision_mask & player.collision_layer:
+					var hit: CollisionShape2D = area.get_node("CollisionShape2D")
+					assert_false(feet.shape.collide(query.transform, hit.shape, hit.global_transform), label + " clears " + str(area.name))
+		for area in scene.get_children():
+			if area is Area2D and area.collision_mask & player.collision_layer:
+				var marker := area.get_node_or_null("Visible") as ColorRect
+				var label := file + " " + str(area.name)
+				assert_true(marker != null and marker.is_visible_in_tree(), label + " shows its trigger")
+				if marker:
+					var hit: CollisionShape2D = area.get_node("CollisionShape2D")
+					assert_eq(marker.get_global_rect(), hit.global_transform * hit.shape.get_rect(), label + " matches its hit box")
+		scene.free()
+
+
+func test_walk_from_each_forest_arrival_back_to_its_exit() -> void:
+	const Forest = preload("res://scripts/forest.gd")
+	const Keeper = preload("res://scripts/keeper.gd")
+	var input := tree().root.get_node("InputSource")
+	var routes := {
+		"CabinExitTrigger": [Forest.CABIN_RETURN, Vector2.LEFT],
+		"GladeExitTrigger": [Forest.GLADE_RETURN, Vector2.LEFT],
+		"RiverExitTrigger": [Forest.RIVER_RETURN, Vector2.RIGHT],
+		"MeadowExitTrigger": [Forest.MEADOW_RETURN, Vector2.DOWN],
+		"ClearingExitTrigger": [Forest.CLEARING_RETURN, Vector2.UP],
+		"NorthExitTrigger": [Vector2.ZERO, Vector2.UP],
+	}
+	Keeper.reset()
+	for id in routes:
+		if id == "ClearingExitTrigger":
+			Keeper.felled.append_array(["large_1", "large_2"])
+		Forest.return_spawn = routes[id][0]
+		var forest = await in_tree(load("res://scenes/forest.tscn"))
+		await physics_frames(2)
+		assert_false(forest._leaving, id + " does not trigger on arrival")
+		input.set_touch_vector(routes[id][1])
+		for tick in 90:
+			await physics_frames()
+			if forest._leaving:
+				break
+		input.set_touch_vector(Vector2.ZERO)
+		assert_true(forest._leaving and forest.get_node(id).overlaps_body(forest.get_node("Player")), id + " reached by walking")
+		forest.free()
+	var village: Script = load("res://scripts/village.gd")
+	village.return_spawn = Vector2.ZERO
+	var player: Script = load("res://scripts/player.gd")
+	player.carried_facing = Vector2.ZERO
+	Keeper.reset()
+
+
+func test_main_scene_distinguishes_new_game_from_forest_return() -> void:
+	# Adding cabin as an ordinary child skips its main-scene startup branch.
+	var cabin_path := "res://scenes/cabin.tscn"
+	var yard: Script = load("res://scripts/cabin.gd")
+	var forest_script: Script = load("res://scripts/forest.gd")
+	yard.return_spawn = Vector2.ZERO
+	forest_script.return_spawn = Vector2.ZERO
+	assert_eq(tree().change_scene_to_file(cabin_path), OK, "load the real starting scene")
+	await tree().scene_changed
+	await physics_frames(2)
+	assert_eq(tree().current_scene.get_node("Player").position, Vector2(300, 160), "fresh start at home")
+	assert_eq(tree().change_scene_to_file("res://scenes/forest.tscn"), OK, "enter forest")
+	await tree().scene_changed
+	var forest := tree().current_scene
+	forest.get_node("Player").position = forest_script.CABIN_RETURN
+	var input := tree().root.get_node("InputSource")
+	input.set_touch_vector(Vector2.LEFT)
+	for tick in 12:
+		await physics_frames()
+		if forest.get("_leaving"):
+			break
+	input.set_touch_vector(Vector2.ZERO)
+	assert_true(forest.get("_leaving"), "walk onto the cabin exit")
+	assert_eq(tree().change_scene_to_file(cabin_path), OK, "load the yard as current scene")
+	await tree().scene_changed
+	await physics_frames(2)
+	var player := tree().current_scene.get_node("Player")
+	assert_eq(player.position, Vector2(596, 180), "forest arrival stays by the east path")
+	assert_eq(player.facing, Vector2.LEFT, "Leaf faces into the yard")
+	assert_false(tree().current_scene.get("_leaving"), "arrival does not bounce")
+	tree().unload_current_scene()
+	await physics_frames()

@@ -500,23 +500,26 @@ def _print_godot_output(output: str) -> None:
 
 def cmd_test(args: argparse.Namespace) -> int:
     """Run the GDScript tests, then prove every playable scene still works."""
-    from studio.tools.godot import real_errors
+    from studio.tools.godot import suite_problems
 
     _wait("Godot is running the GDScript tests. No API calls. Do not type.")
     if _godot_or_fail() is None:
         return 1
 
-    _godot_captured(["--headless", "--import"])
+    import_code, import_output = _godot_captured(["--headless", "--import"])
+    if import_code:
+        _print_godot_output(import_output)
+        return 1
     code, output = _godot_captured(["--headless", "--script", "res://tests/run_tests.gd"])
     _print_godot_output(output)
 
-    problems = real_errors(output)
+    problems = suite_problems(code, output)
     if problems:
         print("\nGodot reported errors:")
         for problem in problems:
             print(f"  {problem}")
 
-    passed = code == 0 and "TESTS FAILED" not in output and not problems
+    passed = not problems
 
     scenes = playable_scenes()
     if scenes:

@@ -8,6 +8,10 @@ extends CanvasLayer
 ## scene during the cut. Headless tests skip the wait.
 
 
+## Headless runs skip the swap. Let integration tests verify the actual
+## destination passed by the handler, even when two doors look identical.
+signal headless_transition(path: String)
+
 const FADE_OUT := 0.22
 const FADE_IN := 0.28
 
@@ -45,6 +49,7 @@ func change_to(path: String, covered: bool = false) -> bool:
 		return false
 	_carry_player_facing()
 	if DisplayServer.get_name() == "headless":
+		headless_transition.emit(path)
 		# Tests load the destination themselves. Swapping the scene here
 		# would consume return_spawn before that load.
 		return true

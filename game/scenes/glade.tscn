@@ -181,7 +181,7 @@ color = Color(0.878431, 0.764706, 0.415686, 1)
 position = Vector2(596, 196)
 
 [node name="RightExitTrigger" type="Area2D" parent="."]
-position = Vector2(624, 196)
+position = Vector2(624, 180)
 collision_layer = 0
 collision_mask = 2
 monitoring = true

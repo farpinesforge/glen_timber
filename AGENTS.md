@@ -109,6 +109,19 @@ A change is not done when the edit applies. It is done when a test locks
 the behavior, the game itself has been exercised, and an honest attempt
 to show the change is wrong has failed.
 
+Every agent must independently challenge prior findings. Use judgment to
+add checks beyond this minimum wherever a regression could hide. Follow
+[the verification procedure](docs/godot-handbook.md#verification-procedure).
+Write unit and scene tests, reproduce, debug, and deliberately introduce
+a plausible regression in a disposable copy to prove the test catches it.
+Report the failing assertion and restored result. Keep faults out of the
+working tree, real saves, and shared sessions.
+
+When implementation or proof rules change, keep the relevant agent-facing
+instructions and examples aligned within your editing authority. Report
+conflicts you cannot edit. Review [the tile and collision plan](docs/tile-and-collision-plan.md)
+for world work. Its proposals require approval before changing art or map rules.
+
 ### 1. Write the test first when you can
 
 GDScript tests live in `game/tests/test_*.gd`, extend `res://tests/case.gd`,
@@ -131,7 +144,9 @@ scene, inspect nodes, or read the game's output). If one is connected,
 use it on the scene you changed. Drive the affected action. Read the
 nodes and the output. Do not stop at a unit test.
 
-No Godot MCP is part of this repo today. If none is connected, say so in
+Godot MCP is configured per environment. Discover its tools each session.
+A version query alone proves connectivity only. Use run_project and inspect
+the debug output or isolated run log. If none is connected, say so in
 the report and use the real Godot binary. Do not claim you used an MCP
 you did not call. Do not claim you played a scene you did not run.
 

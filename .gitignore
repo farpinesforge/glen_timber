@@ -22,3 +22,6 @@ studio/state/*.tmp
 
 # macOS
 .DS_Store
+
+# Purchased art originals, outside the Godot project
+/art/source/

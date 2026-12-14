@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glen &amp; Timber · Art library</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f3e4;color:#243e34;font:16px/1.45 system-ui;margin:4vw auto;width:min(92%,1180px)}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+small,footer{font: bold 12px monospace;letter-spacing:1px}
+h1{font: bold clamp(36px,5vw,68px) Georgia;margin:4px 0}
+a{color:inherit}
+nav{margin:24px 0}
+button,input,select{font:inherit;color:inherit;background:#fffdf6;border:1px solid #abae94;border-radius:8px;padding:10px;max-width:100%}
+button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#f6d285}
+input{flex:1;min-width:180px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,305px),1fr));gap:18px}
+article{background:#fffdf6;border:1px solid #ddd6c2;border-radius:12px;overflow:hidden;cursor:zoom-in}
+article:hover{border-color:#38755d}
+article button,.stage{background:#dce4ce}
+article button{width:100%;height:218px;border:0;border-radius:0;display:grid;place-items:center;padding:0}
+img{image-rendering:pixelated;display:block}
+article img{max-width:100%;max-height:208px;object-fit:contain}
+section{padding:16px;overflow-wrap:anywhere}
+h2{font: bold 23px Georgia;margin:4px 0 10px}
+p{margin:6px 0;font-size:14px}
+code{font-size:12px;color:#52695d}
+dialog{width:94vw;max-width:1350px;background:#fffdf6;color:inherit;border:none;border-radius:12px}
+dialog::backdrop{background:#13281fba}
+dialog nav{margin:0 0 12px}
+.stage{overflow:auto;max-height:68vh}
+.stage img{margin:auto}
+footer{margin-top:32px;border-top:1px solid #ccc6ae;padding-top:18px}
+</style>
+<header><div><small>GLEN &amp; TIMBER &nbsp; / &nbsp; ART LIBRARY</small>
+<h1>Pixel Tales</h1>Source sheets by grajo · 16 × 16 px terrain tiles</div>
+<a href="source/pixel_tales/_readme.txt">View license ↗</a></header>
+<nav>
+<input type="search" aria-label="Search sheets" placeholder="Search all sheets, e.g. forge, boat, bed">
+<select aria-label="Collection">
+<option>Shortlist</option><option>All</option><option>Objects</option>
+<option>Blob tiles</option><option>Wang tiles</option><option>Animations</option>
+<option>RPG Maker</option><option>Reference</option>
+</select>
+<span id="count" aria-live="polite"></span>
+</nav>
+<main></main>
+<dialog aria-label="Sheet inspector">
+<nav><strong style="flex:1;overflow-wrap:anywhere"></strong>
+<button>1×</button><button>2×</button><button>3×</button><button>4×</button>
+<button onclick="viewer.close()">Close</button></nav>
+<div class="stage"><img alt=""></div>
+<p id="details"></p>
+</dialog>
+<footer>LOCAL SOURCE ARCHIVE · REVIEW ONLY
+<a href="https://grajopx.itch.io/pixel-tales-fantasy-rpg-and-farm-tileset">Artist’s pack page ↗</a></footer>
+<script src="files.js"></script>
+<script>
+const picks = new Map([
+ ['Objects/outside objects.png','Yard and dock · Compare the cold and lit forge, log piles, boat and dock planks.'],
+ ['Objects/inside objects.png','Cabin · Check the bed, fireplace, chairs and tables against Leaf’s height.'],
+ ['Objects/pre-built houses.png','Lakeside · Compare cabin silhouettes and door heights.'],
+ ['Objects/buildings.png','Architecture · Check modular roofs, walls and windows against existing footprints.'],
+ ['Blob tiles/water/water-grass.png','Lakeside · Review shoreline corners and water frames alongside the dock.'],
+ ['Objects/trees and plants.png','Vegetation · Compare bushes and flowers with the existing grass and trees.']
+])
+const root = 'source/pixel_tales/'
+const viewer = document.querySelector('dialog')
+const preview = viewer.querySelector('img')
+const search = document.querySelector('input')
+const group = document.querySelector('select')
+const grid = document.querySelector('main')
+const zooms = [...viewer.querySelectorAll('button')].slice(0,4)
+function zoom(n) {
+  preview.width = preview.naturalWidth*n
+  zooms.forEach((b,i)=>b.setAttribute('aria-pressed', i+1===n))
+}
+zooms.forEach((b,i)=>b.onclick=()=>zoom(i+1))
+function inspect(path) {
+  viewer.querySelector('strong').textContent = path
+  preview.onload = () => {
+    zoom(2)
+    preview.parentElement.scrollTo(0,0)
+    document.querySelector('#details').textContent =
+      preview.naturalWidth+' × '+preview.naturalHeight+' px · '+note(path)
+  }
+  preview.alt = path
+  preview.src = root+path
+  viewer.showModal()
+}
+function note(path) {
+  if (picks.has(path)) return picks.get(path)
+  if (path==='icons.png') return 'Compare tool and resource icons with the current inventory.'
+  if (path==='water-animation-info.png') return 'Reference for water animation frames.'
+  if (path.startsWith('Wang')) return 'Alternate terrain layout for comparison.'
+  if (path.startsWith('RPG')) return 'RPG Maker layout · Skip for Godot.'
+  if (path.startsWith('Blob')) return 'Terrain reference · Check edge transitions before use.'
+  return 'Archive only · Outside the current art shortlist.'
+}
+function render() {
+  const query = search.value.trim().toLowerCase()
+  const list = group.value==='Shortlist' ? [...picks.keys()] : files
+  grid.replaceChildren()
+  for (const path of list) {
+    const category = path.includes('/') ? path.split('/')[0] : 'Reference'
+    if (!['Shortlist','All',category].includes(group.value)) continue
+    if (!(path+' '+note(path)).toLowerCase().includes(query)) continue
+    const card = document.createElement('article')
+    card.innerHTML='<button><img></button><section><small></small><h2></h2><code></code><p></p></section>'
+    const img = card.querySelector('img')
+    const size = card.querySelector('small')
+    img.alt = 'Inspect '+path
+    img.onload = ()=>size.textContent = img.naturalWidth+' × '+img.naturalHeight+' PX'
+    img.onerror = ()=>size.textContent = 'MISSING SOURCE FILE'
+    img.src = root+path
+    card.querySelector('h2').textContent = path.split('/').pop().slice(0,-4)
+    card.querySelector('code').textContent = path
+    card.querySelector('p').textContent = note(path)
+    card.onclick = ()=>inspect(path)
+    grid.append(card)
+  }
+  const n = grid.childElementCount
+  document.querySelector('#count').textContent = n+' / '+files.length+' sheets'
+  if (!n) grid.textContent='No matches. Try another word or collection.'
+}
+search.oninput=()=>{group.value='All';render()}
+group.onchange=()=>{search.value='';render()}
+render()
+</script>
+</html>

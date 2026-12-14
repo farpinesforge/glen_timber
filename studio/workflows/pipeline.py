@@ -19,6 +19,7 @@ from studio.llm import LLMError
 from studio.state import Store
 from studio.task_quality import NOT_MET_LINE, scope_problems
 from studio.tools.git import dirty_paths
+from studio.tools.godot import game_digest
 from studio.workflows.router import Router
 
 VERDICT_RE = re.compile(
@@ -271,11 +272,14 @@ class Studio:
         self._log(f"\n?? Question for you ({ids}). Task parked. ./studio.sh questions")
         return True
 
-    def _suite_proved(self, result) -> bool:
-        """The suite is the check. Offline tests may claim SUITE: PASS instead."""
-        if "run_tests" in result.tool_calls:
-            return True
-        return bool(config.OFFLINE and "SUITE: PASS" in (result.text or ""))
+    def _suite_proved(self, result, task_id: str, first_result: int) -> bool:
+        """Only the latest run for this task in this attempt can approve it."""
+        if "run_tests" not in result.tool_calls:
+            # Offline scripted demos simulate the suite without invoking tools.
+            return bool(config.OFFLINE and "SUITE: PASS" in (result.text or ""))
+        recent = self.store.data["test_results"][first_result:]
+        latest = next((r for r in reversed(recent) if r["task_id"] == task_id), None)
+        return bool(latest and latest["passed"] and latest.get("game_digest") == game_digest())
 
     # -- one outcome, one programmer ---------------------------------------
 
@@ -347,6 +351,7 @@ class Studio:
                     + (f"Previous attempt:\n{notes}\n" if notes else "")
                 )
                 before_paths = dirty_paths()
+                first_result = len(self.store.data["test_results"])
                 work = self.agents["programmer"].run(instruction, task_id)
                 outcome.usd += work.usd
                 if self._block_if_asking(work, outcome, task_id):
@@ -381,18 +386,18 @@ class Studio:
                         self._log("\nScope drift.")
                         continue
 
-                if not self._suite_proved(work):
+                if not self._suite_proved(work, task_id, first_result):
                     notes = (
-                        "The suite is the check. Call run_tests, fix failures "
+                        "The suite must pass after your last edit. Call run_tests, fix failures "
                         "your edit caused, and report the result."
                     )
-                    outcome.log.append(f"Attempt {cycle}: the suite was not run")
+                    outcome.log.append(f"Attempt {cycle}: no passing suite for the current files")
                     self.store.update_task(
                         task_id, status="needs_revision",
                         revision_count=task["revision_count"] + cycle,
-                        note=f"Attempt {cycle}: the suite was not run.",
+                        note=f"Attempt {cycle}: no passing suite for the current files.",
                     )
-                    self._log("\nThe suite was not run.")
+                    self._log("\nNo passing suite for the current files.")
                     continue
 
                 self.store.update_task(

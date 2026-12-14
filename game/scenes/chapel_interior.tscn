@@ -14,7 +14,7 @@ size = Vector2(256, 24)
 size = Vector2(256, 24)
 
 [sub_resource type="RectangleShape2D" id="BackExitShape"]
-size = Vector2(80, 36)
+size = Vector2(128, 36)
 
 [sub_resource type="RectangleShape2D" id="WallRightShape"]
 size = Vector2(24, 360)
@@ -129,9 +129,9 @@ shape = SubResource("BackExitShape")
 
 [node name="Visible" type="ColorRect" parent="BackExitTrigger"]
 z_index = 2
-offset_left = -40.0
+offset_left = -64.0
 offset_top = -18.0
-offset_right = 40.0
+offset_right = 64.0
 offset_bottom = 18.0
 mouse_filter = 2
 color = Color(0.878431, 0.764706, 0.415686, 1)

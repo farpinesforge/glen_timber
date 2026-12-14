@@ -14,8 +14,31 @@ extends SceneTree
 ## signal such as `body_entered` actually fire. Nothing fires inside
 ## `_initialize`, so a test that never awaits can only inspect state.
 
+const Case = preload("res://tests/case.gd")
 const TEST_DIR := "res://tests"
 const TIMEOUT_SECONDS := 120.0
+
+# A GDScript runtime error can abort a method and return control to callv
+# exactly like a successful return. Observe Godot's error stream as well.
+class TestErrors extends Logger:
+	var _messages: Array[String] = []
+	var _mutex := Mutex.new()
+
+	func _log_error(_fn: String, file: String, line: int, code: String, reason: String,
+			_notify: bool, kind: int, _traces: Array[ScriptBacktrace]) -> void:
+		if kind == Logger.ERROR_TYPE_WARNING:
+			return
+		_mutex.lock()
+		_messages.append("%s:%d %s %s" % [file, line, code, reason])
+		_mutex.unlock()
+
+	func take() -> Array[String]:
+		_mutex.lock()
+		var result := _messages
+		_messages = []
+		_mutex.unlock()
+		return result
+
 
 var _deadline_us := 0
 var _running := ""
@@ -42,22 +65,32 @@ func _process(_delta: float) -> bool:
 func _run_suite() -> void:
 	var files := _discover()
 	if files.is_empty():
-		print("No test files found in %s." % TEST_DIR)
-		quit(0)
+		print("TESTS FAILED: no test files found in %s." % TEST_DIR)
+		quit(1)
 		return
 
+	var errors := TestErrors.new()
+	OS.add_logger(errors)
 	var total := 0
 	var failed := 0
 
 	for path in files:
-		var script: Resource = load(path)
-		if script == null:
+		var script := load(path) as Script
+		if script == null or not script.can_instantiate():
 			print("  FAIL  %s: could not load script" % path)
+			for message in errors.take():
+				print("        ", message)
 			failed += 1
 			total += 1
 			continue
 
+		var before := total
 		var instance = script.new()
+		if not instance is Case:
+			print("  FAIL  %s: must extend res://tests/case.gd" % path)
+			total += 1
+			failed += 1
+			continue
 		for method in instance.get_method_list():
 			var name: String = method["name"]
 			if not name.begins_with("test_"):
@@ -66,8 +99,12 @@ func _run_suite() -> void:
 			total += 1
 			_running = "%s::%s" % [path.get_file(), name]
 			instance.failures.clear()
+			instance.assertions = 0
 			await instance.callv(name, [])
 
+			instance.failures.append_array(errors.take())
+			if instance.assertions == 0:
+				instance.failures.append("No assertions ran")
 			if instance.failures.is_empty():
 				print("  PASS  %s::%s" % [path.get_file(), name])
 			else:
@@ -76,6 +113,12 @@ func _run_suite() -> void:
 				for failure in instance.failures:
 					print("        %s" % failure)
 
+		if total == before:
+			print("  FAIL  %s: no test methods discovered" % path)
+			total += 1
+			failed += 1
+
+	OS.remove_logger(errors)
 	print("")
 	if failed > 0:
 		print("TESTS FAILED: %d of %d failed." % [failed, total])
