@@ -1,10 +1,37 @@
 # How to make art reusable in Glen & Timber
 
-Planning audit, 2026-12-14. No Pixel Tales tile is approved for placement yet.
+Planning audit, 2026-12-14. The meadow now has a two-cell Pixel Tales
+pilot. Keep further placement scoped to the owner's decisions.
 The [gallery](../art/index.html) indexes sheets. A search hit means the sheet
 is worth inspecting. It says nothing about which cells join or block movement.
 The purchased originals under art/source/pixel_tales are local and Git-ignored.
 On a fresh checkout, obtain the licensed copy before reviewing the art.
+
+## Meadow tile pilot
+
+Commits `ca87f8d` and `03a4b41` add a fixed patch in the meadow at
+(200, 248). [GroundPatch](../game/scripts/ground_patch.gd) places 24
+walkable grass cells with eight solid stone cells along the south edge.
+The [TileSet](../game/assets/sprites/ground/patch_tileset.tres) carries
+the stone physics. The meadow retains its grass and dirt shader fills.
+The two source cells came from `Blob tiles/ground/ground textures.png`
+at zero-based column and row (4, 0) and (1, 3).
+
+[Tile tests](../game/tests/test_tile_probe.gd) check selected atlas pixels,
+layout, grass traversal, and stone collision in both the fixture and meadow.
+They exercise both ends of the edge, a seam, and one diagonal approach.
+In the isolated windowed fixture, Godot MCP confirmed Leaf's feet stopped
+at x ≈ 176 and stayed there under continued input. The four sampled colors
+were present in the rendered frame. The check used the Compatibility
+renderer at 1280 × 590. The meadow itself was covered by headless tests.
+
+The next terrain task is to prove one approved connected terrain family.
+The patch uses explicit cell placement. It still needs separate tests for
+editor terrain painting, corner and edge selection, and any partial
+collision. Consider adding the tile tests to the studio's required check
+list before relying on the pilot across more scenes. The current suite
+discovers them automatically, but the completion gate does not explicitly
+require their names.
 
 ## What the game does today
 

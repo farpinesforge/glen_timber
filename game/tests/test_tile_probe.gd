@@ -2,6 +2,7 @@ extends "res://tests/case.gd"
 
 const GroundPatch = preload("res://scripts/ground_patch.gd")
 const PlayerScript = preload("res://scripts/player.gd")
+const Forest = preload("res://scripts/forest.gd")
 const PATCH_GRASS := Vector2i(8, 3)
 const PATCH_STONES := 8
 
@@ -70,36 +71,99 @@ func test_the_meadow_patch_is_walkable_grass_with_a_stone_edge() -> void:
 	var player: CharacterBody2D = scene.get_node("Player")
 	assert_false(cover.has_point(player.position), "he does not begin on the patch")
 	assert_true(player.test_move(Transform2D(0, Vector2(24, 180)), Vector2(-20, 0)), "the meadow's left wall still blocks")
-	for path_name in ["PathNorth", "PathBend", "PathEast", "PathSouth"]:
-		var path := scene.get_node(path_name) as ColorRect
-		assert_true(path.material != null, path_name + " still uses the dirt fill")
-		var path_rect := Rect2(path.global_position, path.size)
-		assert_false(path_rect.intersects(cover, true), "the patch stays off " + path_name)
+	var field := scene.get_node_or_null("MeadowTiles") as TileMapLayer
+	if field != null:
+		var road_overlaps_patch := false
+		for cell in field.get_used_cells():
+			if _is_road(field, cell) and GroundPatch.cell_rect(field, cell).intersects(cover):
+				road_overlaps_patch = true
+		assert_false(road_overlaps_patch, "the stone edge stays off the walking path")
 	var exit_shape: CollisionShape2D = scene.get_node("NorthExitTrigger/CollisionShape2D")
 	var exit_rect: Rect2 = exit_shape.global_transform * (exit_shape.shape as RectangleShape2D).get_rect()
 	assert_false(exit_rect.intersects(cover, true), "the patch stays off the north return")
-	assert_true(scene.get_node_or_null("FlowerA") != null, "the meadow still has wildflowers")
-	var flower := scene.get_node("FlowerB")
-	var swatch: ColorRect = flower.get_node_or_null("Picture") as ColorRect
-	if swatch == null and flower is ColorRect:
-		swatch = flower
-	assert_true(swatch != null, "the gold flower beside the patch is still a picture")
-	if swatch != null:
-		assert_eq(_rgb(swatch.color), Vector3i(224, 195, 106), "the gold flower beside the patch is unchanged")
-		var flower_rect := Rect2(swatch.global_position, swatch.size)
-		assert_false(flower_rect.intersects(cover, true), "the gold flower stays off the patch")
-	var field: ColorRect = scene.get_node("Ground")
-	assert_true(field.material != null, "the meadow grass fill stays a shader rectangle")
-	assert_eq(_rgb(field.color), Vector3i(124, 184, 106), "the meadow field colour is unchanged")
-
 	await _walk_the_patch(player, map)
 	assert_false(scene._leaving, "standing at the patch does not leave the meadow")
 	player.position = scene.get_node("NorthExitTrigger").position
 	await physics_frames(2)
 	assert_true(scene._leaving, "the north return still leaves for the forest")
+	Forest.return_spawn = Vector2.ZERO
 	PlayerScript.carried_facing = Vector2.ZERO
 	InputSource.set_touch_vector(Vector2.ZERO)
 	scene.queue_free()
+
+
+func test_pixel_tales_covers_the_meadow_and_connects_the_path_bends() -> void:
+	var scene := (load("res://scenes/meadow.tscn") as PackedScene).instantiate()
+	var field := scene.get_node_or_null("MeadowTiles") as TileMapLayer
+	assert_true(field != null, "the meadow uses Pixel Tales tiles across the scene")
+	if field != null:
+		assert_eq(field.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "the meadow tiles stay crisp")
+		assert_false(field.collision_enabled, "grass, flowers, and dirt do not stop Leaf")
+		var size: Vector2 = scene.get_meta("area_size")
+		assert_eq(size, Vector2(960, 360), "the full meadow keeps its size")
+		var uncovered := 0
+		for y in range(0, int(size.y), 8):
+			for x in range(0, int(size.x), 8):
+				if field.get_cell_tile_data(field.local_to_map(Vector2(x, y) - field.position)) == null:
+					uncovered += 1
+		assert_eq(uncovered, 0, "grass and dirt cover the entire meadow")
+		for position in [Vector2(460, 46), Vector2(388, 132), Vector2(551, 150), Vector2(660, 196), Vector2(681, 280)]:
+			assert_true(_is_road(field, field.local_to_map(position - field.position)), "the path reaches %s" % position)
+		assert_eq(field.get_cell_atlas_coords(field.local_to_map(Vector2(244, 204) - field.position)).y, 4,
+			"the gold wildflowers still grow north of the stone edge")
+	scene.free()
+
+
+func test_leaf_can_thread_the_trees_and_walk_around_the_stone_edge() -> void:
+	var scene = await in_tree(load("res://scenes/meadow.tscn"))
+	var player: CharacterBody2D = scene.get_node("Player")
+	await _walk(player, Vector2(256, 226), Vector2.DOWN, 32)
+	assert_almost_eq(player.position.y, 263.0, "a glancing approach stops at the tree trunk", 0.3)
+	await _walk(player, Vector2(263, 226), Vector2.DOWN, 30)
+	assert_true(player.position.y > 282.0 and player.position.y < 291.0, "Leaf fits between the two trunks")
+	await _walk(player, player.position, Vector2.DOWN, 25)
+	assert_almost_eq(player.position.y, 296.0, "the stones stop Leaf at the end of the gap", 0.3)
+	await _walk(player, Vector2(263, 287), Vector2.RIGHT, 43)
+	assert_true(player.position.x > 340.0, "he can walk between the trunks and stones and clear the end")
+	await _walk(player, player.position, Vector2.DOWN, 25)
+	assert_true(player.position.y > 326.0, "he can walk around the end of the stones")
+	await _walk(player, Vector2(213, 254), Vector2.RIGHT, 50)
+	assert_true(player.position.x > 308.0, "he can walk behind both crowns")
+	PlayerScript.carried_facing = Vector2.ZERO
+	scene.queue_free()
+
+
+func test_leaf_can_follow_the_meadow_bends_and_return_to_the_forest() -> void:
+	var scene = await in_tree(load("res://scenes/meadow.tscn"))
+	var player: CharacterBody2D = scene.get_node("Player")
+	assert_eq(player.position, Vector2(460, 46), "the meadow arrival stays on the north path")
+	await _walk(player, player.position, Vector2.DOWN, 45)
+	await _walk(player, player.position, Vector2.RIGHT, 55)
+	await _walk(player, player.position, Vector2.DOWN, 25)
+	await _walk(player, player.position, Vector2.RIGHT, 55)
+	await _walk(player, player.position, Vector2.DOWN, 44)
+	assert_true(player.position.x >= 675.0 and player.position.y >= 265.0, "the winding path reaches the lower clearing")
+	await _walk(player, player.position, Vector2.UP, 44)
+	await _walk(player, player.position, Vector2.LEFT, 55)
+	await _walk(player, player.position, Vector2.UP, 25)
+	await _walk(player, player.position, Vector2.LEFT, 55)
+	await _walk(player, player.position, Vector2.UP, 60)
+	assert_true(scene._leaving, "walking back up the bends reaches the forest exit")
+	assert_eq(Forest.return_spawn, Forest.MEADOW_RETURN, "the exit sends Leaf back to the forest's meadow path")
+	Forest.return_spawn = Vector2.ZERO
+	PlayerScript.carried_facing = Vector2.ZERO
+	scene.queue_free()
+
+
+func _is_road(field: TileMapLayer, cell: Vector2i) -> bool:
+	return field.get_cell_atlas_coords(cell).y >= 5
+
+
+func _walk(player: CharacterBody2D, start: Vector2, direction: Vector2, frames: int) -> void:
+	player.position = start
+	InputSource.set_touch_vector(direction)
+	await physics_frames(frames)
+	InputSource.set_touch_vector(Vector2.ZERO)
 
 
 func _expect_patch(map: TileMapLayer) -> bool:

@@ -134,7 +134,9 @@ func test_the_meadow_returns_to_the_forest_south() -> void:
 	var packed: PackedScene = load("res://scenes/meadow.tscn")
 	var meadow := packed.instantiate()
 	assert_eq(meadow.get_meta("area_size"), Vector2(960, 360), "the meadow is 1.5 viewports wide")
-	assert_true(meadow.get_node_or_null("FlowerA") != null, "the meadow has wildflowers")
+	var tiles: TileMapLayer = meadow.get_node("MeadowTiles")
+	var flower := tiles.local_to_map(Vector2(184, 92) - tiles.position)
+	assert_eq(tiles.get_cell_atlas_coords(flower), Vector2i(3, 4), "wildflowers grow in the west field")
 	meadow.free()
 
 	var live := await in_tree(load("res://scenes/meadow.tscn"))

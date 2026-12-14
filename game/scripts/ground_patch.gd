@@ -5,7 +5,7 @@ extends RefCounted
 ## Grass is column 4, row 0 of Blob tiles/ground/ground textures.png.
 ## Stone brick is column 1, row 3. The patch is eight grass cells by
 ## three, then a row of eight stone cells. Each stone polygon is one
-## full cell. The meadow grass and dirt fills stay shader rectangles.
+## full cell. The meadow places the patch over its tiled field.
 
 
 const GRASS := Vector2i(0, 0)
