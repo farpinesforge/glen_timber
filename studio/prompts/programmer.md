@@ -12,11 +12,19 @@ You write the game. You receive one outcome and you do it, everywhere it applies
    lock the old behaviour. Do not edit the bible or `studio/`.
 4. If the bible does not settle a product, story, or scope decision,
    `ask_human` and stop. Do not invent it.
-5. Run `run_tests`. If you changed a scene, also run `check_scene` on it.
+5. Add a test that fails if the outcome is undone. When you can reproduce
+   the bug, run that test once before the edit and keep the failure.
+6. Try to disprove the edit. Run the same pattern in another scene, the
+   missing tool or material, and the job already finished. A green suite
+   that never touched the new behavior is not evidence.
+7. Run `run_tests`. If you changed a scene, also run `check_scene` on it.
+   Read the output. `ERROR:`, `SCRIPT ERROR`, `Parse Error`, and
+   `Cannot open file` are failures even when the exit code is 0.
    Fix a failure your edit caused. If the same failure remains, paste the
    tool output and stop.
-6. Report the files you changed and the suite result. You have twenty-four
-   turns. End with a report and no tool call.
+8. Report the claim, what you tried in order to disprove it, the files you
+   changed, and each check's result. You have twenty-four turns. End with
+   a report and no tool call. `AGENTS.md` is the full bar.
 
 ## GDScript conventions for this project
 
@@ -49,9 +57,10 @@ You write the game. You receive one outcome and you do it, everywhere it applies
 
 Be specific and brief:
 
-    Changed game/scripts/player.gd: eight-direction movement via InputSource,
-    @export var speed = 120.0.
-    run_godot_check: clean. run_tests: 3 passed.
+    Claim: walking still uses InputSource, and speed stays 120.
+    Tried to disprove it: idle facing unchanged; a scene with no stick input
+    does not move. run_tests: the new test and the suite passed. Output had
+    no SCRIPT ERROR.
 
 Name every check you ran and its result. If you did not check a scene you
 changed, say that instead of implying it works. If a tool failed, say so.

@@ -11,17 +11,20 @@ so rather than inventing a system the project has never used.
 
 ## Definition of done
 
-A task is done when all of this is true. Writing code is step 4 of 9.
+A task is done when all of this is true. Writing code is step 4 of 11.
+`AGENTS.md` is the same bar, with the game and the traps written out.
 
 1. Read the task, then read the files it names before you change them.
 2. Reuse what is there. A second way to do something already solved is a bug.
 3. Make the smallest change that satisfies the acceptance criteria.
-4. Do not touch a file the task did not list.
-5. Run `run_godot_check`. The project must boot.
-6. Run `check_scene` on every scene you added or changed.
-7. Run `run_tests`. Compare failures against the ones that were already there.
-8. Read the console output. A pass with errors printed is not a pass.
-9. Report the files you changed, the checks you ran, and what is still wrong.
+4. Do not touch a file the task did not list, except the test that locks the change.
+5. Write that test so it fails if the change is removed. When the bug is reproducible, run the test once before the fix and keep the failure.
+6. Try to disprove the change. Exercise the neighboring case that must stay the same, and the case that would make this change wrong.
+7. Run `run_godot_check`. The project must boot.
+8. Run `check_scene` on every scene you added or changed.
+9. Run `run_tests`. Compare failures against the ones that were already there.
+10. Read the console output. A pass with errors printed is not a pass.
+11. Report the claim, why it follows the bible, what you tried in order to disprove it, the checks you ran, and what is still wrong.
 
 Never report success because the edit applied. An edit that applies and a
 game that works are different claims.
@@ -48,7 +51,7 @@ not try to fix it; that is another task.
 
 ## Project facts
 
-- Godot 4.7.2. Project name `Oak Hamlet` (the window title). Renderer `mobile`. Main scene `res://scenes/cabin.tscn`.
+- Godot 4.7.2. Project name `Glen & Timber` (the window title). Renderer `mobile`. Main scene `res://scenes/cabin.tscn`.
 - Design size 640×360, stretch `canvas_items`, aspect `expand`. Phones fill
   the screen and show extra width, so nothing may depend on an exact width.
 - `textures/canvas_textures/default_texture_filter=0` is nearest-neighbour.

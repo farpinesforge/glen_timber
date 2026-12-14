@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Oak Hamlet"
+config/name="Glen & Timber"
 run/main_scene="res://scenes/cabin.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 

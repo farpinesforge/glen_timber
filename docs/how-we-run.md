@@ -5,10 +5,12 @@ that keeps a long unsupervised run from making a mess.
 
 ## Two different "agents"
 
-1. **Cursor in this chat** — reads `.cursor/rules/`. Can edit `studio/`
+1. **Cursor in this chat** — reads `.cursor/rules/` and `AGENTS.md`. Can edit `studio/`
    when we are improving the factory.
 2. **Studio roles** (`./studio.sh`) — read the bible + `studio/prompts/`.
-   They cannot edit `studio/` or the bible.
+   They cannot edit `studio/` or the bible. The same proof bar is in
+   `AGENTS.md` and in the Programmer prompt: a test that locks the change,
+   then an attempt to show the change is wrong.
 
 A Cursor rule does **not** automatically apply to `studio.sh` agents. If a
 rule should bind them too, put it in `studio/prompts/_shared_context.md`.

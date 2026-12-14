@@ -214,7 +214,7 @@ studio/                 The AI studio (Python). Agents cannot write here.
   tests/                Python test suite
 
 game/                   A normal Godot 4.7 project. Agents work here.
-  project.godot         Oak Hamlet. 640x360, landscape, either way up
+  project.godot         Glen & Timber. 640x360, landscape, either way up
   scripts/              GDScript
   scenes/               .tscn files
   tests/                Headless GDScript tests
@@ -288,7 +288,7 @@ filters them out; so does the QA agent.
 
 ## About the game
 
-**Oak Hamlet** (working title) is a 16-bit game about Leaf. He takes the
+**Glen & Timber** is a 16-bit game about Leaf. He takes the
 empty keeper's post in a forested medieval village of timber, thatch, and
 stone, and repairs what went quiet so someone can use it again. No fights.
 

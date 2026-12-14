@@ -8,13 +8,13 @@ Use `ask_human`. Guessing is how the studio drifts.
 You may propose a bible edit. You may not write this file. The owner edits
 it, or explicitly asks Cursor to. Studio agents never write it.
 
-Last updated: 2026-11-16 (grass and dirt fills)
+Last updated: 2026-12-13 (title)
 
 ---
 
-## Working title
+## Title
 
-**Oak Hamlet.** Tentative. This is the name of the game, including the window
+**Glen & Timber.** This is the name of the game, including the window
 title. It is not the name of the land, the village, or a sign. The region
 stays unnamed. Do not letter this title onto the world.
 
@@ -832,7 +832,7 @@ The exact monetization model is still open.
 - Farming, crops, and farming-sim systems. The quiet screen behind the chapel is not a field
 - Puzzle locks, riddles, obscure logic gates
 - Deep friendship meters, romance, marriage, elaborate NPC schedules
-- Naming the land. The player is Leaf. The working title Oak Hamlet does not name the land
+- Naming the land. The player is Leaf. The title Glen & Timber does not name the land
 - A tragic or violent reason the region went quiet. The work simply stopped
 - Another building interior. The cabin, the west cottage, the east cottage,
   the center cottage, the chapel, the chapel garden, the island, and both

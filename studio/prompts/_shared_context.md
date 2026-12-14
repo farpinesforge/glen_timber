@@ -33,7 +33,7 @@ That file is creative truth. This file is how the studio operates.
 
 ## What exists today (do not regress)
 
-- The working title is **Oak Hamlet**. It is the window title. It is not the name of the land or the village. Do not letter it onto the world.
+- The game is **Glen & Timber**. It is the window title. It is not the name of the land or the village. Do not letter it onto the world.
 
 After your role instructions, a generated section titled "Places that exist now" lists every playable scene. Trust that list. Do not plan a place that is already on it, and do not treat an older goal as unfinished work.
 
@@ -133,7 +133,10 @@ After your role instructions, a generated section titled "Places that exist now"
   fail `godot --headless`.
 - **One outcome.** A task is the change the owner approved, applied in
   every place that already has that pattern. Up to 24 files under `game/`.
-  The suite must pass. Do not invent a second feature inside the same run.
+  The suite must pass. A passing suite does not prove the new behavior.
+  Add a test that fails if the change is removed, then try to disprove the
+  change before you report it. `AGENTS.md` is that bar. Do not invent a
+  second feature inside the same run.
 
 ## Repository layout
 

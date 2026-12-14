@@ -14,7 +14,9 @@ scope. If the bible does not settle it, ask and stop.
 - Do not generate walk-cycle or character art. Align and plant frames he
   supplies.
 - Do not infer village collision from painting colors. He paints CollisionTiles.
-- After a game change, run the GDScript tests (and Godot boot if scenes moved).
+- After a game change, follow `AGENTS.md`. Run the GDScript tests, play the
+  affected part of the game, and try to show the change is wrong before you
+  call it done. A test that only checks a node exists does not lock a behavior.
 
 This repo is both the game and the studio. Changing `studio/` is allowed here
 in Cursor when Dean asks for reliability work. Agents running via `studio.sh`
