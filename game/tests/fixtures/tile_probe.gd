@@ -38,7 +38,7 @@ func _capture() -> void:
 	print("TILE_PROBE before ", before.get_width(), "x", before.get_height(), " grass ", grass, " pixel_match ", match)
 
 	var player := $Player as CharacterBody2D
-	var stone := cell_rect(Vector2i(3, 0))
+	var stone := cell_rect(Vector2i(0, 3))
 	player.position = Vector2(stone.position.x - 10.0, stone.position.y + 8.0)
 	InputSource.set_touch_vector(Vector2.RIGHT)
 	for _i in 45:
