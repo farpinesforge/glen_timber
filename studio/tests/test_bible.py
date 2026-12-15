@@ -24,6 +24,14 @@ def test_shared_context_describes_the_game_that_exists():
     assert "docs/decisions.md" in text
 
 
+@pytest.mark.parametrize("role", ["director.md", "programmer.md"])
+def test_agents_receive_the_reusable_prop_rule(role):
+    text = load_prompt(role)
+    assert "Place reusable solid props" in text
+    assert "clear the legacy collision stamps" in text
+    assert "Pixel Tales palette" in text
+
+
 def test_the_programmer_uses_the_strong_model():
     assert config.AGENTS["programmer"].model == config.STRONG_MODEL
     assert config.AGENTS["programmer"].reasoning_effort == "high"

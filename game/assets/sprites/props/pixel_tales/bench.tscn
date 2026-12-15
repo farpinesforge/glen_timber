@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/pixel_tales/yard_props.png" id="1_atlas"]
+
+[sub_resource type="AtlasTexture" id="Art"]
+atlas = ExtResource("1_atlas")
+region = Rect2(16, 0, 30, 19)
+filter_clip = true
+
+[sub_resource type="RectangleShape2D" id="Footprint"]
+size = Vector2(28, 8)
+
+[node name="Bench" type="StaticBody2D"]
+texture_filter = 1
+collision_layer = 1
+collision_mask = 0
+
+[node name="Picture" type="Sprite2D" parent="."]
+position = Vector2(-15, -19)
+texture = SubResource("Art")
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, -4)
+shape = SubResource("Footprint")

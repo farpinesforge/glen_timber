@@ -1,0 +1,23 @@
+[gd_resource type="TileSet" load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/crate.tscn" id="1_crate"]
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/bench.tscn" id="2_bench"]
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/well.tscn" id="3_well"]
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/log_pile.tscn" id="4_log_pile"]
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/round_tree.tscn" id="5_round_tree"]
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/flowering_tree.tscn" id="6_flowering_tree"]
+[ext_resource type="PackedScene" path="res://assets/sprites/props/pixel_tales/tall_tree.tscn" id="7_tall_tree"]
+
+[sub_resource type="TileSetScenesCollectionSource" id="Props"]
+resource_name = "Pixel Tales props"
+scenes/1/scene = ExtResource("1_crate")
+scenes/2/scene = ExtResource("2_bench")
+scenes/3/scene = ExtResource("3_well")
+scenes/4/scene = ExtResource("4_log_pile")
+scenes/5/scene = ExtResource("5_round_tree")
+scenes/6/scene = ExtResource("6_flowering_tree")
+scenes/7/scene = ExtResource("7_tall_tree")
+
+[resource]
+tile_size = Vector2i(16, 16)
+sources/0 = SubResource("Props")

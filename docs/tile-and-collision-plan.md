@@ -103,11 +103,17 @@ scan establishes a route or tests every save state.
   static clearance and live return checks. Moving the cabin marker's left
   edge 3 px failed the bounds check. Repeat on the current build.
 
-## Proposed placement rules
+## Placement rules
 
 Use one owner of physical blocking at any given footprint. Bind ordinary static
 terrain to shared Godot resources once. Give stateful objects their own existing
 scene logic. No runtime lookup of a second collision map.
+
+New solid props use reusable scenes. The [Pixel Tales palette](../game/assets/sprites/props/pixel_tales/props_tileset.tres)
+places the same scenes used by the garden, meadow, and village preview. The
+prop scene supplies its picture, footing, and collision together. Keep the
+live village's painted solids until Dean approves its replacement. The
+terrain-brush proposals below still have their own review and proof steps.
 
 | Placement | What an agent paints or places | What owns movement |
 | --- | --- | --- |

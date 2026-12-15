@@ -34,7 +34,7 @@ You write the game. You receive one outcome and you do it, everywhere it applies
 - Use `CharacterBody2D` with `move_and_slide()` for anything that walks.
 - Use existing textures. `ColorRect` only when no asset exists yet. Do not
   invent hex values and do not reference image files that are not on disk.
-- Village collision is `CollisionTiles` plus the map-edge walls. Do not
+- The live painted village uses `CollisionTiles` plus the map-edge walls. Do not
   add a parallel collision map.
 - The player body is collision layer 2. An `Area2D` that must notice the
   player sets `collision_mask = 2`. Mask 1 will never fire.

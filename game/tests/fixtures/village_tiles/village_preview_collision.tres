@@ -1,0 +1,23 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/collision_solid.png" id="1_stamp"]
+
+[sub_resource type="TileSetAtlasSource" id="Atlas"]
+texture = ExtResource("1_stamp")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+; West stair rails, with shorter end pieces at the lower landing.
+0:0/5 = 5
+0:0/5/physics_layer_0/polygon_0/points = PackedVector2Array(2, -8, 8, -8, 8, 8, 2, 8)
+0:0/6 = 6
+0:0/6/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, -2, -8, -2, 8, -8, 8)
+0:0/7 = 7
+0:0/7/physics_layer_0/polygon_0/points = PackedVector2Array(2, -8, 8, -8, 8, 4, 2, 4)
+0:0/8 = 8
+0:0/8/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, -2, -8, -2, 4, -8, 4)
+
+[resource]
+tile_size = Vector2i(16, 16)
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 0
+sources/0 = SubResource("Atlas")

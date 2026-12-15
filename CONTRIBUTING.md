@@ -23,6 +23,20 @@ a hotbar, coins, XP, combat, or a farm. Do not letter "Glen & Timber" onto
 the world. Do not infer village collision from the painting. Do not redraw
 Leaf or generate a walk cycle.
 
+## Placing reusable props
+
+Drag a scene from [the Pixel Tales prop folder](game/assets/sprites/props/pixel_tales/)
+into the map, or assign its [prop TileSet](game/assets/sprites/props/pixel_tales/props_tileset.tres)
+to a `TileMapLayer` and paint from the Scene Collection. Enable Y Sort on
+the map root and the prop layer, and keep the prop layer at Leaf's Z index.
+The scene origin sits at the prop's base, and the scene includes its solid
+footprint. Copy the placed scene or the painted cell to carry both together.
+
+Edit the shared scene to change every copy of a prop. Give a genuinely
+different footprint its own named variant. Use shared TileSet polygons for
+terrain. When replacing an existing prop, clear its old collision stamps
+and verify Leaf stops at the new footprint and can still pass around it.
+
 ## What a change must include
 
 A behavior change ships with a test that fails if the behavior is removed.

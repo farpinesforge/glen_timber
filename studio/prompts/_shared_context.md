@@ -131,6 +131,11 @@ After your role instructions, a generated section titled "Places that exist now"
 - **Mobile first.** iPhone is the real target, held landscape, either way up.
 - **Never reference an image file that does not exist.** Missing textures
   fail `godot --headless`.
+- **Place reusable solid props.** Reuse the prop scene or its tile from the
+  Pixel Tales palette. The scene carries art, a ground anchor, and collision
+  together. When migrating a prop, clear the legacy collision stamps under
+  it and test Leaf's approach and clearance. The live painted village keeps
+  Dean's `CollisionTiles` and its edge walls.
 - **One outcome.** A task is the change the owner approved, applied in
   every place that already has that pattern. Up to 24 files under `game/`.
   The suite must pass. A passing suite does not prove the new behavior.

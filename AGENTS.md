@@ -89,7 +89,7 @@ belong to that old sword room. Leave them. Do not recreate `enemy.tscn`.
 | How this repo is played and changed | this file and `CONTRIBUTING.md` | Cursor, when Dean asks for the bar. |
 | What a studio run may do | `studio/prompts/` | Cursor, when Dean asks for reliability work. A `studio.sh` agent cannot edit `studio/`. |
 
-Village collision is the `CollisionTiles` layer he paints, plus map-edge
+The live painted village uses the `CollisionTiles` layer Dean paints, plus map-edge
 walls. Do not infer collision from the painting. Do not generate a walk
 cycle or redraw Leaf. Align and plant frames he supplies. Missing textures
 fail headless boot. Do not reference a PNG that is not on disk.
@@ -102,6 +102,21 @@ An older save may still sit in the `Oak Hamlet` folder from before the
 rename. Do not migrate it unless Dean asks. Do not call `Keeper.reset()`
 from a windowed process: that process loads his real save and will rewrite
 it if the facts change or the window closes.
+
+### Reuse prop collision
+
+New placeable solid props carry their artwork, ground anchor, and collision
+in one reusable scene. Place, copy, or paint that scene from the shared
+palette. Keep the footprint in the shared resource so every copy of the
+same prop behaves the same. Short props block at their base. A tree blocks
+at its trunk and Leaf can walk behind its crown. Use shared TileSet physics
+for solid terrain tiles.
+
+Reuse the existing [Pixel Tales props](game/assets/sprites/props/pixel_tales/)
+before creating a variant. A placed prop owns its footprint. When migrating
+a prop, remove any legacy collision stamps under it and test movement in
+both layouts. Keep the live village's hand-painted solids and repair rules
+where Dean has left them in place.
 
 ## Proof, every time
 
